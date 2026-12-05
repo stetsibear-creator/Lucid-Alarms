@@ -1,0 +1,60 @@
+package com.fatherman.lucidalarms
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Bundle
+import android.view.Gravity
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.lang.ref.WeakReference
+import java.text.DateFormat
+import java.util.Date
+
+// Full-screen alarm shown over the lock screen.
+class RingActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        AlarmService.ringScreen = WeakReference(this)
+        if (!AlarmService.ringing) { finish(); return }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#0F1B3D"))
+            setPadding(60, 60, 60, 60)
+        }
+        val moon = TextView(this).apply { text = "☾"; textSize = 72f; setTextColor(Color.parseColor("#F4E7B0")); gravity = Gravity.CENTER }
+        val time = TextView(this).apply {
+            text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
+            textSize = 56f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        }
+        val label = TextView(this).apply { text = "Lucid Alarms"; textSize = 20f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 10, 0, 80) }
+        val stop = Button(this).apply {
+            text = "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
+            background = GradientDrawable().apply { cornerRadius = 60f; setColor(Color.parseColor("#8A94FF")) }
+            setPadding(0, 40, 0, 40)
+            setOnClickListener {
+                startService(Intent(this@RingActivity, AlarmService::class.java).setAction(AlarmService.ACTION_STOP))
+                finish()
+            }
+        }
+        col.addView(moon); col.addView(time); col.addView(label)
+        col.addView(stop, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        setContentView(col)
+    }
+
+    override fun onDestroy() {
+        if (AlarmService.ringScreen?.get() === this) AlarmService.ringScreen = null
+        super.onDestroy()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() { /* back does not dismiss a ringing alarm */ }
+}

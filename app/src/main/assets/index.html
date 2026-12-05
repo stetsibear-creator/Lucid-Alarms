@@ -154,6 +154,8 @@ details>summary{cursor:pointer;font-size:18px;font-weight:600}
 input[type=range]{touch-action:pan-y}
 .defStat{margin:0 0 -12px;font-size:13px}
 #signCard{margin-top:-8px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:16px}
+#natRow{flex-wrap:nowrap;gap:6px;white-space:nowrap}#natRow input{width:52px;min-width:0;flex:none;text-align:center;padding:8px 2px}#natRow button{flex:1;min-width:0}
+.natChk{display:flex;align-items:center;justify-content:space-between;gap:8px}.natChk .ok{color:#7fe08a}.natChk .bad{color:#ffb86b}
 #lagRow{flex-wrap:nowrap;gap:5px;white-space:nowrap}#lagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#lagRow .stepB{width:34px;min-width:34px;padding:6px 0}
 #timerBox,#regTimeRow{flex-wrap:nowrap!important;gap:6px;white-space:nowrap}#timerBox input,#regTimeRow input{width:50px;min-width:0;padding:10px 2px;text-align:center}#timerBox span,#regTimeRow span,#relagRow span,#lagRow span{font-size:15px}#relagRow{gap:4px}
 #relagRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#relagRow span:first-child{font-size:15px}#relagRow input,#lagRow input,#timerBox input,#regTimeRow input{flex:none}#relagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#relagRow .stepB{width:34px;min-width:34px;padding:6px 0}
@@ -481,6 +483,14 @@ button:disabled{opacity:.5;cursor:default}
     <p class="note warnLine hidden" id="startWarn"></p>
     <button id="start">Start all alarms</button>
     <button id="test" class="ghost">Test the settings above</button>
+    <section class="card hidden" id="natCard" style="margin-top:22px">
+      <h2>Locked alarm test</h2>
+      <p class="note">Rings even with the screen off and the phone locked. Uses the phone's alarm sound for now, with this app's slow rise and max volume.</p>
+      <div id="natChecks" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" id="natRow"><span>Ring in</span><input id="natMin" type="number" min="1" max="60" step="1" inputmode="numeric" value="2" aria-label="Minutes until the test alarm"><span>min</span><button id="natSet" class="small">Set test alarm</button></div>
+      <p class="note" id="natMsg"></p>
+      <button id="natCancel" class="ghost small hidden">Cancel test alarm</button>
+    </section>
     <section class="card" id="histCard" style="margin-top:22px">
       <details id="histBox"><summary id="histSum">Activity log</summary>
         <div id="histList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
@@ -3162,6 +3172,41 @@ button:disabled{opacity:.5;cursor:default}
     },15000);
   })});
   paintSens();
+  // ---------- locked alarm test (only inside the Android app) ----------
+  (function(){
+    var N=window.LucidNative;if(!N)return;
+    $('natCard').classList.remove('hidden');
+    var CH=[['notif','Notifications on'],['full','Full-screen alarm allowed'],['exact','Exact alarms allowed'],['battery','Battery: Unrestricted']];
+    function st(){try{return JSON.parse(N.status())}catch(e){return {}}}
+    function paintNat(){
+      var o=st(),box=$('natChecks');box.innerHTML='';
+      CH.forEach(function(c){
+        var d=document.createElement('div');d.className='natChk';
+        var sp=document.createElement('span');sp.className=o[c[0]]?'ok':'bad';sp.textContent=(o[c[0]]?'✓ ':'✗ ')+c[1];d.appendChild(sp);
+        if(!o[c[0]]){var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);d.appendChild(b)}
+        box.appendChild(d);
+      });
+      var d2=document.createElement('div');d2.className='natChk';
+      var s2=document.createElement('span');s2.className='note';s2.textContent='Samsung: add to "Never auto sleeping" apps (set by hand)';d2.appendChild(s2);
+      var b2=document.createElement('button');b2.className='ghost small';b2.textContent='Open';b2.setAttribute('data-nat','app');d2.appendChild(b2);box.appendChild(d2);
+      var at=o.nextAt||0;
+      $('natCancel').classList.toggle('hidden',!at);
+      if(at)$('natMsg').textContent='Test alarm set for '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Lock the phone now.';
+      else if(!/Could not/.test($('natMsg').textContent))$('natMsg').textContent='';
+    }
+    $('natChecks').addEventListener('click',function(e){var w=e.target.getAttribute&&e.target.getAttribute('data-nat');if(w)N.openSetting(w)});
+    $('natSet').onclick=function(){
+      var m=Math.max(1,Math.min(60,parseFloat($('natMin').value)||2));
+      var r=N.scheduleTest(m,Math.round(S.fade||0));
+      if(r!=='ok'){$('natMsg').textContent='Could not set it: exact alarms are not allowed. Tap Fix next to Exact alarms.';}
+      paintNat();
+    };
+    $('natCancel').onclick=function(){N.cancelTest();$('natMsg').textContent='';paintNat()};
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)paintNat()});
+    window.addEventListener('focus',paintNat);
+    setInterval(function(){if(!document.hidden&&!$('natCard').classList.contains('hidden'))paintNat()},5000);
+    paintNat();
+  })();
   // quick fall-asleep times: tap one to use it, type in one to change it
   (function(){
     if(!Array.isArray(S.lagPre)||S.lagPre.length!==3)S.lagPre=[10,20,30];

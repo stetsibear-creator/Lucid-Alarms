@@ -62,6 +62,7 @@ class MainActivity : Activity() {
                 }
             }
         }
+        web.addJavascriptInterface(NativeBridge(this), "LucidNative")
         setContentView(web)
         if (savedInstanceState == null) {
             web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
