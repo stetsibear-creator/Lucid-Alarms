@@ -918,7 +918,7 @@ button:disabled{opacity:.5;cursor:default}
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
   try{var raw=localStorage.getItem('deild3');if(raw){var o=JSON.parse(raw);for(var k in o)if(k in S)S[k]=o[k];if(!('hold' in o)&&typeof o.len==='number')S.hold=Math.max(0,o.len-S.fade-S.out)}}catch(e){}
-  function normRegList(a){return a.map(Number).filter(function(x){return isFinite(x)&&x>=1&&x<=720}).filter(function(x,i,r){return r.indexOf(x)===i}).sort(function(p,q){return p-q}).slice(0,8)}
+  function normRegList(a){return a.map(Number).filter(function(x){return isFinite(x)&&x>=0.5&&x<=720}).filter(function(x,i,r){return r.indexOf(x)===i}).sort(function(p,q){return p-q}).slice(0,8)}
   if(!Array.isArray(S.regList))S.regList=[];S.regList=normRegList(S.regList);if(S.regOn&&!S.regList.length)S.regList=normRegList([S.regH*60+S.regM]);S.regOn=S.regList.length>0;
   function save(){try{localStorage.setItem('deild3',JSON.stringify(S))}catch(e){}if(touched){LP_AT=Date.now();try{localStorage.setItem('deild_prefs_at',String(LP_AT))}catch(e){}}if(typeof pushPrefsSoon==='function')pushPrefsSoon()}
   var ppT=null;function pushPrefsSoon(){clearTimeout(ppT);ppT=setTimeout(function(){if(typeof pushPrefs==='function')pushPrefs()},1500)}
@@ -2734,7 +2734,7 @@ button:disabled{opacity:.5;cursor:default}
   // ---------- keep the regular alarm and the DEILD alarms apart (under 90 min of sleep = warning) ----------
   var MINGAP=90;
   function lagNow(){var v=parseInt($('lag').value);return isNaN(v)?S.lag:v}
-  function fmtA(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60),r=m%60;return h?(r?h+' h '+r+' min':h+' h'):r+' min'}
+  function fmtA(m){if(m%1&&m>0&&m<60){var mm=Math.floor(m);return (mm?mm+' min ':'')+Math.round((m-mm)*60)+' s'}m=Math.max(0,Math.round(m));var h=Math.floor(m/60),r=m%60;return h?(r?h+' h '+r+' min':h+' h'):r+' min'}
   function clockMins(c){if(!c)return null;var q=c.split(':'),d=new Date();d.setHours(+q[0],+q[1],0,0);var n=Date.now();if(d.getTime()<=n)d.setDate(d.getDate()+1);return Math.round((d.getTime()-n)/60000)}
   function regTimeNow(){
     var h=parseInt($('regH').value),m=parseInt($('regM').value);
@@ -2791,14 +2791,14 @@ button:disabled{opacity:.5;cursor:default}
 
   // ---------- loadouts: named groups of alarms (save, load, update, rename, delete) ----------
   var LOMAX=20,loEdit=null,loArm='',loArmT=null,loMsgT=null;
-  // a quick run through every feature (about 12 min from Start); always the same, never saved over
+  // a quick run through every feature (about 6 min from Start, steps of about 30 s); always the same, never saved over
   var TESTID='__test';
   function TESTLO(){
     var dq=function(m){return {mode:'timer',h:0,m:m,clock:'',sound:'lament',vol:70,fade:5,out:5,len:15,v2:1,v3:1}};
-    return {id:TESTID,name:'Test',q:[dq(1),dq(7)],
-      reg:{list:[4],sound:'',vol:70,fade:5,stay:1,h:0,m:4,awake:0,move:1,snd:{}},
-      cue:{on:true,vol:70,prac:1,delay:1,wbtb:1,dur:1,gap:20,move:1,awake:1,tune:(S.cueTune==='B'?'B':'A'),fade:false,only:15},
-      d:{sound:'lament',same:false,vol:70,fade:5,hold:5,out:5,awake:1,move:1,mode:'timer'}};
+    return {id:TESTID,name:'Test',q:[dq(0.5)],
+      reg:{list:[2.5],sound:'',vol:70,fade:5,stay:0.5,h:0,m:2,awake:0,move:0.5,snd:{}},
+      cue:{on:true,vol:70,prac:1,delay:0.5,wbtb:0.5,dur:1,gap:20,move:0.5,awake:1,tune:(S.cueTune==='B'?'B':'A'),fade:false,only:15},
+      d:{sound:'lament',same:false,vol:70,fade:5,hold:5,out:5,awake:1,move:0.5,mode:'timer'}};
   }
   function loById(id){if(id===TESTID)return TESTLO();for(var i=0;i<LO.length;i++)if(LO[i].id===id)return LO[i];return null}
   function loNow(){
@@ -2846,7 +2846,7 @@ button:disabled{opacity:.5;cursor:default}
     });
     var td=document.createElement('div');td.className='loRow'+(LOCUR===TESTID?' cur':'');
     var tn=document.createElement('div');tn.className='loNm';tn.appendChild(document.createTextNode('Test'));
-    var ts=document.createElement('small');ts.textContent='Built in: a quick run of every feature, about 12 min. Sets fall asleep to 1 min. Cannot be changed or removed.';tn.appendChild(ts);td.appendChild(tn);
+    var ts=document.createElement('small');ts.textContent='Built in: a quick run of every feature, about 6 min. Sets fall asleep to 0 min. After Start, set the phone down: moving it makes alarms wait and pauses cues. Cannot be changed or removed.';tn.appendChild(ts);td.appendChild(tn);
     var tb=document.createElement('button');tb.className='small';tb.textContent=loArm===TESTID+':load'?'Tap again: replaces your alarms':'Load';tb.setAttribute('data-lo','load');tb.setAttribute('data-id',TESTID);td.appendChild(tb);
     L.appendChild(td);
   }
@@ -2857,7 +2857,7 @@ button:disabled{opacity:.5;cursor:default}
       if(typeof r.sound==='string')S.regSound=r.sound;
       if(typeof r.vol==='number')S.regVol=Math.max(1,Math.min(125,r.vol));
       if(typeof r.fade==='number')S.regFade=Math.max(0,Math.min(120,r.fade));
-      if(typeof r.stay==='number')S.stay=Math.max(1,Math.min(120,r.stay));
+      if(typeof r.stay==='number')S.stay=Math.max(0.5,Math.min(120,r.stay));
     }
     if(typeof r.h==='number')S.regH=Math.max(0,Math.min(12,r.h));if(typeof r.m==='number')S.regM=Math.max(0,Math.min(59,r.m));
     if(typeof r.awake==='number')S.regAwake=Math.max(0,Math.min(180,r.awake));if(typeof r.move==='number')S.regMove=Math.max(0,Math.min(30,r.move));
@@ -2872,8 +2872,8 @@ button:disabled{opacity:.5;cursor:default}
     var c=lo.cue;
     if(c&&typeof c==='object'){
       var nb=function(v,a,b,d){return typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d};
-      S.cueOn=!!c.on;S.cueVol=nb(c.vol,1,100,S.cueVol);S.cuePrac=nb(c.prac,0,45,S.cuePrac);S.cueDelay=nb(c.delay,1,120,S.cueDelay);S.cueWbtb=nb(c.wbtb,1,90,S.cueWbtb);
-      S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,1,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
+      S.cueOn=!!c.on;S.cueVol=nb(c.vol,1,100,S.cueVol);S.cuePrac=nb(c.prac,0,45,S.cuePrac);S.cueDelay=nb(c.delay,0.5,120,S.cueDelay);S.cueWbtb=nb(c.wbtb,0.5,90,S.cueWbtb);
+      S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
       if(c.tune==='A'||c.tune==='B')S.cueTune=c.tune;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(180,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     S.regOn=S.regList.length>0;
@@ -2913,7 +2913,7 @@ button:disabled{opacity:.5;cursor:default}
       var now=loNow(),has=now.q.length||now.reg.list.length;
       var lose=has&&!LO.some(function(x){return loSame(x,now)});
       if(lose&&loArm!==key){loArmSet(key);return}
-      loArm='';loApply(lo);if(id===TESTID){S.relag=1;var lg=$('lag');lg.value=1;lg.dispatchEvent(new Event('change',{bubbles:true}))}renderLO();return;
+      loArm='';loApply(lo);if(id===TESTID){S.relag=1;var lg=$('lag');lg.value=0;lg.dispatchEvent(new Event('change',{bubbles:true}))}renderLO();return;
     }
     if(act==='upd'){
       var nw=loNow();
@@ -3092,7 +3092,7 @@ button:disabled{opacity:.5;cursor:default}
     setupAudio();enableMotion();
     var now=Date.now(),btn=$('start'),label=btn.textContent,list=Q.slice(),made=[];
     S.regList.forEach(function(rt0){
-      var rtot=Math.max(1,rt0)+S.lag,rsd=regSndFor(rt0);
+      var rtot=Math.max(0.5,rt0)+S.lag,rsd=regSndFor(rt0);
       list.push({mode:'timer',h:Math.floor(rtot/60),m:rtot%60,clock:'',sound:rsd,vol:S.regVol,fade:S.regFade,out:0,len:S.regFade+301,reg:true,v2:1});
     });
     runStartAt=now;nightT0=now+S.lag*60000;extraCues=[];cueOv=null;cueSet=S.cueVol;paintNightVol();

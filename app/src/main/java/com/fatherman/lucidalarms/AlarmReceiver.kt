@@ -19,8 +19,8 @@ class AlarmReceiver : BroadcastReceiver() {
         if (kind != "test") {
             val mv = NightService.moveMin(context, kind)
             val lm = maxOf(NightService.lastMove, Store.prefs(context).getLong("lastMove", 0L))
-            if (mv > 0 && lm > 0 && now - lm < mv * 60000L) {
-                val na = lm + mv * 60000L
+            if (mv > 0 && lm > 0 && now - lm < (mv * 60000).toLong()) {
+                val na = lm + (mv * 60000).toLong()
                 pick.put("at", na)
                 Store.putBack(context, pick)
                 Store.event(context, pick.optString("id"), "delay", now, na.toString())

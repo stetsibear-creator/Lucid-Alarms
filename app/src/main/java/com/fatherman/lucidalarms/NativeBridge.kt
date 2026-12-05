@@ -108,7 +108,9 @@ class NativeBridge(private val act: Activity) {
                     testPlayer = android.media.MediaPlayer().apply {
                         setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
                         setDataSource(f.absolutePath); prepare()
-                        val g = (v * v).toFloat().coerceIn(0f, 1f); setVolume(g, g); start()
+                        val g = (v * v).toFloat().coerceIn(0f, 1f); setVolume(g, g)
+                        setOnCompletionListener { MediaVol.restore(act) }
+                        MediaVol.max(act); start()
                     }
                 } catch (e: Exception) { NightService.err(act, "testCue", e) }
             }

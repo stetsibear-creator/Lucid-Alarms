@@ -53,7 +53,7 @@ class NightService : Service(), SensorEventListener {
         }
 
         fun plan(c: Context): JSONObject = try { JSONObject(Store.prefs(c).getString("nightPlan", "{}")) } catch (e: Exception) { JSONObject() }
-        fun moveMin(c: Context, kind: String): Int = plan(c).optInt(if (kind == "wbtb") "regMove" else "deildMove", 0)
+        fun moveMin(c: Context, kind: String): Double = plan(c).optDouble(if (kind == "wbtb") "regMove" else "deildMove", 0.0)
     }
 
     private class Sess(val start: Long, val end: Long, var next: Long, val page: Boolean)
@@ -144,11 +144,11 @@ class NightService : Service(), SensorEventListener {
     private fun addSession(t: Long) {
         val p = cfg
         if (!p.optBoolean("cueOn", false)) return
-        val start = t + p.optInt("delay", 10) * 60000L
+        val start = t + (p.optDouble("delay", 10.0) * 60000).toLong()
         var nextT = Long.MAX_VALUE
         val a = Store.list(this)
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val at = o.getLong("at"); if (o.optString("kind") != "test" && at > t && at < nextT) nextT = at }
-        val end = minOf(start + p.optInt("dur", 60) * 60000L, if (nextT == Long.MAX_VALUE) Long.MAX_VALUE else nextT - 30000L)
+        val end = minOf(start + (p.optDouble("dur", 60.0) * 60000).toLong(), if (nextT == Long.MAX_VALUE) Long.MAX_VALUE else nextT - 30000L)
         if (end > start + 30000L) { sessions.add(Sess(start, end, start, false)); saveSessions() }
     }
 
@@ -211,7 +211,7 @@ class NightService : Service(), SensorEventListener {
         }
         // sessions after alarms: softer at first, rising to the set volume; pause after a phone move
         if (cueOn && !cueOff && !awake && !paused && !ring) {
-            val movePause = p.optInt("cueMove", 5) * 60000L
+            val movePause = (p.optDouble("cueMove", 5.0) * 60000).toLong()
             val ramp0 = p.optDouble("ramp0", .6)
             val gap = p.optDouble("gap", 30.0)
             var changed = false
@@ -245,7 +245,8 @@ class NightService : Service(), SensorEventListener {
                 prepare()
                 val g = (v * v).toFloat().coerceIn(0f, 1f)
                 setVolume(g, g)
-                setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null }
+                setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null; MediaVol.restore(this@NightService) }
+                MediaVol.max(this@NightService)
                 start()
             }
         } catch (e: Exception) { err(this, "cue", e); null }
@@ -272,11 +273,11 @@ class NightService : Service(), SensorEventListener {
         if (now - lastMoveEvent > 5000) { lastMoveEvent = now; Store.event(this, "move", "move", now) }
         if (!AlarmService.ringing || now - AlarmService.startedAt < 3000 || AlarmService.mutedUntil > now) return
         val kind = AlarmService.curKind
-        val mv = cfg.optInt(if (kind == "wbtb") "regMove" else "deildMove", 0)
+        val mv = cfg.optDouble(if (kind == "wbtb") "regMove" else "deildMove", 0.0)
         if (mv <= 0) return
         try {
             if (kind == "deild") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_STOP).putExtra("how", "move"))
-            else if (kind == "wbtb") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_MUTE).putExtra("ms", mv * 60000L))
+            else if (kind == "wbtb") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_MUTE).putExtra("ms", (mv * 60000).toLong()))
         } catch (e: Exception) { }
     }
 
@@ -287,6 +288,7 @@ class NightService : Service(), SensorEventListener {
         try { sm?.unregisterListener(this) } catch (e: Exception) { }
         try { cuePlayer?.release() } catch (e: Exception) { }
         cuePlayer = null
+        MediaVol.restore(this)
         try { if (wake?.isHeld == true) wake?.release() } catch (e: Exception) { }
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
         stopSelf()
