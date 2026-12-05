@@ -88,8 +88,8 @@ details.src{margin-top:2px}
 .why a{color:var(--accent)}
 .chk{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:16px}
 .chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
-select#cueTune,select#regSound,select#sndSel{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:#0b1020;color:var(--text);font-size:16px;color-scheme:dark}
-select#cueTune option,select#regSound option,select#sndSel option{background-color:#141b33;color:#d9def0}
+select#cueTune,select#cueMixMain,select#cueMixRare,select#regSound,select#sndSel{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:#0b1020;color:var(--text);font-size:16px;color-scheme:dark}
+select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#regSound option,select#sndSel option{background-color:#141b33;color:#d9def0}
 .warnLine{color:#ffd166}
 
 .how h3{font-size:16px;margin:16px 0 6px}
@@ -457,7 +457,9 @@ button:disabled{opacity:.5;cursor:default}
         <div class="row"><span class="val" id="cueAwkT"></span></div>
         <input id="cueAwk" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Minutes to pause after you tap I am awake">
       </div>
-      <div class="row" style="align-items:center;gap:10px"><label class="note" for="cueTune">Tune</label><select id="cueTune" aria-label="Cue tune" style="flex:1"><option value="A">Harp tune A (rising)</option><option value="B">Harp tune B (falling)</option></select></div>
+      <div class="row" style="align-items:center;gap:10px"><label class="note" for="cueTune">Tune</label><select id="cueTune" aria-label="Cue sound" style="flex:1"></select></div>
+      <div id="cueMixRow" class="hidden" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="align-items:center;gap:10px"><label class="note" for="cueMixMain" style="flex:none">Main cue (85%)</label><select id="cueMixMain" aria-label="Main cue, 85 percent" style="flex:1;min-width:0"></select></div><div class="row" style="align-items:center;gap:10px"><label class="note" for="cueMixRare" style="flex:none">Rare cue (15%)</label><select id="cueMixRare" aria-label="Rare cue, 15 percent" style="flex:1;min-width:0"></select></div></div>
+      <details class="src"><summary>Bowl sound credits</summary><p>Singing bowl recordings from Freesound, trimmed and faded: big low bowl by Garuda1982 (CC0); Nepalese bowl by Benboncan, small titanium bowl and crystal bowl by juskiddink (CC BY 4.0, creativecommons.org/licenses/by/4.0).</p></details>
       <div class="cset">
         <div class="row"><span class="val" id="cueVolT"></span></div>
         <div class="row" style="gap:12px"><button class="ghost small" id="cueTest" style="flex:none">Hear the cue</button><input id="cueVol" type="range" min="1" max="100" step="1" aria-label="Cue volume" style="flex:1;min-width:0;width:auto"></div>
@@ -914,7 +916,7 @@ button:disabled{opacity:.5;cursor:default}
   }
 
   // ---------- settings ----------
-  var S={mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],regAwake:0,deildMove:5,regMove:0,moveSens:6,sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],regAwake:0,deildMove:5,regMove:0,moveSens:6,sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -2166,14 +2168,38 @@ button:disabled{opacity:.5;cursor:default}
   // ---------- dream cue (Targeted Lucidity Reactivation) ----------
   var TR=null,sessions=[],practicing=false,cueUrl=null,cuePausedUntil=0,lastMove=0,motionOn=false,lastAcc=null,cueStats={train:0,night:0};
   var TUNES={A:[[67,0],[71,.55],[74,1.1],[79,1.65],[74,2.2]],B:[[79,0],[74,.55],[71,1.1],[67,1.65],[62,2.2]]};
+  var CUE_OPTS=[['A','Harp tune A (rising)'],['B','Harp tune B (falling)'],['bl','Singing bowl: big, low (struck)'],['bm','Singing bowl: Nepalese, mid (struck)'],['bh','Singing bowl: small, high (struck)'],['bc','Crystal bowl: pure hum (rubbed rim)']];
+  var BOWLF={bl:'low',bm:'mid',bh:'high',bc:'crystal'},BOWL={};
+  // the bowl recordings ship with the app (assets/cues), 22050 Hz mono, already trimmed and faded
+  Object.keys(BOWLF).forEach(function(k){
+    try{fetch('cues/bowl_'+BOWLF[k]+'.wav').then(function(r){return r.arrayBuffer()}).then(function(ab){
+      var v=new DataView(ab),n=(ab.byteLength-44)>>1,f=new Float32Array(n);for(var i=0;i<n;i++)f[i]=v.getInt16(44+i*2,true)/32768;BOWL[k]=f;
+    }).catch(function(){})}catch(e){}
+  });
+  function okCue(id){return id==='A'||id==='B'||!!BOWLF[id]}
+  function cueMain(){return S.cueTune==='mix'?(okCue(S.cueMixMain)?S.cueMixMain:'A'):(okCue(S.cueTune)?S.cueTune:'A')}
+  function cueRare(){return S.cueTune==='mix'?(okCue(S.cueMixRare)?S.cueMixRare:'bm'):null}
+  function cuePick(){var r=cueRare();return (r&&Math.random()<.15)?r:cueMain()}
+  function cueLen(id){return BOWLF[id]&&BOWL[id]?BOWL[id].length/SR:3.2}
   // a soft harp tune, about 3 seconds, fading in and out (the home study moved from beeps to fading harp tunes)
-  function cueSound(){
-    var tune=TUNES[S.cueTune]||TUNES.A;
+  function cueSound(id){
+    var tune=TUNES[id]||TUNES.A;
     return {id:'cue',name:'cue',wet:.3,lp:.7,make:function(b,L){
       for(var i=0;i<tune.length;i++)nt(b,'harp',tune[i][1]+.05,tune[i][0],1.1,.7);
     }};
   }
-  function buildCue(vol){return build(cueSound(),3.2,.5,vol,1.2)}
+  function buildCue(vol,id){
+    id=id||cueMain();
+    var p=BOWLF[id]?BOWL[id]:null;
+    if(!p)return build(cueSound(id),3.2,.5,vol,1.2);
+    var n=p.length,g=vol*vol,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+    var ws=function(o,s){for(var q=0;q<s.length;q++)v.setUint8(o+q,s.charCodeAt(q))};
+    ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);
+    v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);
+    v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
+    for(var i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32767,Math.min(32767,Math.round(p[i]*g*32767))),true);
+    return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+  }
   function ringingNow(){for(var i=0;i<runs.length;i++)if(runs[i].state==='ring')return true;return false}
   function setupAudio(){
     // One shared audio element, unlocked silently, then reused for every alarm and cue.
@@ -2193,7 +2219,7 @@ button:disabled{opacity:.5;cursor:default}
   function playCue(vol,kind){
     if(natOn&&natCueOk&&(kind==='train'||kind==='night'))return;
     if(!ael)return;
-    var u=buildCue(vol),old=cueUrl;cueUrl=u;
+    var u=buildCue(vol,cuePick()),old=cueUrl;cueUrl=u;
     ael.loop=false;ael.src=u;
     var p=ael.play();if(p&&p.catch)p.catch(function(){});
     if(old)setTimeout(function(){try{URL.revokeObjectURL(old)}catch(e){}},4000);
@@ -2399,7 +2425,7 @@ button:disabled{opacity:.5;cursor:default}
     $('cueGap').value=posFromGap(S.cueGap);$('cueGapT').innerHTML='Gap between cues: <b>Avg '+S.cueGap+'s</b> (random, '+Math.round(S.cueGap*GAPLO)+'s to '+Math.round(S.cueGap*GAPHI)+'s)'+(S.cueGap>40?' (longer than the studies used)':'');
     $('cueMove').value=S.cueMovePause;$('cueMoveT').textContent='Pause after the phone moves: '+S.cueMovePause+' min';
     $('cueAwk').value=S.cueAwakePause;$('cueAwkT').textContent='Pause after I\u2019m awake: '+S.cueAwakePause+' min';
-    $('cueTune').value=S.cueTune;
+    $('cueTune').value=S.cueTune;$('cueMixMain').value=cueMain();$('cueMixRare').value=okCue(S.cueMixRare)?S.cueMixRare:'bm';$('cueMixRow').classList.toggle('hidden',S.cueTune!=='mix');
     var fa=document.querySelector('.chip[data-set="cuePrac"][data-v="0"]');if(fa)fa.textContent='Fall-asleep: '+S.lag+' min';
     if(typeof dmPaint==='function')dmPaint('cue');
     var ch=document.querySelectorAll('#cueCard .chip');
@@ -2408,8 +2434,8 @@ button:disabled{opacity:.5;cursor:default}
   function cueSave(){touched=true;save();paintCue();pushPrefs();if(typeof renderQ==='function')renderQ()}
   function gapFromPos(p){return p<=50?Math.round(10+20*p/50):Math.round((30+90*(p-50)/50)/5)*5}
   function posFromGap(g){return g<=30?Math.round((g-10)*50/20):Math.round(50+(g-30)*50/90)}
-  var CUEKEYS=['cueOn','cueVol','cuePrac','cueDelay','cueDur','cueGap','cueMovePause','cueAwakePause','cueTune','cueFade','cueWbtb'];
-  var CUESTART={cueOn:true,cueVol:30,cuePrac:0,cueDelay:10,cueDur:60,cueGap:30,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueWbtb:25};
+  var CUEKEYS=['cueOn','cueVol','cuePrac','cueDelay','cueDur','cueGap','cueMovePause','cueAwakePause','cueTune','cueMixMain','cueMixRare','cueFade','cueWbtb'];
+  var CUESTART={cueOn:true,cueVol:30,cuePrac:0,cueDelay:10,cueDur:60,cueGap:30,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',cueWbtb:25};
   var CDEF=null;
   try{var cd=JSON.parse(localStorage.getItem('deild_cuedef'));if(cd&&typeof cd==='object')CDEF=cd}catch(e){}
   $('cueOn').onchange=function(){S.cueOn=this.checked;cueSave()};
@@ -2423,7 +2449,10 @@ button:disabled{opacity:.5;cursor:default}
   $('cueGap').oninput=function(){S.cueGap=gapFromPos(+this.value);cueSave()};
   $('cueMove').oninput=function(){S.cueMovePause=+this.value;cueSave()};
   $('cueAwk').oninput=function(){S.cueAwakePause=+this.value;cueSave()};
+  (function(){var fill=function(sel,mix){sel.innerHTML='';CUE_OPTS.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op)});if(mix){var op=document.createElement('option');op.value='mix';op.textContent='Mix: 85% one cue, 15% another';sel.appendChild(op)}};fill($('cueTune'),true);fill($('cueMixMain'),false);fill($('cueMixRare'),false)})();
   $('cueTune').onchange=function(){S.cueTune=this.value;cueSave()};
+  $('cueMixMain').onchange=function(){S.cueMixMain=this.value;cueSave()};
+  $('cueMixRare').onchange=function(){S.cueMixRare=this.value;cueSave()};
   $('cueCard').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.chip');if(!b)return;
     S[b.getAttribute('data-set')]=+b.getAttribute('data-v');cueSave();
@@ -2432,19 +2461,19 @@ button:disabled{opacity:.5;cursor:default}
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(active||practicing)return;
     previewing=null;resetPlayBtns();
-    var btn=$('cueTest'),vq=S.cueVol*RAMP0,vl=S.cueVol;
+    var btn=$('cueTest'),vq=S.cueVol*RAMP0,vl=S.cueVol,c1=cueMain(),c2=cueRare()||c1;
     if(cueTestT){clearTimeout(cueTestT);cueTestT=null}
     btn.textContent='Quietest: '+Math.round(vq)+'%';
-    setUrl(buildCue(vq/100));
+    setUrl(buildCue(vq/100,c1));
     snd.currentTime=0;snd.play().catch(function(){});
     cueTestT=setTimeout(function(){
       cueTestT=null;
       if(active||practicing){btn.textContent='Hear the cue';return}
-      btn.textContent='Loudest: '+Math.round(vl)+'%';
-      setUrl(buildCue(vl/100));
+      btn.textContent='Loudest: '+Math.round(vl)+'%'+(c2!==c1?' (rare cue)':'');
+      setUrl(buildCue(vl/100,c2));
       snd.currentTime=0;snd.play().catch(function(){});
-      cueTestT=setTimeout(function(){cueTestT=null;btn.textContent='Hear the cue'},4200);
-    },4400);
+      cueTestT=setTimeout(function(){cueTestT=null;btn.textContent='Hear the cue'},cueLen(c2)*1000+1000);
+    },cueLen(c1)*1000+1200);
   };
   var cueTestT=null;
   $('cuePractice').onclick=startPractice;
@@ -2798,12 +2827,12 @@ button:disabled{opacity:.5;cursor:default}
     var dq=function(m){return {mode:'timer',h:0,m:m,clock:'',sound:'lament',vol:70,fade:5,out:5,len:15,v2:1,v3:1}};
     return {id:TESTID,name:'Test',q:[dq(0.5)],
       reg:{list:[2.5],sound:'',vol:70,fade:5,stay:0.5,h:0,m:2,awake:0,move:0.5,snd:{}},
-      cue:{on:true,vol:70,prac:1,delay:0.5,wbtb:0.5,dur:1,gap:20,move:0.5,awake:1,tune:(S.cueTune==='B'?'B':'A'),fade:false,only:15},
+      cue:{on:true,vol:70,prac:1,delay:0.5,wbtb:0.5,dur:1,gap:20,move:0.5,awake:1,tune:S.cueTune,mixMain:S.cueMixMain,mixRare:S.cueMixRare,fade:false,only:15},
       d:{sound:'lament',same:false,vol:70,fade:5,hold:5,out:5,awake:1,move:0.5,mode:'timer'}};
   }
   function loById(id){if(id===TESTID)return TESTLO();for(var i=0;i<LO.length;i++)if(LO[i].id===id)return LO[i];return null}
   function loNow(){
-    var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,tune:S.cueTune,fade:!!S.cueFade,only:S.cueOnlyGap}};
+    var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,tune:S.cueTune,mixMain:S.cueMixMain,mixRare:S.cueMixRare,fade:!!S.cueFade,only:S.cueOnlyGap}};
     o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
     o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});
     o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};
@@ -2875,7 +2904,7 @@ button:disabled{opacity:.5;cursor:default}
       var nb=function(v,a,b,d){return typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d};
       S.cueOn=!!c.on;S.cueVol=nb(c.vol,1,100,S.cueVol);S.cuePrac=nb(c.prac,0,45,S.cuePrac);S.cueDelay=nb(c.delay,0.5,120,S.cueDelay);S.cueWbtb=nb(c.wbtb,0.5,90,S.cueWbtb);
       S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
-      if(c.tune==='A'||c.tune==='B')S.cueTune=c.tune;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(180,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
+      if(c.tune==='mix'||okCue(c.tune))S.cueTune=c.tune;if(okCue(c.mixMain))S.cueMixMain=c.mixMain;if(okCue(c.mixRare))S.cueMixRare=c.mixRare;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(180,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     S.regOn=S.regList.length>0;
     saveQ();LOCUR=lo.id;regSave();if(c)paintCue();loPersist();
@@ -3032,9 +3061,11 @@ button:disabled{opacity:.5;cursor:default}
     });
     return out;
   }
-  var natCueOk=false,natPlanSig='';
+  var natCueOk=false,natPlanSig='',natMix=0;
   // the cue sound at full strength; the phone sets each cue's volume
-  async function natSendCue(){var u=buildCue(1),n=await natSend('cue',u);try{URL.revokeObjectURL(u)}catch(e){}natCueOk=n>44;return natCueOk}
+  async function natSendCue(){var u=buildCue(1,cueMain()),n=await natSend('cue',u);try{URL.revokeObjectURL(u)}catch(e){}natCueOk=n>44;
+    var r=cueRare();if(r&&natCueOk){var u2=buildCue(1,r),n2=await natSend('cue2',u2);try{URL.revokeObjectURL(u2)}catch(e){}natMix=n2>44?.15:0}else natMix=0;
+    return natCueOk}
   // the night plan: cue times and settings, move settings, awake, pauses (sent whenever any of it changes)
   function natPlan(force){
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
@@ -3042,7 +3073,7 @@ button:disabled{opacity:.5;cursor:default}
       cueMove:+S.cueMovePause||0,deildMove:+S.deildMove||0,regMove:+S.regMove||0,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
       train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb}).map(function(s){return [s.start,s.end]}),
-      cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0};
+      cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix};
     var j=JSON.stringify(p);if(!force&&j===natPlanSig)return;natPlanSig=j;
     var rs='';try{rs=NAT.nightPlan(j)}catch(e){rs='bridge'}if(rs!=='ok')natWarn('night:'+rs);
   }

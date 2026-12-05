@@ -235,7 +235,10 @@ class NightService : Service(), SensorEventListener {
 
     // the cue file is made by the page at full strength; volume here matches the page (strength x strength)
     private fun play(v: Double, kind: String) {
-        val f = Store.fileOf(this, "cue")
+        // a mix plays the rare cue about 15% of the time
+        val mix = cfg.optDouble("mix", 0.0)
+        val f2 = Store.fileOf(this, "cue2")
+        val f = if (mix > 0 && f2.exists() && Math.random() < mix) f2 else Store.fileOf(this, "cue")
         if (!f.exists()) return
         try { cuePlayer?.release() } catch (e: Exception) { }
         cuePlayer = try {
