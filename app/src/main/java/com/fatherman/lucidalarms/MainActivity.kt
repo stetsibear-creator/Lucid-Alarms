@@ -2,7 +2,11 @@ package com.fatherman.lucidalarms
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -12,6 +16,8 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var chooser: ValueCallback<Array<Uri>>? = null
+    private val chooserCode = 4101
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,11 +38,55 @@ class MainActivity : Activity() {
                 view: WebView, request: WebResourceRequest
             ): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
         }
+        // Without this, tapping a file input in the page does nothing.
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                chooser?.onReceiveValue(null)
+                chooser = callback
+                return try {
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "audio/*"
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+                    startActivityForResult(Intent.createChooser(intent, "Choose audio"), chooserCode)
+                    true
+                } catch (e: Exception) {
+                    chooser = null
+                    callback.onReceiveValue(null)
+                    false
+                }
+            }
+        }
         setContentView(web)
         if (savedInstanceState == null) {
             web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         } else {
             web.restoreState(savedInstanceState)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == chooserCode) {
+            var result: Array<Uri>? = null
+            if (resultCode == RESULT_OK && data != null) {
+                val clip = data.clipData
+                result = if (clip != null) {
+                    Array(clip.itemCount) { clip.getItemAt(it).uri }
+                } else {
+                    data.data?.let { arrayOf(it) }
+                }
+            }
+            chooser?.onReceiveValue(result)
+            chooser = null
+        } else {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 

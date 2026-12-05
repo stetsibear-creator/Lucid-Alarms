@@ -351,8 +351,10 @@ button:disabled{opacity:.5;cursor:default}
       </div>
       <select id="regSound" aria-label="Song for the regular alarm" style="display:none"></select>
       <details id="regMgrBox"><summary id="regMgrSum">Song</summary><div class="secin">
-      <p class="note">Tap the circle to choose the song for this alarm. Star = favorite. Drag the dots to reorder. Play tests it at this alarm’s volume; the slider under it changes that volume. To add your own songs or restore deleted ones, use the song list under the DEILD alarm.</p>
+      <p class="note">Tap the circle to choose the song for this alarm. Star = favorite. Drag the dots to reorder. Play tests it at this alarm’s volume; the slider under it changes that volume. Use the button below to add your own songs. To restore deleted ones, use the song list under the DEILD alarm.</p>
       <div id="regList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button id="addAudio2" class="ghost">Add your own audio</button></div>
+      <p class="note" id="audioNote2">Add MP3, M4A or WAV files (up to 10 minutes each). They repeat if shorter than the alarm.</p>
       </div></details>
       <div class="cset"><div class="row"><span class="val" id="regVolT"></span></div><input id="regVol" type="range" min="1" max="125" step="1" aria-label="Regular alarm volume"></div>
       <div class="cset"><div class="row"><span class="val" id="regFadeT"></span></div><input id="regFade" type="range" min="0" max="120" step="5" aria-label="Regular alarm slow rise seconds"></div>
@@ -1210,9 +1212,10 @@ button:disabled{opacity:.5;cursor:default}
     touched=true;renderList();paint();pushPrefs();
   };
   $('addAudio').onclick=function(){$('audioFile').click()};
+  $('addAudio2').onclick=function(){$('audioFile').click()};
   $('audioFile').onchange=function(){
     var files=Array.prototype.slice.call(this.files||[]);this.value='';
-    var note=$('audioNote');
+    var n1=$('audioNote'),n2=$('audioNote2');var note={set textContent(v){n1.textContent=v;if(n2)n2.textContent=v}};
     if(!files.length)return;
     var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx;
     try{ctx=new AC(1,SR,SR)}catch(e){note.textContent='This browser cannot read audio files here.';return}
@@ -1238,7 +1241,7 @@ button:disabled{opacity:.5;cursor:default}
               cloudPutAudio(rec,function(r){
                 note.textContent=r===true?base+' and in your account, so it will also appear on your other devices.':r==='toobig'?base+'. It is too big to share with your other devices (14 MB is the most), so it stays on this device.':base+', but saving it to your account failed, so it is only on this device for now.';
               });
-            }else note.textContent=base+' only. Your account storage is not reachable right now, so it will not appear on other devices yet.';
+            }else note.textContent=base+'. It stays only on this phone.';
           });
           last=id;fin();
         });
