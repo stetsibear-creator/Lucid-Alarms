@@ -36,6 +36,14 @@ class NightService : Service(), SensorEventListener {
         const val NID = 8
         @Volatile var running = false
         @Volatile var lastMove = 0L
+        // for the checks on the Locked alarm test card
+        @Volatile var readings = 0L
+        @Volatile var moves = 0
+        @Volatile var cues = 0
+        @Volatile var startedAt = 0L
+        fun err(c: Context, where: String, e: Throwable) {
+            try { Store.prefs(c).edit().putString("nErr", where + ": " + e.javaClass.simpleName + " " + (e.message ?: "")).putLong("nErrAt", System.currentTimeMillis()).apply() } catch (x: Exception) { }
+        }
         private var inst: WeakReference<NightService>? = null
 
         // called by AlarmService (main thread) when an alarm ends
@@ -68,8 +76,15 @@ class NightService : Service(), SensorEventListener {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        goForeground()
+        try { goForeground() } catch (e: Exception) { err(this, "start", e) }
+        try { init() } catch (e: Exception) { err(this, "init", e) }
+        try { applyPlan() } catch (e: Exception) { err(this, "plan", e) }
+        return START_STICKY
+    }
+
+    private fun init() {
         if (!running) {
+            readings = 0; moves = 0; cues = 0; startedAt = System.currentTimeMillis()
             running = true
             inst = WeakReference(this)
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -83,8 +98,6 @@ class NightService : Service(), SensorEventListener {
             }
             h.post(tick)
         }
-        applyPlan()
-        return START_STICKY
     }
 
     private fun goForeground() {
@@ -156,7 +169,7 @@ class NightService : Service(), SensorEventListener {
     // ---- once a second: which cue is due ----
     private val tick = object : Runnable {
         override fun run() {
-            try { step(System.currentTimeMillis()) } catch (e: Exception) { }
+            try { step(System.currentTimeMillis()) } catch (e: Exception) { err(this@NightService, "tick", e) }
             if (running) h.postDelayed(this, 1000)
         }
     }
@@ -235,12 +248,14 @@ class NightService : Service(), SensorEventListener {
                 setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null }
                 start()
             }
-        } catch (e: Exception) { null }
+        } catch (e: Exception) { err(this, "cue", e); null }
+        cues++
         Store.event(this, "cue", "cue", System.currentTimeMillis(), kind)
     }
 
     // ---- phone moves ----
     override fun onSensorChanged(e: SensorEvent) {
+        readings++
         val m = sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble())
         if (lastAcc >= 0) {
             if (abs(m - lastAcc) > thr) onMove(System.currentTimeMillis())
@@ -251,6 +266,7 @@ class NightService : Service(), SensorEventListener {
     override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 
     private fun onMove(now: Long) {
+        if (now - lastMove > 1500) moves++
         lastMove = now
         if (now - lastMoveSaved > 5000) { lastMoveSaved = now; Store.prefs(this).edit().putLong("lastMove", now).apply() }
         if (now - lastMoveEvent > 5000) { lastMoveEvent = now; Store.event(this, "move", "move", now) }

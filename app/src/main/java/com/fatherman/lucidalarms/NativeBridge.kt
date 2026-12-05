@@ -32,6 +32,15 @@ class NativeBridge(private val act: Activity) {
             put("ringing", AlarmService.ringing)
             put("ringId", AlarmService.curId ?: "")
             put("count", Store.nightCount(act))
+            val pr = Store.prefs(act)
+            put("night", NightService.running)
+            put("nReadings", NightService.readings)
+            put("nMoves", NightService.moves)
+            put("nLastMove", NightService.lastMove)
+            put("nCues", NightService.cues)
+            put("cueFile", Store.fileOf(act, "cue").exists())
+            put("nErr", pr.getString("nErr", "") ?: "")
+            put("nErrAt", pr.getLong("nErrAt", 0L))
         }.toString()
     }
 
@@ -82,6 +91,27 @@ class NativeBridge(private val act: Activity) {
             Store.prefs(act).edit().putString("nightPlan", json).apply()
             val i = Intent(act, NightService::class.java).setAction(NightService.ACTION_PLAN)
             if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i) else act.startService(i)
+            "ok"
+        } catch (e: Exception) { NightService.err(act, "nightPlan", e); e.javaClass.simpleName }
+    }
+
+    // play one cue now through the phone (same path the night uses), to check it can be heard
+    private var testPlayer: android.media.MediaPlayer? = null
+    @JavascriptInterface
+    fun testCue(v: Double): String {
+        val f = Store.fileOf(act, "cue")
+        if (!f.exists()) return "nofile"
+        return try {
+            act.runOnUiThread {
+                try {
+                    testPlayer?.release()
+                    testPlayer = android.media.MediaPlayer().apply {
+                        setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                        setDataSource(f.absolutePath); prepare()
+                        val g = (v * v).toFloat().coerceIn(0f, 1f); setVolume(g, g); start()
+                    }
+                } catch (e: Exception) { NightService.err(act, "testCue", e) }
+            }
             "ok"
         } catch (e: Exception) { "bad" }
     }
