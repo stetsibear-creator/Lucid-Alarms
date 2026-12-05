@@ -1,0 +1,42 @@
+name: Build Lucid Alarms APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK licenses
+        run: yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug -Pvc=${{ github.run_number }} --no-daemon --stacktrace
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk LucidAlarms.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest LucidAlarms.apk \
+            --target "${{ github.sha }}" \
+            --latest \
+            --title "Lucid Alarms - build ${{ github.run_number }}" \
+            --notes "Newest Lucid Alarms build. On your phone, download LucidAlarms.apk and open it."
