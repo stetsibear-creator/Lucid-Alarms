@@ -9,8 +9,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.util.Base64
 import android.webkit.JavascriptInterface
+import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
 
 // The web page calls these as window.LucidNative.*
 class NativeBridge(private val act: Activity) {
@@ -26,6 +30,8 @@ class NativeBridge(private val act: Activity) {
             put("battery", pm.isIgnoringBatteryOptimizations(act.packageName))
             put("nextAt", Store.prefs(act).getLong("nextAt", 0L))
             put("ringing", AlarmService.ringing)
+            put("ringId", AlarmService.curId ?: "")
+            put("count", Store.nightCount(act))
         }.toString()
     }
 
@@ -33,11 +39,56 @@ class NativeBridge(private val act: Activity) {
     fun scheduleTest(minutes: Double, fadeSec: Int): String {
         askNotifications()
         val at = System.currentTimeMillis() + (minutes * 60000).toLong()
-        return Store.schedule(act, at, fadeSec)
+        return Store.scheduleTest(act, at, fadeSec)
     }
 
     @JavascriptInterface
-    fun cancelTest() { Store.cancel(act) }
+    fun cancelTest() { Store.cancelTest(act) }
+
+    // ---- song files: the page renders each alarm's song (with its rise and fade) and sends it in pieces ----
+    @JavascriptInterface
+    fun fileBegin(id: String) {
+        val f = File(Store.dir(act), Store.safe(id) + ".wav.part")
+        FileOutputStream(f, false).close()
+    }
+
+    @JavascriptInterface
+    fun fileChunk(id: String, b64: String): Boolean = try {
+        val f = File(Store.dir(act), Store.safe(id) + ".wav.part")
+        FileOutputStream(f, true).use { it.write(Base64.decode(b64, Base64.DEFAULT)) }
+        true
+    } catch (e: Exception) { false }
+
+    @JavascriptInterface
+    fun fileEnd(id: String): Long {
+        val p = File(Store.dir(act), Store.safe(id) + ".wav.part")
+        val f = Store.fileOf(act, id)
+        f.delete()
+        return if (p.renameTo(f)) f.length() else -1L
+    }
+
+    // every DEILD/WBTB alarm still waiting: [{id, at, kind, fade, loop}]
+    @JavascriptInterface
+    fun setSchedule(json: String): String {
+        askNotifications()
+        return try { Store.setNight(act, JSONArray(json)) } catch (e: Exception) { "bad" }
+    }
+
+    // what rang / ended / was skipped since the last call
+    @JavascriptInterface
+    fun events(): String = Store.takeEvents(act)
+
+    @JavascriptInterface
+    fun stopRing() {
+        if (!AlarmService.ringing) return
+        try { act.startService(Intent(act, AlarmService::class.java).setAction(AlarmService.ACTION_STOP)) } catch (e: Exception) { }
+    }
+
+    @JavascriptInterface
+    fun muteRing(ms: Double) {
+        if (!AlarmService.ringing) return
+        try { act.startService(Intent(act, AlarmService::class.java).setAction(AlarmService.ACTION_MUTE).putExtra("ms", ms.toLong())) } catch (e: Exception) { }
+    }
 
     @JavascriptInterface
     fun openSetting(which: String) {
@@ -48,9 +99,12 @@ class NativeBridge(private val act: Activity) {
                 "notif" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, act.packageName)
                 "full" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
                 "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+                // Samsung Device care: the "Never auto sleeping apps" list
+                "samsung" -> Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
+                    .setPackage("com.samsung.android.lool").putExtra("activity_type", 2)
                 else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
             }
-            try { if (i != null) act.startActivity(i) }
+            try { if (i != null) act.startActivity(i) else throw Exception() }
             catch (e: Exception) {
                 try { act.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) } catch (e2: Exception) { }
             }
@@ -59,7 +113,10 @@ class NativeBridge(private val act: Activity) {
 
     private fun askNotifications() {
         if (Build.VERSION.SDK_INT >= 33) act.runOnUiThread {
-            try { act.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 11) } catch (e: Exception) { }
+            try {
+                if (act.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    act.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 11)
+            } catch (e: Exception) { }
         }
     }
 }

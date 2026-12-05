@@ -1,6 +1,7 @@
 package com.fatherman.lucidalarms
 
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -24,6 +25,7 @@ class RingActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         AlarmService.ringScreen = WeakReference(this)
         if (!AlarmService.ringing) { finish(); return }
+        val wbtb = AlarmService.curKind == "wbtb"
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -35,19 +37,48 @@ class RingActivity : Activity() {
             text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
             textSize = 56f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         }
-        val label = TextView(this).apply { text = "Lucid Alarms"; textSize = 20f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 10, 0, 80) }
+        val title = when (AlarmService.curKind) { "wbtb" -> "WBTB alarm"; "deild" -> "DEILD alarm"; else -> "Lucid Alarms" }
+        val msg = when (AlarmService.curKind) {
+            "wbtb" -> "Time to wake up. Tap the button when you are awake."
+            "deild" -> "Stay still. Go back to sleep."
+            else -> "Test alarm"
+        }
+        val label = TextView(this).apply { text = title; textSize = 20f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 10, 0, 10) }
+        val note = TextView(this).apply { text = msg; textSize = 17f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 0, 0, 80) }
         val stop = Button(this).apply {
-            text = "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
+            text = if (wbtb) "Turn off alarm" else "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
             background = GradientDrawable().apply { cornerRadius = 60f; setColor(Color.parseColor("#8A94FF")) }
             setPadding(0, 40, 0, 40)
-            setOnClickListener {
-                startService(Intent(this@RingActivity, AlarmService::class.java).setAction(AlarmService.ACTION_STOP))
-                finish()
-            }
+            setOnClickListener { if (wbtb) turnOff() else { stopRing(null); finish() } }
         }
-        col.addView(moon); col.addView(time); col.addView(label)
+        col.addView(moon); col.addView(time); col.addView(label); col.addView(note)
         col.addView(stop, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         setContentView(col)
+    }
+
+    private fun stopRing(how: String?) {
+        val i = Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_STOP)
+        if (how != null) i.putExtra("how", how)
+        startService(i)
+    }
+
+    // WBTB: stop the sound now, then open the app (after unlocking) so the awake screen shows
+    private fun turnOff() {
+        if (AlarmService.ringScreen?.get() === this) AlarmService.ringScreen = null
+        stopRing("turnoff")
+        val km = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+        if (Build.VERSION.SDK_INT >= 26 && km.isKeyguardLocked) {
+            km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() { openApp() }
+                override fun onDismissCancelled() { finish() }
+                override fun onDismissError() { finish() }
+            })
+        } else openApp()
+    }
+
+    private fun openApp() {
+        try { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+        finish()
     }
 
     override fun onDestroy() {

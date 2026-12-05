@@ -8,8 +8,23 @@ import android.os.Build
 // Android wakes the app here at alarm time, even with the screen off.
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Store.prefs(context).edit().putLong("nextAt", 0L).apply()
+        val now = System.currentTimeMillis()
+        val due = Store.takeDue(context, now)
+        if (due.isEmpty()) return
+        // if more than one is due at once, ring the latest; the older ones are skipped
+        val pick = due.maxByOrNull { it.getLong("at") }!!
+        due.filter { it !== pick }.forEach { Store.event(context, it.optString("id"), "skip", now, "late") }
+        val kind = pick.optString("kind")
+        // a DEILD alarm never interrupts a ringing WBTB alarm (same rule as the page)
+        if (AlarmService.ringing && AlarmService.curKind == "wbtb" && kind == "deild") {
+            Store.event(context, pick.optString("id"), "skip", now, "held")
+            return
+        }
         val svc = Intent(context, AlarmService::class.java).setAction(AlarmService.ACTION_RING)
+            .putExtra("id", pick.optString("id"))
+            .putExtra("kind", kind)
+            .putExtra("fade", pick.optInt("fade", 0))
+            .putExtra("loop", pick.optLong("loop", 0L))
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc) else context.startService(svc)
     }
 }

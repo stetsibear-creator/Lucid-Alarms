@@ -5,35 +5,129 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
+// The list of alarms the phone itself will ring.
+// Each item: id, at (ms), kind ("deild" | "wbtb" | "test"), fade (s), loop (ms, where WBTB repeats from).
+// Only the earliest one is handed to Android; when it fires, the next one is set.
 object Store {
     fun prefs(c: Context): SharedPreferences = c.getSharedPreferences("lucid", Context.MODE_PRIVATE)
+    private val lock = Any()
+
+    fun dir(c: Context): File = File(c.filesDir, "alarms").apply { mkdirs() }
+    fun safe(id: String): String = id.replace(Regex("[^A-Za-z0-9_]"), "")
+    fun fileOf(c: Context, id: String): File = File(dir(c), safe(id) + ".wav")
 
     private fun opIntent(c: Context): PendingIntent = PendingIntent.getBroadcast(
         c, 1, Intent(c, AlarmReceiver::class.java),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    fun list(c: Context): JSONArray = try { JSONArray(prefs(c).getString("sched", "[]")) } catch (e: Exception) { JSONArray() }
+    private fun save(c: Context, a: JSONArray) { prefs(c).edit().putString("sched", a.toString()).apply() }
+
     // setAlarmClock = a real alarm: exact, rings in Doze, shows the alarm icon in the status bar
-    fun schedule(c: Context, at: Long, fadeSec: Int): String {
+    fun reschedule(c: Context): String { synchronized(lock) {
         val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val a = list(c)
+        var first: JSONObject? = null
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (first == null || o.getLong("at") < first.getLong("at")) first = o }
+        var test = 0L
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("kind") == "test") test = o.getLong("at") }
+        prefs(c).edit().putLong("nextAt", test).apply()
+        if (first == null) { am.cancel(opIntent(c)); return "ok" }
         if (android.os.Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) return "need-exact"
         val show = PendingIntent.getActivity(
             c, 2, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return try {
-            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), opIntent(c))
-            prefs(c).edit().putLong("nextAt", at).putInt("fade", fadeSec).apply()
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(first.getLong("at"), show), opIntent(c))
             "ok"
-        } catch (e: SecurityException) {
-            "need-exact"
+        } catch (e: SecurityException) { "need-exact" }
+    } }
+
+    // The page sends every DEILD/WBTB alarm still waiting; this replaces them (a test alarm is kept).
+    fun setNight(c: Context, items: JSONArray): String {
+        synchronized(lock) {
+            val keep = JSONArray()
+            val old = list(c)
+            for (i in 0 until old.length()) { val o = old.getJSONObject(i); if (o.optString("kind") == "test") keep.put(o) }
+            for (i in 0 until items.length()) {
+                val o = items.getJSONObject(i)
+                keep.put(JSONObject().apply {
+                    put("id", safe(o.getString("id"))); put("at", o.getLong("at"))
+                    put("kind", if (o.optString("kind") == "wbtb") "wbtb" else "deild")
+                    put("fade", o.optInt("fade", 0)); put("loop", o.optLong("loop", 0L))
+                })
+            }
+            save(c, keep)
+            cleanFiles(c, keep)
+        }
+        return reschedule(c)
+    }
+
+    private fun cleanFiles(c: Context, a: JSONArray) {
+        val used = HashSet<String>()
+        for (i in 0 until a.length()) used.add(safe(a.getJSONObject(i).optString("id")) + ".wav")
+        AlarmService.curId?.let { used.add(safe(it) + ".wav") }
+        dir(c).listFiles()?.forEach { f ->
+            if (f.name !in used && !f.name.endsWith(".part") && System.currentTimeMillis() - f.lastModified() > 10 * 60 * 1000L) f.delete()
         }
     }
 
-    fun cancel(c: Context) {
-        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        am.cancel(opIntent(c))
-        prefs(c).edit().putLong("nextAt", 0L).apply()
+    fun scheduleTest(c: Context, at: Long, fadeSec: Int): String {
+        synchronized(lock) {
+            val a = list(c); val keep = JSONArray()
+            for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("kind") != "test") keep.put(o) }
+            keep.put(JSONObject().apply { put("id", "test"); put("at", at); put("kind", "test"); put("fade", fadeSec); put("loop", 0L) })
+            save(c, keep)
+        }
+        return reschedule(c)
+    }
+
+    fun cancelTest(c: Context) {
+        synchronized(lock) {
+            val a = list(c); val keep = JSONArray()
+            for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("kind") != "test") keep.put(o) }
+            save(c, keep)
+        }
+        reschedule(c)
+    }
+
+    // Called when Android fires: takes out every alarm that is due now and sets the next one.
+    fun takeDue(c: Context, now: Long): List<JSONObject> {
+        val due = ArrayList<JSONObject>()
+        synchronized(lock) {
+            val a = list(c); val keep = JSONArray()
+            for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.getLong("at") <= now + 3000) due.add(o) else keep.put(o) }
+            save(c, keep)
+        }
+        reschedule(c)
+        return due
+    }
+
+    fun nightCount(c: Context): Int {
+        val a = list(c); var n = 0
+        for (i in 0 until a.length()) if (a.getJSONObject(i).optString("kind") != "test") n++
+        return n
+    }
+
+    // What happened, for the page to read: ring / end / skip
+    fun event(c: Context, id: String?, ev: String, t: Long, how: String = "") {
+        if (id == null || id == "test") return
+        synchronized(lock) {
+            val a = try { JSONArray(prefs(c).getString("events", "[]")) } catch (e: Exception) { JSONArray() }
+            a.put(JSONObject().apply { put("id", id); put("ev", ev); put("t", t); put("how", how) })
+            prefs(c).edit().putString("events", a.toString()).apply()
+        }
+    }
+
+    fun takeEvents(c: Context): String = synchronized(lock) {
+        val s = prefs(c).getString("events", "[]") ?: "[]"
+        prefs(c).edit().putString("events", "[]").apply()
+        s
     }
 }

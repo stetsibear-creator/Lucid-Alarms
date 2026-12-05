@@ -69,6 +69,23 @@ class MainActivity : Activity() {
         } else {
             web.restoreState(savedInstanceState)
         }
+        turnOffFrom(intent)
+    }
+
+    // the WBTB notification's "Turn off alarm" opens the app with this flag
+    private fun turnOffFrom(i: Intent?) {
+        if (i?.getBooleanExtra("turnoff", false) == true) {
+            i.removeExtra("turnoff")
+            if (AlarmService.ringing) try {
+                startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_STOP).putExtra("how", "turnoff"))
+            } catch (e: Exception) { }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        turnOffFrom(intent)
     }
 
     @Deprecated("Deprecated in Java")

@@ -341,7 +341,7 @@ button:disabled{opacity:.5;cursor:default}
       <div class="cset"><div class="row"><span class="val" id="deildMoveT"></span></div><input id="deildMove" type="range" min="0" max="30" step="1" aria-label="Minutes DEILD alarms stay quiet after the phone moves"></div>
 <div class="cset mvBox"><div class="row"><span class="val mvSensT"></span></div><input class="mvSens" type="range" min="1" max="10" step="1" aria-label="How small a move counts (shared)"><div class="row" style="gap:10px;align-items:center"><button class="ghost small mvTest" style="flex:none">Test (15 s)</button><span class="note mvOut"></span></div></div>
       <div><div class="row"><span class="val" id="awAlT"></span></div><input id="awAl" type="range" min="0" max="180" step="5" aria-label="Minutes to skip alarms after I am awake"></div>
-      <p class="note">Set your phone’s volume to the highest, then set the loudness here.</p>
+      <p class="note" id="volNote">Set your phone’s volume to the highest, then set the loudness here.</p>
       <p class="note defStat" id="stDeild"></p>
       <div class="row defRow"><button class="ghost small" id="saveDef">Save as default</button><button class="ghost small" id="resetDef">Load default</button><button class="ghost small" id="revDef">Revert</button></div>
       </div></details>
@@ -523,6 +523,7 @@ button:disabled{opacity:.5;cursor:default}
       <p class="note" id="awakeHint"></p>
     </div>
     <p class="c hidden" id="runLabel">Next alarm rings in</p>
+    <p class="note hidden" id="natWarn" style="color:#ffb86b"></p>
     <div id="count" class="hidden">0:00:00</div>
     <div id="nightVol" class="hidden" style="margin:14px 0 4px">
       <div class="row" style="justify-content:space-between"><b>Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
@@ -1798,6 +1799,7 @@ button:disabled{opacity:.5;cursor:default}
   }
 
   function resetAll(){
+    if(NAT){try{NAT.setSchedule('[]');NAT.stopRing()}catch(e){}}natOn=false;natSig='';var nw=$('natWarn');if(nw)nw.classList.add('hidden');
     if(typeof CO!=='undefined')CO=null;
     var wasNight=active&&!testing&&runs.length>0;
     clearInterval(tick);active=false;testing=false;previewing=null;practicing=false;TR=null;sessions=[];cuePausedUntil=0;resetPlayBtns();
@@ -1938,6 +1940,7 @@ button:disabled{opacity:.5;cursor:default}
     var txt='Last run was cut off. The app was last running at '+tm(lv.beat||0)+'. After that the phone stopped it (screen locked, app closed, or page reloaded), so alarms after that could not ring.\n'+lines.join('\n');
     var hl=hideLines(lv.hides||[]);if(hl.length)txt+='\n'+hl.join('\n');
     if(lv.wake===false)txt+='\nThis phone did not let the app keep the screen on.';
+    try{var ns=window.LucidNative&&JSON.parse(window.LucidNative.status());if(ns&&ns.count>0)txt+='\nThe phone still has '+ns.count+' alarm'+(ns.count===1?'':'s')+' set from that run. They will still ring.'}catch(e){}
     txt+='\nDream cue: '+(lv.train||0)+' practice cues and '+(lv.night||0)+' night cues played';
     try{localStorage.setItem('deild_log',txt)}catch(e){}
     $('lastRun').textContent=txt;addHist(txt,lv.start||lv.beat||Date.now());
@@ -2204,8 +2207,8 @@ button:disabled{opacity:.5;cursor:default}
       if(r.state!=='ring'||r.mutedUntil)return;
       if(now-(r.started||0)<3000)return;
       var mv=r.a.reg?(+S.regMove||0):(+S.deildMove||0);if(mv<=0)return;
-      if(r.a.reg){r.mutedUntil=now+mv*60000;$('ringMsg').textContent='Quiet: the phone moved. Rings again at '+tm(r.mutedUntil)+'. Tap Turn off alarm when you are up.';silent()}
-      else{r.state='done';r.moveCut=now;silent();if(typeof upd==='function')upd()}
+      if(r.a.reg){r.mutedUntil=now+mv*60000;$('ringMsg').textContent='Quiet: the phone moved. Rings again at '+tm(r.mutedUntil)+'. Tap Turn off alarm when you are up.';silent();if(r.nat&&natOn)NAT.muteRing(mv*60000)}
+      else{r.state='done';r.moveCut=now;silent();if(r.nat&&natOn)NAT.stopRing();if(typeof upd==='function')upd()}
     });
   }
   function enableMotion(){
@@ -2329,7 +2332,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   function upd(){
     if(practicing)return;
-    var now=Date.now(),next=null,ringing=false;keepAlive(now);
+    var now=Date.now(),next=null,ringing=false;keepAlive(now);natEvents();
     if(awakePh){var dh=now-awakePh.last;awakePh.last=now;if(dh>0){awakePh.sh=(awakePh.sh||0)+dh;nightT0+=dh;runs.forEach(function(r2){if(r2.state==='wait')r2.target+=dh})}}
     if(awakePh&&now-awakePh.from>=awakePh.stay*60000){
       if(!awakePh.dingAt){awakePh.dingAt=now;startBedDing()}
@@ -2345,17 +2348,19 @@ button:disabled{opacity:.5;cursor:default}
         var mvw=r.a.reg?(+S.regMove||0):(+S.deildMove||0);
         if(mvw>0&&motionOn&&!testing&&now-lastMove<mvw*60000){r.target=lastMove+mvw*60000;r.moveWait=(r.moveWait||0)+1;return}
         if(!r.a.reg&&runs.some(function(o){return o.state==='ring'&&o.a.reg})){r.state='skipped';r.skipAt=now;r.held=true;return}
+        // the phone rings it; the page only rings it itself if the phone has not within 1 min
+        if(natOn&&!r.pageRing){if(now-r.target<60000)return;r.pageRing=true}
         runs.forEach(function(o){if(o.state==='ring'){o.state='done';o.cut=true}});
         r.state='ring';r.started=now;$('ringMsg').textContent=r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.';
         $('stop').textContent=r.a.reg?'Turn off alarm':'Stop now';$('stop').classList.toggle('ghost',!r.a.reg);
         ring(r);
       }
-      if(r.state==='ring'&&r.mutedUntil&&now>=r.mutedUntil){r.mutedUntil=0;r.started=now;$('ringMsg').textContent='Time to wake up. Tap the button when you are awake.';ring(r)}
+      if(r.state==='ring'&&r.mutedUntil&&now>=r.mutedUntil){r.mutedUntil=0;r.started=now;$('ringMsg').textContent='Time to wake up. Tap the button when you are awake.';if(!(r.nat&&natOn))ring(r)}
       if(r.state==='ring'&&!r.a.reg&&now-r.started>(r.a.len+4)*1000){r.state='done';silent()}
       if(r.state==='ring')ringing=true;
       if(r.state==='wait'&&(!next||r.target<next.target))next=r;
     });
-    planSessions(now);trainStep(now);sessionStep(now);
+    planSessions(now);trainStep(now);sessionStep(now);natSync(false);
     if(now-lastSave>5000)saveLive();
     if(ringing){show('ringing')}
     else if(next){
@@ -2982,6 +2987,62 @@ button:disabled{opacity:.5;cursor:default}
   }
   paintConf();
 
+  // ---------- phone alarms (Android app): the phone rings DEILD and WBTB alarms, even locked ----------
+  var NAT=(window.LucidNative&&typeof window.LucidNative.setSchedule==='function')?window.LucidNative:null,natOn=false,natSig='';
+  function natWarn(res){var w=$('natWarn');if(!w)return;w.textContent=res==='need-exact'?'Phone alarms are off tonight: exact alarms are not allowed (Locked alarm test card, tap Fix). Alarms ring only while this screen stays on.':'Phone alarms are off tonight: the alarm sounds could not be saved to the phone. Alarms ring only while this screen stays on.';w.classList.remove('hidden')}
+  // send one alarm's song file (rise, hold and fade-out already in it) to the phone in pieces
+  async function natSend(id,url){
+    try{
+      var u8=new Uint8Array(await (await fetch(url)).arrayBuffer());NAT.fileBegin(id);
+      for(var o=0;o<u8.length;o+=393216){
+        var sub=u8.subarray(o,Math.min(u8.length,o+393216)),s='';
+        for(var k=0;k<sub.length;k+=8192)s+=String.fromCharCode.apply(null,sub.subarray(k,k+8192));
+        if(!NAT.fileChunk(id,btoa(s)))return -1;
+      }
+      return NAT.fileEnd(id);
+    }catch(e){return -1}
+  }
+  // every alarm still waiting (skipped-while-awake ones left out), sent again whenever a time changes
+  function natList(){
+    var out=[];
+    runs.forEach(function(r){
+      if(r.state!=='wait'||!r.nid)return;
+      if(r.a.reg?r.target<regPausedUntil:r.target<alarmPausedUntil)return;
+      out.push({id:r.nid,at:Math.round(r.target),kind:r.a.reg?'wbtb':'deild',fade:Math.round(r.a.fade||0),loop:Math.round(((r.a.fade||0)+1)*1000)});
+    });
+    return out;
+  }
+  function natSync(force){
+    if(!NAT||!natOn)return;
+    var l=natList(),sig=l.map(function(x){return x.id+'@'+Math.round(x.at/15000)}).join(',');
+    if(!force&&sig===natSig)return;
+    var res='bad';try{res=NAT.setSchedule(JSON.stringify(l))}catch(e){}
+    natSig=sig;
+    if(res!=='ok'){natOn=false;natWarn(res)}
+  }
+  // what the phone did: rang, ended (Stop / Turn off / song finished), or skipped
+  function natEvents(){
+    if(!NAT||!natOn)return;
+    var ev=[];try{ev=JSON.parse(NAT.events()||'[]')}catch(e){}
+    ev.forEach(function(e){
+      var r=null;for(var i=0;i<runs.length;i++)if(runs[i].nid===e.id){r=runs[i];break}
+      if(!r)return;
+      if(e.ev==='ring'){
+        if(r.state!=='wait'&&r.state!=='ring')return;
+        runs.forEach(function(o){if(o!==r&&o.state==='ring'){o.state='done';o.cut=true}});
+        r.state='ring';r.started=e.t;r.rang=r.rang||e.t;r.nat=true;r.mutedUntil=0;
+        $('ringMsg').textContent=r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.';
+        $('stop').textContent=r.a.reg?'Turn off alarm':'Stop now';$('stop').classList.toggle('ghost',!r.a.reg);
+        if(!r.a.reg&&!testing){var qx=Q.indexOf(r.a);if(qx>=0){Q.splice(qx,1);saveQ();renderQ()}}
+      }else if(e.ev==='end'){
+        if(r.state!=='ring')return;
+        r.state='done';if(e.how==='cut')r.cut=true;
+        if(r.a.reg&&e.how==='turnoff')startAwake(e.t);
+      }else if(e.ev==='skip'){
+        if(r.state==='wait'){r.state='skipped';r.skipAt=e.t;if(e.how==='held')r.held=true}
+      }
+    });
+  }
   var starting=false;
   $('start').onclick=async function(){
     if((!Q.length&&!S.regOn)||starting)return;
@@ -3007,11 +3068,19 @@ button:disabled{opacity:.5;cursor:default}
       else{var p=a.clock.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<=now)d.setDate(d.getDate()+1);ms=d.getTime()-now}
       var ex=null;
       if(cpcm&&a.out>=4){ex=[{at:a.len-a.out,pcm:cpcm}];if(a.out>=8)ex.push({at:a.len-3.3,pcm:cpcm})}
-      made.push({a:a,url:build(a.sound,a.len,a.fade,a.vol/100,a.reg?0:(a.out>0?a.out:undefined),false,ex),target:now+ms,state:'wait',rang:0,started:0});
+      made.push({a:a,nid:'n'+now+'_'+i,url:build(a.sound,a.len,a.fade,a.vol/100,a.reg?0:(a.out>0?a.out:undefined),false,ex),target:now+ms,state:'wait',rang:0,started:0});
+    }
+    if(NAT){
+      natOn=true;natSig='';
+      for(var ni=0;ni<made.length;ni++){
+        btn.textContent='Saving alarm '+(ni+1)+' of '+made.length+' to the phone...';
+        await new Promise(function(r){setTimeout(r,20)});
+        if(!(await natSend(made[ni].nid,made[ni].url)>44)){natOn=false;natWarn('file');break}
+      }
     }
     btn.textContent=label;btn.disabled=!Q.length;starting=false;
     runs=made;
-    runs.sort(function(x,y){return x.target-y.target});
+    runs.sort(function(x,y){return x.target-y.target});if(natOn)natSync(true);
     TR=null;sessions=[];cueStats={train:0,night:0};cuePausedUntil=0;
     if(S.cueOn&&pracMinutes()>0)TR=planTraining(Date.now(),pracMinutes());
     active=true;lastTick=Date.now();pauses=[];hides=[];keepAwake();upd();saveLive();tick=setInterval(upd,250);
@@ -3037,6 +3106,7 @@ button:disabled{opacity:.5;cursor:default}
   };
   $('stop').onclick=function(){
     if(testing){resetAll();return}
+    if(NAT&&natOn){try{NAT.stopRing()}catch(e){}}
     var regR=null;runs.forEach(function(r){if(r.state==='ring'){if(r.a.reg)regR=r;r.state='done'}});
     silent();
     if(regR)startAwake(Date.now());
@@ -3175,7 +3245,7 @@ button:disabled{opacity:.5;cursor:default}
   // ---------- locked alarm test (only inside the Android app) ----------
   (function(){
     var N=window.LucidNative;if(!N)return;
-    $('natCard').classList.remove('hidden');
+    $('natCard').classList.remove('hidden');if(N.setSchedule){var vn=$('volNote');if(vn)vn.classList.add('hidden')}
     var CH=[['notif','Notifications on'],['full','Full-screen alarm allowed'],['exact','Exact alarms allowed'],['battery','Battery: Unrestricted']];
     function st(){try{return JSON.parse(N.status())}catch(e){return {}}}
     function paintNat(){
@@ -3188,7 +3258,7 @@ button:disabled{opacity:.5;cursor:default}
       });
       var d2=document.createElement('div');d2.className='natChk';
       var s2=document.createElement('span');s2.className='note';s2.textContent='Samsung: add to "Never auto sleeping" apps (set by hand)';d2.appendChild(s2);
-      var b2=document.createElement('button');b2.className='ghost small';b2.textContent='Open';b2.setAttribute('data-nat','app');d2.appendChild(b2);box.appendChild(d2);
+      var b2=document.createElement('button');b2.className='ghost small';b2.textContent='Open';b2.setAttribute('data-nat','samsung');d2.appendChild(b2);box.appendChild(d2);
       var at=o.nextAt||0;
       $('natCancel').classList.toggle('hidden',!at);
       if(at)$('natMsg').textContent='Test alarm set for '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Lock the phone now.';
