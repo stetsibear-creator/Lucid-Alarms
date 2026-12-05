@@ -525,6 +525,7 @@ button:disabled{opacity:.5;cursor:default}
     </div>
     <p class="c hidden" id="runLabel">Next alarm rings in</p>
     <p class="note hidden" id="natWarn" style="color:#ffb86b"></p>
+    <p class="note hidden" id="testNote" style="color:#ffd166;font-weight:600">Test running: keep the phone still. Set it down and don't hold it. Moving it makes alarms wait and pauses cues. Only shake it while an alarm rings.</p>
     <div id="count" class="hidden">0:00:00</div>
     <div id="nightVol" class="hidden" style="margin:14px 0 4px">
       <div class="row" style="justify-content:space-between"><b>Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
@@ -1800,7 +1801,7 @@ button:disabled{opacity:.5;cursor:default}
   }
 
   function resetAll(){
-    if(NAT){try{NAT.setSchedule('[]');NAT.stopRing()}catch(e){}}natOn=false;natSig='';natCueOk=false;natPlanSig='';if(NAT&&NAT.nightEnd){try{NAT.nightEnd()}catch(e){}}var nw=$('natWarn');if(nw)nw.classList.add('hidden');
+    if(NAT){try{NAT.setSchedule('[]');NAT.stopRing()}catch(e){}}natOn=false;natSig='';natCueOk=false;var tsn=$('testNote');if(tsn)tsn.classList.add('hidden');natPlanSig='';if(NAT&&NAT.nightEnd){try{NAT.nightEnd()}catch(e){}}var nw=$('natWarn');if(nw)nw.classList.add('hidden');
     if(typeof CO!=='undefined')CO=null;
     var wasNight=active&&!testing&&runs.length>0;
     clearInterval(tick);active=false;testing=false;previewing=null;practicing=false;TR=null;sessions=[];cuePausedUntil=0;resetPlayBtns();
@@ -3090,6 +3091,7 @@ button:disabled{opacity:.5;cursor:default}
     starting=true;
     resetAll();
     setupAudio();enableMotion();
+    var isTest=(typeof TESTID!=='undefined')&&LOCUR===TESTID&&loSame(loNow(),TESTLO());
     var now=Date.now(),btn=$('start'),label=btn.textContent,list=Q.slice(),made=[];
     S.regList.forEach(function(rt0){
       var rtot=Math.max(0.5,rt0)+S.lag,rsd=regSndFor(rt0);
@@ -3120,7 +3122,7 @@ button:disabled{opacity:.5;cursor:default}
     }
     btn.textContent=label;btn.disabled=!Q.length;starting=false;
     runs=made;
-    runs.sort(function(x,y){return x.target-y.target});if(natOn)natSync(true);
+    runs.sort(function(x,y){return x.target-y.target});if(natOn)natSync(true);$('testNote').classList.toggle('hidden',!isTest);
     TR=null;sessions=[];cueStats={train:0,night:0};cuePausedUntil=0;
     if(S.cueOn&&pracMinutes()>0)TR=planTraining(Date.now(),pracMinutes());
     active=true;lastTick=Date.now();pauses=[];hides=[];keepAwake();upd();saveLive();tick=setInterval(upd,250);
