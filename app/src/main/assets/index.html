@@ -151,7 +151,11 @@ details>summary{cursor:pointer;font-size:18px;font-weight:600}
 .tgrp{display:flex;flex-direction:column;gap:6px}
 .defRow{flex-wrap:nowrap;gap:6px}.defRow button{flex:1;min-width:0;padding:8px 4px;font-size:14px}
 #lagCard input[type=number]{width:60px;min-width:0;padding:10px 6px;text-align:center}#lagCard .stepB{width:36px;min-width:36px}
-input[type=range]{touch-action:pan-y}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--tw:28px;--a:0;--b:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) 0,var(--accent) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),rgba(127,140,255,.3) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),rgba(127,140,255,.3) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:var(--tw);height:var(--tw);border-radius:50%;background:var(--accent);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--accent);margin-top:calc((8px - var(--tw))/2)}
+input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(127,140,255,.4)}
+#nvRange,input.seek{--tw:20px}
 .defStat{margin:0 0 -12px;font-size:13px}
 #signCard{margin-top:-8px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:16px}
 #natRow{flex-wrap:nowrap;gap:6px;white-space:nowrap}#natRow input{width:52px;min-width:0;flex:none;text-align:center;padding:8px 2px}#natRow button{flex:1;min-width:0}
@@ -187,7 +191,7 @@ details.hasStrip{position:relative}
 .stripBtn:focus-visible{outline:2px solid #fff}
 details:not([open])>.stripBtn{display:none}
 @keyframes hlfade{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
-details.hlMain::after,details.hlSub::after{content:'';position:absolute;inset:-8px -18px;border-radius:14px;pointer-events:none;animation:hlfade 1s ease-in-out;z-index:3}
+details.hlMain::after,details.hlSub::after{content:'';position:absolute;inset:-8px -18px;border-radius:14px;pointer-events:none;opacity:0;animation:hlfade 2.5s ease-in-out forwards;z-index:3}
 details.hlMain::after{background:rgba(255,138,61,.4)}
 details.hlSub::after{background:rgba(227,185,74,.4);inset:-6px -18px}
 textarea#notes{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:16px;font-family:inherit;resize:vertical;box-sizing:border-box}
@@ -373,7 +377,6 @@ button:disabled{opacity:.5;cursor:default}
       <details id="regBox"><summary id="regSum">WBTB alarm</summary><div class="cuein">
       <p class="note" id="regSig"></p>
       <p class="note">This is the wake back to bed (WBTB) method. It rings once, never fades out, and keeps ringing until you tap "Turn off alarm". Then you stay up for a while. Your dream alarms wait for you and move later by the time you were up.</p>
-      <div class="row" id="relagRow"><span>Fall back asleep in about</span><input id="relag" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Minutes to fall back asleep after the WBTB alarm"><span>min</span></div>
       <select id="regSound" aria-label="Song for the regular alarm" style="display:none"></select>
       <details id="regMgrBox"><summary id="regMgrSum">Song</summary><div class="secin">
       <p class="note">The song is saved in defaults and loadouts. Tap the circle to choose the song for this alarm. Star = favorite. Drag the dots to reorder. Play tests it at this alarm’s volume; the slider under it changes that volume. Use the button below to add your own songs. To restore deleted ones, use the song list under the DEILD alarm.</p>
@@ -1489,10 +1492,8 @@ button:disabled{opacity:.5;cursor:default}
     document.querySelectorAll('.rk').forEach(function(b){var x=parseFloat(b.getAttribute('data-sug'));b.style.borderColor=(S.mode==='timer'&&S.h*60+S.m===Math.round(x*60))?'#7f8cff':''});
   };
   $('lag').onchange=function(){S.lag=Math.max(0,Math.min(120,parseInt(this.value)||0));touched=true;save();pushPrefs();paint()};
-  $('relag').oninput=function(){var v=parseInt(this.value);if(isNaN(v))return;S.relag=Math.max(1,Math.min(180,v));touched=true;save()};
-  $('relag').onchange=function(){S.relag=Math.max(1,Math.min(180,parseInt(this.value)||10));this.value=S.relag;touched=true;save()};
   // - / + buttons for the fall-asleep minutes (tap = 1 min, hold = repeats)
-  ['lag','relag','awLag','csMin'].forEach(function(id){
+  ['lag','awLag','csMin'].forEach(function(id){
     var inp=$(id);if(!inp)return;
     function mk(d,txt,lab){
       var b=document.createElement('button');b.type='button';b.className='small ghost stepB';b.textContent=txt;b.setAttribute('aria-label',lab);
@@ -2685,7 +2686,7 @@ button:disabled{opacity:.5;cursor:default}
     lastAdj=null;$('nbUndo').disabled=true;
     saveLive();runSig='';actSig='';drawRun();drawNight(now,true);
   }
-  $('awLag').oninput=function(){updAwake(Date.now())};
+  $('awLag').oninput=function(){var v=parseInt(this.value);if(!isNaN(v)){S.relag=Math.max(1,Math.min(180,v));touched=true;save()}updAwake(Date.now())};
   $('awSleep').onclick=function(){
     if(!awakePh)return;
     if(bedDing)stopBedDing();
@@ -2784,7 +2785,7 @@ button:disabled{opacity:.5;cursor:default}
   function loById(id){for(var i=0;i<LO.length;i++)if(LO[i].id===id)return LO[i];return null}
   function loNow(){
     var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,tune:S.cueTune,fade:!!S.cueFade,only:S.cueOnlyGap}};
-    o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;o.reg.relag=S.relag;
+    o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
     o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});
     o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};
     return o;
@@ -2792,7 +2793,7 @@ button:disabled{opacity:.5;cursor:default}
   function loSame(a,b){var wc=!!(a.cue&&b.cue&&a.d&&b.d);return loSig(a,wc)===loSig(b,wc)}
   function loSig(o,wc){
     var r=o.reg||{},l=Array.isArray(r.list)?r.list:[],c=(wc&&o.cue)?o.cue:0;
-    return JSON.stringify([c,(o.q||[]).map(function(a){return [a.mode,a.h||0,a.m||0,a.clock||'',a.sound,a.vol,a.fade,a.out,a.len]}),l,l.length?[r.sound||'',r.vol,r.fade,r.stay]:0,(wc&&o.d)?o.d:0,(wc&&'h' in r)?[r.h,r.m,r.awake,r.relag,r.snd||{},r.move]:0]);
+    return JSON.stringify([c,(o.q||[]).map(function(a){return [a.mode,a.h||0,a.m||0,a.clock||'',a.sound,a.vol,a.fade,a.out,a.len]}),l,l.length?[r.sound||'',r.vol,r.fade,r.stay]:0,(wc&&o.d)?o.d:0,(wc&&'h' in r)?[r.h,r.m,r.awake,r.snd||{},r.move]:0]);
   }
   function loPersist(){touched=true;try{localStorage.setItem('deild_lo',JSON.stringify(LO));localStorage.setItem('deild_lo_cur',LOCUR)}catch(e){}save();pushPrefs()}
   function loMsg(t){var m=$('loMsg');m.textContent=t;clearTimeout(loMsgT);loMsgT=setTimeout(function(){m.textContent=''},4000)}
@@ -2836,7 +2837,7 @@ button:disabled{opacity:.5;cursor:default}
       if(typeof r.stay==='number')S.stay=Math.max(15,Math.min(120,r.stay));
     }
     if(typeof r.h==='number')S.regH=Math.max(0,Math.min(12,r.h));if(typeof r.m==='number')S.regM=Math.max(0,Math.min(59,r.m));
-    if(typeof r.awake==='number')S.regAwake=Math.max(0,Math.min(180,r.awake));if(typeof r.move==='number')S.regMove=Math.max(0,Math.min(30,r.move));if(typeof r.relag==='number'){S.relag=Math.max(1,Math.min(180,r.relag));$('relag').value=S.relag}
+    if(typeof r.awake==='number')S.regAwake=Math.max(0,Math.min(180,r.awake));if(typeof r.move==='number')S.regMove=Math.max(0,Math.min(30,r.move));
     S.regSnd={};if(r.snd&&typeof r.snd==='object')for(var sk in r.snd)if(typeof r.snd[sk]==='string')S.regSnd[sk]=r.snd[sk];
     var dd=lo.d;
     if(dd&&typeof dd==='object'){
@@ -3108,7 +3109,6 @@ button:disabled{opacity:.5;cursor:default}
 
   // ---------- Save as default / Load default / Revert: same buttons and wording everywhere ----------
   $('awAl2').oninput=function(){S.regAwake=+this.value;touched=true;save();paintReg()};
-  $('relag').value=S.relag;
   (function(){
     function eq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
     function rd(k){try{return JSON.parse(localStorage.getItem('deild_snap_'+k))}catch(e){return null}}
@@ -3220,15 +3220,45 @@ button:disabled{opacity:.5;cursor:default}
     $('lag').addEventListener('input',paintPre);$('lag').addEventListener('change',paintPre);
     paintPre();
   })();
-  // sliders: a finger that starts on a slider and then scrolls the page puts the slider back
+  // sliders: grab only on the circle at the current level; page cannot scroll while dragging; added/removed part shows faded
   (function(){
-    var st=null;
-    document.addEventListener('pointerdown',function(e){var t=e.target;st=(t&&t.type==='range'&&e.pointerType!=='mouse')?{el:t,v:t.value}:null},true);
-    document.addEventListener('pointercancel',function(e){
-      if(st&&st.el.value!==st.v){st.el.value=st.v;st.el.dispatchEvent(new Event('input',{bubbles:true}));st.el.dispatchEvent(new Event('change',{bubbles:true}))}
-      st=null;
+    var HIT=26,cur=null;
+    function geo(el){var r=el.getBoundingClientRect(),tw=parseFloat(getComputedStyle(el).getPropertyValue('--tw'))||28,mn=+el.min||0,mx=+el.max||100,f=mx>mn?(+el.value-mn)/(mx-mn):0;return{r:r,tw:tw,mn:mn,mx:mx,f:f,cx:r.left+tw/2+f*(r.width-tw)}}
+    function paint(el,orig){var mn=+el.min||0,mx=+el.max||100,f=mx>mn?(+el.value-mn)/(mx-mn):0,o=(orig==null)?f:(mx>mn?(orig-mn)/(mx-mn):0);el.style.setProperty('--a',Math.min(f,o));el.style.setProperty('--b',Math.max(f,o));el._pv=el.value}
+    function all(){var l=document.querySelectorAll('input[type=range]');for(var i=0;i<l.length;i++){var el=l[i];if(cur&&cur.el===el)continue;if(el._pv!==el.value)paint(el)}}
+    document.addEventListener('pointerdown',function(e){
+      if(cur||e.button>0)return;
+      var l=document.querySelectorAll('input[type=range]'),best=null,bg=null,bd=1e9;
+      for(var i=0;i<l.length;i++){var el=l[i];if(el.disabled)continue;var g=geo(el);if(!g.r.width)continue;
+        if(e.clientY<g.r.top-12||e.clientY>g.r.bottom+12)continue;
+        var d=Math.abs(e.clientX-g.cx);if(d<=HIT&&d<bd){best=el;bg=g;bd=d}}
+      if(!best)return;
+      cur={el:best,id:e.pointerId,off:e.clientX-bg.cx,orig:+best.value};
+      best.classList.add('drag');paint(best,cur.orig);
+      if(e.pointerType==='mouse')e.preventDefault();
     },true);
-    document.addEventListener('pointerup',function(){st=null},true);
+    function stop(e){if(cur&&e.cancelable)e.preventDefault()}
+    document.addEventListener('touchstart',stop,{capture:true,passive:false});
+    document.addEventListener('touchmove',stop,{capture:true,passive:false});
+    document.addEventListener('contextmenu',stop,true);
+    window.addEventListener('pointermove',function(e){
+      if(!cur||e.pointerId!==cur.id)return;
+      var el=cur.el,g=geo(el),span=g.r.width-g.tw;if(span<=0)return;
+      var fr=Math.max(0,Math.min(1,(e.clientX-cur.off-g.r.left-g.tw/2)/span)),st=+el.step||1,v=g.mn+fr*(g.mx-g.mn);
+      v=g.mn+Math.round((v-g.mn)/st)*st;v=Math.max(g.mn,Math.min(g.mx,v));
+      if(String(v)!==el.value){el.value=v;paint(el,cur.orig);el.dispatchEvent(new Event('input',{bubbles:true}))}
+      if(e.cancelable)e.preventDefault();
+    },true);
+    function end(e){
+      if(!cur||e.pointerId!==cur.id)return;
+      var el=cur.el,changed=(+el.value!==cur.orig);cur=null;
+      el.classList.remove('drag');paint(el);
+      if(changed)el.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    window.addEventListener('pointerup',end,true);
+    window.addEventListener('pointercancel',end,true);
+    document.addEventListener('input',function(e){var t=e.target;if(t&&t.type==='range'&&!(cur&&cur.el===t))paint(t)},true);
+    all();setInterval(all,150);
   })();
   // old loadouts were saved with the fall-asleep time baked in: take it out once
   (function(){
@@ -3255,7 +3285,7 @@ button:disabled{opacity:.5;cursor:default}
   function closeInner(d){var o=d.querySelectorAll('details[open]');for(var i=0;i<o.length;i++)o[i].open=false}
   function flash(d,main){
     var c=main?'hlMain':'hlSub';d.classList.remove('hlMain','hlSub');void d.offsetWidth;d.classList.add(c);
-    setTimeout(function(){d.classList.remove(c)},1100);
+    setTimeout(function(){d.classList.remove(c)},2600);
   }
   function collapse(d,main){
     d.open=false;closeInner(d);
