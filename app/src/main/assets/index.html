@@ -128,7 +128,7 @@ select#cueTune option,select#regSound option,select#sndSel option{background-col
 .nbTick.nbE{top:16px;height:34px;background:#9aa4d6;width:2px;margin-left:-1px}
 .nbTl{position:absolute;top:52px;font-size:12px;font-weight:700;color:var(--text);transform:translateX(-50%);white-space:nowrap;line-height:1}
 .nbMark{position:absolute;top:15px;width:3px;height:36px;background:#ffd166;margin-left:-1px;border-radius:1px}
-.nbAbove,.nbBelow{position:absolute;font-size:10px;white-space:nowrap;transform:translateX(-50%);color:var(--text);line-height:1}
+.nbAbove,.nbBelow{z-index:3;pointer-events:none;text-shadow:0 0 3px #0b1020,0 0 3px #0b1020,0 0 2px #0b1020;position:absolute;font-size:10px;white-space:nowrap;transform:translateX(-50%);color:var(--text);line-height:1}
 .nbAbove{color:#ffd166}
 .nbAbove.lv0{top:9px}.nbAbove.lv1{top:-1px}
 .nbBelow.lv0{top:53px}.nbBelow.lv1{top:67px}
@@ -151,6 +151,7 @@ details>summary{cursor:pointer;font-size:18px;font-weight:600}
 .tgrp{display:flex;flex-direction:column;gap:6px}
 .defRow{flex-wrap:nowrap;gap:6px}.defRow button{flex:1;min-width:0;padding:8px 4px;font-size:14px}
 #lagCard input[type=number]{width:60px;min-width:0;padding:10px 6px;text-align:center}#lagCard .stepB{width:36px;min-width:36px}
+#awRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#awRow span:first-child{font-size:15px;white-space:normal;flex:1 1 auto;min-width:0;line-height:1.25}#awRow input{width:52px;min-width:0;flex:none;padding:8px 2px;text-align:center}#awRow .stepB{width:36px;min-width:36px}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--tw:28px;--a:0;--b:0}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) 0,var(--accent) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),rgba(127,140,255,.3) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),rgba(127,140,255,.3) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) 100%)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:var(--tw);height:var(--tw);border-radius:50%;background:var(--accent);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--accent);margin-top:calc((8px - var(--tw))/2)}
@@ -517,7 +518,7 @@ button:disabled{opacity:.5;cursor:default}
       <p class="note c" id="awakeSub"></p>
       <ol class="note" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:4px"><li>Stay up. Write the dream you just had in Notes.</li><li>Read your Dream signs.</li><li>Lie down. Replay the dream and picture yourself realizing it is a dream.</li><li>Repeat: "Next time I'm dreaming, I will remember I'm dreaming."</li><li>Fall asleep soon after. Sooner worked better.</li></ol>
       <details class="why"><summary>Source</summary><p>MILD after about 5 h of sleep (Aspy 2017, University of Adelaide, 169 adults; Aspy 2020, Frontiers in Psychology). In 2017, people who fell asleep within 5 min of finishing MILD had a lucid dream on 46% of nights. In 2020, falling asleep within 10 min predicted success.</p></details>
-      <div class="row" style="flex-wrap:wrap"><span>I will fall asleep in about</span><input id="awLag" type="number" min="1" max="180" step="1" inputmode="numeric" value="10" aria-label="Minutes to fall asleep"><span>min</span></div>
+      <div class="row" id="awRow"><span>I will fall asleep in about</span><input id="awLag" type="number" min="1" max="180" step="1" inputmode="numeric" value="10" aria-label="Minutes to fall asleep"><span>min</span></div>
       <button id="awSleep">I'm going back to sleep</button>
       <p class="note" id="awakeWarn" style="display:none;font-weight:bold;color:#ffb86b"></p>
       <p class="note" id="awakeHint"></p>
@@ -1799,7 +1800,7 @@ button:disabled{opacity:.5;cursor:default}
   }
 
   function resetAll(){
-    if(NAT){try{NAT.setSchedule('[]');NAT.stopRing()}catch(e){}}natOn=false;natSig='';var nw=$('natWarn');if(nw)nw.classList.add('hidden');
+    if(NAT){try{NAT.setSchedule('[]');NAT.stopRing()}catch(e){}}natOn=false;natSig='';natCueOk=false;natPlanSig='';if(NAT&&NAT.nightEnd){try{NAT.nightEnd()}catch(e){}}var nw=$('natWarn');if(nw)nw.classList.add('hidden');
     if(typeof CO!=='undefined')CO=null;
     var wasNight=active&&!testing&&runs.length>0;
     clearInterval(tick);active=false;testing=false;previewing=null;practicing=false;TR=null;sessions=[];cuePausedUntil=0;resetPlayBtns();
@@ -2189,6 +2190,7 @@ button:disabled{opacity:.5;cursor:default}
     setSession(true);
   }
   function playCue(vol,kind){
+    if(natOn&&natCueOk&&(kind==='train'||kind==='night'))return;
     if(!ael)return;
     var u=buildCue(vol),old=cueUrl;cueUrl=u;
     ael.loop=false;ael.src=u;
@@ -2217,7 +2219,7 @@ button:disabled{opacity:.5;cursor:default}
       window.addEventListener('devicemotion',function(e){
         var a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
         var m=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
-        if(lastAcc!==null){var dl=Math.abs(m-lastAcc);if(window.mvHook)window.mvHook(dl);if(dl>moveThr()){lastMove=Date.now();if(typeof moveDuringRing==='function')moveDuringRing(lastMove)}}
+        if(lastAcc!==null){var dl=Math.abs(m-lastAcc);if(window.mvHook)window.mvHook(dl);if(dl>moveThr()){lastMove=Date.now();if(typeof moveDuringRing==='function'&&!natOn)moveDuringRing(lastMove)}}
         lastAcc=m;
       });
       motionOn=true;
@@ -2311,14 +2313,16 @@ button:disabled{opacity:.5;cursor:default}
     resetAll();practicing=true;
     setupAudio();enableMotion();
     TR=null;CO={next:Date.now()+1500,n:0};
+    if(NAT){natOn=true;natSendCue().then(function(ok){if(ok)natPlan(true);else natOn=false})}
     show('practice');keepAwake();
     tick=setInterval(practiceTick,250);practiceTick();
   }
   var CO=null;
   function practiceTick(){
-    var now=Date.now(),tr=TR;keepAlive(now);
+    var now=Date.now(),tr=TR;keepAlive(now);natEvents();natPlan(false);
     if(CO){
-      if(now>=CO.next){if(!cueOffTonight&&!ringingNow()){CO.n++;playCue(cv()/100,'train')}CO.next=now+Math.max(15,S.cueOnlyGap||45)*(GAPLO+Math.random()*(GAPHI-GAPLO))*1000}
+      if(now>=CO.next){if(!cueOffTonight&&!ringingNow()){if(!(natOn&&natCueOk))CO.n++;playCue(cv()/100,'train')}CO.next=now+Math.max(15,S.cueOnlyGap||45)*(GAPLO+Math.random()*(GAPHI-GAPLO))*1000}
+      if(natOn&&natCueOk){$('pCount').textContent=String(CO.n);$('pStatus').textContent=CO.n+' sounds played (the phone plays them, also when locked). Random gaps, average '+(S.cueOnlyGap||45)+' s. Runs until you tap End session.';return}
       var sc=Math.max(0,Math.ceil((CO.next-now)/1000));$('pCount').textContent=Math.floor(sc/60)+':'+pad(sc%60);
       $('pStatus').textContent=(CO.n?CO.n+' sounds played. ':'')+'Next sound in '+Math.floor(sc/60)+':'+pad(sc%60)+' (random gaps, average '+(S.cueOnlyGap||45)+' s). Runs until you tap End session.';
       return;
@@ -2346,7 +2350,7 @@ button:disabled{opacity:.5;cursor:default}
         if(r.a.reg?now<regPausedUntil:now<alarmPausedUntil){r.state='skipped';r.skipAt=awakeAt;return}
         if(now-r.target>300000&&!r.a.reg){r.state='missed';r.missedBy=now-r.target;return}
         var mvw=r.a.reg?(+S.regMove||0):(+S.deildMove||0);
-        if(mvw>0&&motionOn&&!testing&&now-lastMove<mvw*60000){r.target=lastMove+mvw*60000;r.moveWait=(r.moveWait||0)+1;return}
+        if(mvw>0&&!natOn&&motionOn&&!testing&&now-lastMove<mvw*60000){r.target=lastMove+mvw*60000;r.moveWait=(r.moveWait||0)+1;return}
         if(!r.a.reg&&runs.some(function(o){return o.state==='ring'&&o.a.reg})){r.state='skipped';r.skipAt=now;r.held=true;return}
         // the phone rings it; the page only rings it itself if the phone has not within 1 min
         if(natOn&&!r.pageRing){if(now-r.target<60000)return;r.pageRing=true}
@@ -2360,7 +2364,7 @@ button:disabled{opacity:.5;cursor:default}
       if(r.state==='ring')ringing=true;
       if(r.state==='wait'&&(!next||r.target<next.target))next=r;
     });
-    planSessions(now);trainStep(now);sessionStep(now);natSync(false);
+    planSessions(now);trainStep(now);sessionStep(now);natSync(false);natPlan(false);
     if(now-lastSave>5000)saveLive();
     if(ringing){show('ringing')}
     else if(next){
@@ -2703,7 +2707,7 @@ button:disabled{opacity:.5;cursor:default}
     if(S.cueOn){
       TR=planTraining(now,S.cuePrac>0?S.cuePrac:mn);
       var wst=nightT0+S.cueWbtb*60000,wnx=nextWaiting(),wen=Math.min(wst+S.cueDur*60000,wnx?wnx.target-30000:1e15);
-      if(wen>wst+30000)sessions.push({start:wst,end:wen,nextAt:wst,n:0,lastCue:0});
+      if(wen>wst+30000)sessions.push({start:wst,end:wen,nextAt:wst,n:0,lastCue:0,wb:true});
     }
     adjLog.push({t:now,d:X,awakeEnd:true,stayed:stayed,mins:mn});
     lastAdj=null;$('nbUndo').disabled=true;
@@ -3012,6 +3016,20 @@ button:disabled{opacity:.5;cursor:default}
     });
     return out;
   }
+  var natCueOk=false,natPlanSig='';
+  // the cue sound at full strength; the phone sets each cue's volume
+  async function natSendCue(){var u=buildCue(1),n=await natSend('cue',u);try{URL.revokeObjectURL(u)}catch(e){}natCueOk=n>44;return natCueOk}
+  // the night plan: cue times and settings, move settings, awake, pauses (sent whenever any of it changes)
+  function natPlan(force){
+    if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
+    var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:RAMP0,gap:+S.cueGap||30,lo:GAPLO,hi:GAPHI,delay:+S.cueDelay||10,dur:+S.cueDur||60,
+      cueMove:+S.cueMovePause||0,deildMove:+S.deildMove||0,regMove:+S.regMove||0,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
+      train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
+      sess:sessions.filter(function(s){return s.wb}).map(function(s){return [s.start,s.end]}),
+      cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0};
+    var j=JSON.stringify(p);if(!force&&j===natPlanSig)return;natPlanSig=j;
+    try{NAT.nightPlan(j)}catch(e){}
+  }
   function natSync(force){
     if(!NAT||!natOn)return;
     var l=natList(),sig=l.map(function(x){return x.id+'@'+Math.round(x.at/15000)}).join(',');
@@ -3026,7 +3044,12 @@ button:disabled{opacity:.5;cursor:default}
     var ev=[];try{ev=JSON.parse(NAT.events()||'[]')}catch(e){}
     ev.forEach(function(e){
       var r=null;for(var i=0;i<runs.length;i++)if(runs[i].nid===e.id){r=runs[i];break}
+      if(e.ev==='cue'){if(practicing&&CO)CO.n++;else cueStats[e.how==='train'?'train':'night']++;return}
+      if(e.ev==='move'){if(e.t>lastMove)lastMove=e.t;return}
       if(!r)return;
+      if(e.ev==='delay'){if(r.state==='wait'){r.target=+e.how;r.moveWait=(r.moveWait||0)+1}return}
+      if(e.ev==='mute'){if(r.state==='ring'){r.mutedUntil=+e.how;$('ringMsg').textContent='Quiet: the phone moved. Rings again at '+tm(r.mutedUntil)+'. Tap Turn off alarm when you are up.'}return}
+      if(e.ev==='end'&&e.how==='move'&&r.state==='ring')r.moveCut=e.t;
       if(e.ev==='ring'){
         if(r.state!=='wait'&&r.state!=='ring')return;
         runs.forEach(function(o){if(o!==r&&o.state==='ring'){o.state='done';o.cut=true}});
@@ -3076,6 +3099,8 @@ button:disabled{opacity:.5;cursor:default}
         btn.textContent='Saving alarm '+(ni+1)+' of '+made.length+' to the phone...';
         await new Promise(function(r){setTimeout(r,20)});
         if(!(await natSend(made[ni].nid,made[ni].url)>44)){natOn=false;natWarn('file');break}
+      }
+      if(natOn){btn.textContent='Saving the dream cue to the phone...';await natSendCue();
       }
     }
     btn.textContent=label;btn.disabled=!Q.length;starting=false;

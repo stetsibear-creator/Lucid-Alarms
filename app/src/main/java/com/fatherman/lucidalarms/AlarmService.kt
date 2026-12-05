@@ -35,6 +35,8 @@ class AlarmService : Service() {
         @Volatile var ringing = false
         @Volatile var curId: String? = null
         @Volatile var curKind: String = ""
+        @Volatile var startedAt = 0L
+        @Volatile var mutedUntil = 0L
     }
 
     private var player: MediaPlayer? = null
@@ -154,7 +156,7 @@ class AlarmService : Service() {
                 start()
             }
         } catch (e: Exception) { }
-        started = System.currentTimeMillis()
+        started = System.currentTimeMillis(); startedAt = started; mutedUntil = 0L
         h.post(fadeStep)
         // DEILD and test never ring longer than 10 min; WBTB rings until it is turned off
         if (!wbtb) h.postDelayed({ stopAll("done") }, 10 * 60 * 1000L)
@@ -177,13 +179,15 @@ class AlarmService : Service() {
         val pl = player ?: return
         if (ms <= 0) return
         muted = true
+        mutedUntil = System.currentTimeMillis() + ms
+        Store.event(this, curId, "mute", System.currentTimeMillis(), mutedUntil.toString())
         h.removeCallbacks(unmute)
         try { pl.pause() } catch (e: Exception) { }
         h.postDelayed(unmute, ms)
     }
 
     private val unmute = Runnable {
-        muted = false
+        muted = false; mutedUntil = 0L; started = System.currentTimeMillis(); startedAt = started
         try { player?.seekTo(0); player?.start() } catch (e: Exception) { }
     }
 
@@ -203,7 +207,9 @@ class AlarmService : Service() {
     private fun stopAll(how: String) {
         if (!ringing) return
         releasePlayer()
-        Store.event(this, curId, "end", System.currentTimeMillis(), how)
+        val t = System.currentTimeMillis()
+        Store.event(this, curId, "end", t, how)
+        try { NightService.alarmEnded(this, curKind, how, t) } catch (e: Exception) { }
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val p = Store.prefs(this)
         val sv = p.getInt("savedVol", -1)

@@ -73,6 +73,7 @@ object Store {
         val used = HashSet<String>()
         for (i in 0 until a.length()) used.add(safe(a.getJSONObject(i).optString("id")) + ".wav")
         AlarmService.curId?.let { used.add(safe(it) + ".wav") }
+        used.add("cue.wav")
         dir(c).listFiles()?.forEach { f ->
             if (f.name !in used && !f.name.endsWith(".part") && System.currentTimeMillis() - f.lastModified() > 10 * 60 * 1000L) f.delete()
         }
@@ -109,6 +110,12 @@ object Store {
         return due
     }
 
+    // a due alarm goes back in the list at a later time (the phone moved just before it)
+    fun putBack(c: Context, o: JSONObject) {
+        synchronized(lock) { val a = list(c); a.put(o); save(c, a) }
+        reschedule(c)
+    }
+
     fun nightCount(c: Context): Int {
         val a = list(c); var n = 0
         for (i in 0 until a.length()) if (a.getJSONObject(i).optString("kind") != "test") n++
@@ -121,7 +128,14 @@ object Store {
         synchronized(lock) {
             val a = try { JSONArray(prefs(c).getString("events", "[]")) } catch (e: Exception) { JSONArray() }
             a.put(JSONObject().apply { put("id", id); put("ev", ev); put("t", t); put("how", how) })
-            prefs(c).edit().putString("events", a.toString()).apply()
+            // keep it small if the page is not reading (cue and move notes are dropped first)
+            var b = a
+            if (b.length() > 300) {
+                val k = JSONArray()
+                for (i in 0 until b.length()) { val o = b.getJSONObject(i); val e = o.optString("ev"); if (e != "cue" && e != "move") k.put(o) }
+                b = k
+            }
+            prefs(c).edit().putString("events", b.toString()).apply()
         }
     }
 

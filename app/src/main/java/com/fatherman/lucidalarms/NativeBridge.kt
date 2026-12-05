@@ -74,6 +74,24 @@ class NativeBridge(private val act: Activity) {
         return try { Store.setNight(act, JSONArray(json)) } catch (e: Exception) { "bad" }
     }
 
+    // the night plan (cues, move settings, awake, pauses): starts or updates the night service
+    @JavascriptInterface
+    fun nightPlan(json: String): String {
+        return try {
+            JSONObject(json)
+            Store.prefs(act).edit().putString("nightPlan", json).apply()
+            val i = Intent(act, NightService::class.java).setAction(NightService.ACTION_PLAN)
+            if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i) else act.startService(i)
+            "ok"
+        } catch (e: Exception) { "bad" }
+    }
+
+    @JavascriptInterface
+    fun nightEnd() {
+        Store.prefs(act).edit().putString("natSess", "[]").putBoolean("nAwake", false).putString("nightPlan", "{}").apply()
+        if (NightService.running) try { act.stopService(Intent(act, NightService::class.java)) } catch (e: Exception) { }
+    }
+
     // what rang / ended / was skipped since the last call
     @JavascriptInterface
     fun events(): String = Store.takeEvents(act)

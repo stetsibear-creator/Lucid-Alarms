@@ -1,0 +1,284 @@
+package com.fatherman.lucidalarms
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import org.json.JSONArray
+import org.json.JSONObject
+import java.lang.ref.WeakReference
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+// Runs all night while alarms or cues are set, so it keeps working with the screen off:
+// plays the dream cues (practice, after each DEILD alarm, after WBTB, cue-only session)
+// and senses phone moves (stops a ringing DEILD alarm, quiets WBTB, delays alarms, pauses cues).
+// Same rules as the page; the page sends the plan, the phone does the timing.
+class NightService : Service(), SensorEventListener {
+    companion object {
+        const val ACTION_PLAN = "com.fatherman.lucidalarms.PLAN"
+        const val CH = "night"
+        const val NID = 8
+        @Volatile var running = false
+        @Volatile var lastMove = 0L
+        private var inst: WeakReference<NightService>? = null
+
+        // called by AlarmService (main thread) when an alarm ends
+        fun alarmEnded(c: Context, kind: String, how: String, t: Long) {
+            if (kind == "wbtb" && how == "turnoff") Store.prefs(c).edit().putBoolean("nAwake", true).apply()
+            if (kind == "deild" && how != "cut") inst?.get()?.addSession(t)
+        }
+
+        fun plan(c: Context): JSONObject = try { JSONObject(Store.prefs(c).getString("nightPlan", "{}")) } catch (e: Exception) { JSONObject() }
+        fun moveMin(c: Context, kind: String): Int = plan(c).optInt(if (kind == "wbtb") "regMove" else "deildMove", 0)
+    }
+
+    private class Sess(val start: Long, val end: Long, var next: Long, val page: Boolean)
+
+    private val h = Handler(Looper.getMainLooper())
+    private var wake: PowerManager.WakeLock? = null
+    private var sm: SensorManager? = null
+    private var lastAcc = -1.0
+    private var lastMoveEvent = 0L
+    private var lastMoveSaved = 0L
+    private val sessions = ArrayList<Sess>()
+    private var lastTrainAt = 0L
+    private var coGap = 0
+    private var coNext = 0L
+    private val played = HashSet<Long>()
+    private var cuePlayer: MediaPlayer? = null
+    private var cfg = JSONObject()
+    @Volatile private var thr = 1.0
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        goForeground()
+        if (!running) {
+            running = true
+            inst = WeakReference(this)
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lucid:night").apply { setReferenceCounted(false); acquire(14 * 60 * 60 * 1000L) }
+            lastMove = Store.prefs(this).getLong("lastMove", 0L)
+            loadSessions()
+            sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+                // about 50 readings a second, handed over in batches of up to 1 s to save battery
+                sm?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME, 1_000_000)
+            }
+            h.post(tick)
+        }
+        applyPlan()
+        return START_STICKY
+    }
+
+    private fun goForeground() {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (nm.getNotificationChannel(CH) == null) {
+            val ch = NotificationChannel(CH, "Night running", NotificationManager.IMPORTANCE_LOW)
+            ch.setSound(null, null); ch.setShowBadge(false)
+            ch.description = "Shows while alarms or dream cues are set"
+            nm.createNotificationChannel(ch)
+        }
+        val open = PendingIntent.getActivity(this, 6, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, CH)
+            .setSmallIcon(R.drawable.ic_fg)
+            .setContentTitle("Lucid Alarms")
+            .setContentText("Alarms and dream cues are set")
+            .setOngoing(true)
+            .setContentIntent(open)
+            .build()
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        else startForeground(NID, n)
+    }
+
+    // ---- the plan from the page ----
+    private fun applyPlan() {
+        val p = plan(this)
+        cfg = p; thr = p.optDouble("thr", 1.0)
+        val now = System.currentTimeMillis()
+        // page-made sessions (after WBTB) replace the old page-made ones; phone-made ones stay
+        val keep = sessions.filter { !it.page }.toMutableList()
+        val ps = p.optJSONArray("sess") ?: JSONArray()
+        for (i in 0 until ps.length()) {
+            val a = ps.getJSONArray(i); val st = a.getLong(0); val en = a.getLong(1)
+            val old = sessions.firstOrNull { it.page && it.start == st && it.end == en }
+            keep.add(Sess(st, en, old?.next ?: st, true))
+        }
+        sessions.clear(); sessions.addAll(keep)
+        saveSessions()
+        if (p.has("awake")) Store.prefs(this).edit().putBoolean("nAwake", p.optBoolean("awake")).apply()
+        val g = p.optInt("cueOnly", 0)
+        if (g > 0 && coGap == 0) coNext = now + 1500
+        coGap = g
+    }
+
+    private fun addSession(t: Long) {
+        val p = cfg
+        if (!p.optBoolean("cueOn", false)) return
+        val start = t + p.optInt("delay", 10) * 60000L
+        var nextT = Long.MAX_VALUE
+        val a = Store.list(this)
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); val at = o.getLong("at"); if (o.optString("kind") != "test" && at > t && at < nextT) nextT = at }
+        val end = minOf(start + p.optInt("dur", 60) * 60000L, if (nextT == Long.MAX_VALUE) Long.MAX_VALUE else nextT - 30000L)
+        if (end > start + 30000L) { sessions.add(Sess(start, end, start, false)); saveSessions() }
+    }
+
+    private fun saveSessions() {
+        val a = JSONArray()
+        sessions.forEach { a.put(JSONArray().put(it.start).put(it.end).put(it.next).put(it.page)) }
+        Store.prefs(this).edit().putString("natSess", a.toString()).apply()
+    }
+
+    private fun loadSessions() {
+        sessions.clear()
+        try {
+            val a = JSONArray(Store.prefs(this).getString("natSess", "[]"))
+            for (i in 0 until a.length()) { val s = a.getJSONArray(i); sessions.add(Sess(s.getLong(0), s.getLong(1), s.getLong(2), s.getBoolean(3))) }
+        } catch (e: Exception) { }
+    }
+
+    // ---- once a second: which cue is due ----
+    private val tick = object : Runnable {
+        override fun run() {
+            try { step(System.currentTimeMillis()) } catch (e: Exception) { }
+            if (running) h.postDelayed(this, 1000)
+        }
+    }
+
+    private fun rnd(p: JSONObject): Double { val lo = p.optDouble("lo", .57); val hi = p.optDouble("hi", 1.43); return lo + Math.random() * (hi - lo) }
+
+    private fun step(now: Long) {
+        val p = cfg
+        val vol = p.optDouble("vol", .3)
+        val ring = AlarmService.ringing
+        val awake = Store.prefs(this).getBoolean("nAwake", false)
+        val cueOff = p.optBoolean("cueOff", false)
+        // cue-only session: random gaps, ignores phone moves
+        if (coGap > 0) {
+            if (now >= coNext) {
+                if (!cueOff && !ring) play(vol, "train")
+                coNext = now + (maxOf(15, coGap) * rnd(p) * 1000).toLong()
+            }
+            return
+        }
+        val paused = now < p.optLong("pausedUntil", 0L)
+        val cueOn = p.optBoolean("cueOn", false)
+        // practice while falling asleep: planned times; a cue more than 20 s late is skipped
+        val tr = p.optJSONArray("train") ?: JSONArray()
+        for (i in 0 until tr.length()) {
+            val at = tr.getLong(i)
+            if (at <= lastTrainAt || at > now) continue
+            lastTrainAt = at
+            if (now - at > 20000 || ring || awake || cueOff) continue
+            play(vol, "train")
+        }
+        // extra single cues
+        val ex = p.optJSONArray("extra") ?: JSONArray()
+        for (i in 0 until ex.length()) {
+            val at = ex.getLong(i)
+            if (at > now || at in played) continue
+            played.add(at)
+            if (now - at < 60000 && !paused && !ring && !awake && !cueOff && cueOn) play(vol, "night")
+        }
+        // sessions after alarms: softer at first, rising to the set volume; pause after a phone move
+        if (cueOn && !cueOff && !awake && !paused && !ring) {
+            val movePause = p.optInt("cueMove", 5) * 60000L
+            val ramp0 = p.optDouble("ramp0", .6)
+            val gap = p.optDouble("gap", 30.0)
+            var changed = false
+            for (s in sessions) {
+                if (now < s.start || now >= s.end) continue
+                if (lastMove > 0 && now - lastMove < movePause) continue
+                if (now >= s.next) {
+                    val fr = ((now - s.start).toDouble() / maxOf(1L, s.end - s.start)).coerceIn(0.0, 1.0)
+                    play(minOf(1.0, vol * (ramp0 + (1 - ramp0) * fr)), "night")
+                    s.next = now + (gap * rnd(p) * 1000).toLong()
+                    changed = true
+                }
+            }
+            if (changed) saveSessions()
+        }
+        // nothing left to do tonight: stop to save battery
+        val trainLeft = (0 until tr.length()).any { tr.getLong(it) > now }
+        val sessLeft = sessions.any { it.end > now }
+        if (!ring && !awake && !trainLeft && !sessLeft && Store.nightCount(this) == 0) end()
+    }
+
+    // the cue file is made by the page at full strength; volume here matches the page (strength x strength)
+    private fun play(v: Double, kind: String) {
+        val f = Store.fileOf(this, "cue")
+        if (!f.exists()) return
+        try { cuePlayer?.release() } catch (e: Exception) { }
+        cuePlayer = try {
+            MediaPlayer().apply {
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                setDataSource(f.absolutePath)
+                prepare()
+                val g = (v * v).toFloat().coerceIn(0f, 1f)
+                setVolume(g, g)
+                setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null }
+                start()
+            }
+        } catch (e: Exception) { null }
+        Store.event(this, "cue", "cue", System.currentTimeMillis(), kind)
+    }
+
+    // ---- phone moves ----
+    override fun onSensorChanged(e: SensorEvent) {
+        val m = sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble())
+        if (lastAcc >= 0) {
+            if (abs(m - lastAcc) > thr) onMove(System.currentTimeMillis())
+        }
+        lastAcc = m
+    }
+
+    override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+
+    private fun onMove(now: Long) {
+        lastMove = now
+        if (now - lastMoveSaved > 5000) { lastMoveSaved = now; Store.prefs(this).edit().putLong("lastMove", now).apply() }
+        if (now - lastMoveEvent > 5000) { lastMoveEvent = now; Store.event(this, "move", "move", now) }
+        if (!AlarmService.ringing || now - AlarmService.startedAt < 3000 || AlarmService.mutedUntil > now) return
+        val kind = AlarmService.curKind
+        val mv = cfg.optInt(if (kind == "wbtb") "regMove" else "deildMove", 0)
+        if (mv <= 0) return
+        try {
+            if (kind == "deild") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_STOP).putExtra("how", "move"))
+            else if (kind == "wbtb") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_MUTE).putExtra("ms", mv * 60000L))
+        } catch (e: Exception) { }
+    }
+
+    fun end() {
+        if (!running) return
+        running = false
+        h.removeCallbacksAndMessages(null)
+        try { sm?.unregisterListener(this) } catch (e: Exception) { }
+        try { cuePlayer?.release() } catch (e: Exception) { }
+        cuePlayer = null
+        try { if (wake?.isHeld == true) wake?.release() } catch (e: Exception) { }
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        end()
+        if (inst?.get() === this) inst = null
+        super.onDestroy()
+    }
+}
