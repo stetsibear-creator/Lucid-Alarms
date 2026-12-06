@@ -3503,16 +3503,17 @@ button:disabled{opacity:.5;cursor:default}
         if(e.clientY<g.r.top-12||e.clientY>g.r.bottom+12)continue;
         var d=Math.abs(e.clientX-g.cx);if(d<=HIT&&d<bd){best=el;bg=g;bd=d}}
       if(!best)return;
-      cur={el:best,id:e.pointerId,off:e.clientX-bg.cx,orig:+best.value};
+      cur={el:best,id:e.pointerId,off:e.clientX-bg.cx,orig:+best.value,px:e.clientX,py:e.clientY,touch:e.pointerType!=='mouse',dir:''};
       best.classList.add('drag');paint(best,cur.orig);
       if(e.pointerType==='mouse')e.preventDefault();
     },true);
-    function stop(e){if(cur&&e.cancelable)e.preventDefault()}
-    document.addEventListener('touchstart',stop,{capture:true,passive:false});
+    function stop(e){if(cur&&(!cur.touch||cur.dir==='h')&&e.cancelable)e.preventDefault()}
     document.addEventListener('touchmove',stop,{capture:true,passive:false});
+    var swT=0;document.addEventListener('click',function(e){if(Date.now()-swT<600){e.preventDefault();e.stopPropagation()}},true);
     document.addEventListener('contextmenu',stop,true);
     window.addEventListener('pointermove',function(e){
       if(!cur||e.pointerId!==cur.id)return;
+      if(cur.touch&&!cur.dir){var ddx=e.clientX-cur.px,ddy=e.clientY-cur.py;if(Math.max(Math.abs(ddx),Math.abs(ddy))<8)return;if(Math.abs(ddy)>Math.abs(ddx)){cur.el.classList.remove('drag');paint(cur.el);cur=null;return}cur.dir='h'}
       var el=cur.el,g=geo(el),span=g.r.width-g.tw;if(span<=0)return;
       var fr=Math.max(0,Math.min(1,(e.clientX-cur.off-g.r.left-g.tw/2)/span)),st=+el.step||1,v=g.mn+fr*(g.mx-g.mn);
       var sn=+el.getAttribute('data-snap')||0;if(sn){var cs=[g.mn];if(g.mn<1)cs.push(1);for(var q=Math.ceil((g.mn+.001)/sn)*sn;q<=g.mx;q+=sn)if(q>1)cs.push(q);var bv=cs[0];cs.forEach(function(x){if(Math.abs(x-v)<Math.abs(bv-v))bv=x});v=bv}else v=g.mn+Math.round((v-g.mn)/st)*st;v=Math.max(g.mn,Math.min(g.mx,v));
@@ -3521,7 +3522,7 @@ button:disabled{opacity:.5;cursor:default}
     },true);
     function end(e){
       if(!cur||e.pointerId!==cur.id)return;
-      var el=cur.el,changed=(+el.value!==cur.orig);cur=null;
+      var el=cur.el,changed=(+el.value!==cur.orig);if(cur.touch&&!cur.dir)swT=Date.now();cur=null;
       el.classList.remove('drag');paint(el);
       if(changed)el.dispatchEvent(new Event('change',{bubbles:true}));
     }
