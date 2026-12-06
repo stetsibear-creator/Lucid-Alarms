@@ -13,10 +13,29 @@ import java.io.File
 // Each item: id, at (ms), kind ("deild" | "wbtb" | "test"), fade (s), loop (ms, where WBTB repeats from).
 // Only the earliest one is handed to Android; when it fires, the next one is set.
 object Store {
-    fun prefs(c: Context): SharedPreferences = c.getSharedPreferences("lucid", Context.MODE_PRIVATE)
+    // Alarm data lives in "device-protected" storage, so it can be read right after a restart, before the first unlock
+    private fun dp(c: Context): Context = if (android.os.Build.VERSION.SDK_INT >= 24) c.createDeviceProtectedStorageContext() else c
+    @Volatile private var migrated = false
+    private fun migrate(c: Context) {
+        if (migrated || android.os.Build.VERSION.SDK_INT < 24) return
+        val um = c.getSystemService(android.os.UserManager::class.java)
+        if (um == null || !um.isUserUnlocked) return
+        migrated = true
+        val d = dp(c)
+        try { d.moveSharedPreferencesFrom(c, "lucid") } catch (e: Exception) { }
+        try {
+            val old = File(c.applicationContext.filesDir, "alarms")
+            if (old.isDirectory) {
+                val nd = File(d.filesDir, "alarms").apply { mkdirs() }
+                old.listFiles()?.forEach { f -> val t = File(nd, f.name); if (!f.renameTo(t)) { f.copyTo(t, true); f.delete() } }
+                old.delete()
+            }
+        } catch (e: Exception) { }
+    }
+    fun prefs(c: Context): SharedPreferences { migrate(c); return dp(c).getSharedPreferences("lucid", Context.MODE_PRIVATE) }
     private val lock = Any()
 
-    fun dir(c: Context): File = File(c.filesDir, "alarms").apply { mkdirs() }
+    fun dir(c: Context): File { migrate(c); return File(dp(c).filesDir, "alarms").apply { mkdirs() } }
     fun safe(id: String): String = id.replace(Regex("[^A-Za-z0-9_]"), "")
     fun fileOf(c: Context, id: String): File = File(dir(c), safe(id) + ".wav")
 

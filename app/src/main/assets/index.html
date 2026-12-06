@@ -525,9 +525,9 @@ button:disabled{opacity:.5;cursor:default}
     <button id="test" class="ghost hidden">Test the settings above</button>
     <section class="card hidden" id="natCard" style="margin-top:102px">
       <h2>Locked alarm test</h2>
-      <p class="note">Rings even with the screen off and the phone locked. Uses the phone's alarm sound for now, with this app's slow rise and max volume.</p>
+      <p class="note">Phone settings and night checks. For a full locked test, use the Test loadout.</p>
       <div id="natChecks" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="row" id="natRow"><span>Ring in</span><input id="natMin" type="number" min="1" max="60" step="1" inputmode="numeric" value="2" aria-label="Minutes until the test alarm"><span>min</span><button id="natSet" class="small">Set test alarm</button></div>
+      <div class="row hidden" id="natRow"><span>Ring in</span><input id="natMin" type="number" min="1" max="60" step="1" inputmode="numeric" value="2" aria-label="Minutes until the test alarm"><span>min</span><button id="natSet" class="small">Set test alarm</button></div>
       <p class="note" id="natMsg"></p>
       <button id="natCancel" class="ghost small hidden">Cancel test alarm</button>
     </section>
