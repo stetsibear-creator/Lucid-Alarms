@@ -2508,15 +2508,14 @@ button:disabled{opacity:.5;cursor:default}
     previewing=null;resetPlayBtns();
     var btn=$('cueTest'),vq=S.cueVol*RAMP0,vl=S.cueVol,c1=cueMain(),c2=cueRare()||c1;
     if(cueTestT){clearTimeout(cueTestT);cueTestT=null}
-    btn.textContent='Quietest: '+Math.round(vq)+'%';
-    prevPlay(buildCue(vq/100,c1));
-    cueTestT=setTimeout(function(){
-      cueTestT=null;
-      if(active||practicing){btn.textContent='Hear the cue';return}
-      btn.textContent='Loudest: '+Math.round(vl)+'%'+(c2!==c1?' (rare cue)':'');
-      prevPlay(buildCue(vl/100,c2));
-      cueTestT=setTimeout(function(){cueTestT=null;btn.textContent='Hear the cue'},cueLen(c2)*1000+1000);
-    },cueLen(c1)*1000+1200);
+    // quietest then loudest; with the 85/15 mix: main and rare at the quietest, then main and rare at the loudest
+    var steps=c2!==c1?[[vq,c1,'Quietest'],[vq,c2,'Quietest (rare cue)'],[vl,c1,'Loudest'],[vl,c2,'Loudest (rare cue)']]:[[vq,c1,'Quietest'],[vl,c1,'Loudest']];
+    (function next(k){
+      if(k>=steps.length||active||practicing){cueTestT=null;btn.textContent='Hear the cue';return}
+      var s=steps[k];btn.textContent=s[2]+': '+Math.round(s[0])+'%';
+      prevPlay(buildCue(s[0]/100,s[1]));
+      cueTestT=setTimeout(function(){next(k+1)},cueLen(s[1])*1000+1200);
+    })(0);
   };
   var cueTestT=null;
   $('cuePractice').onclick=startPractice;
