@@ -100,8 +100,12 @@ class NativeBridge(private val act: Activity) {
     // play one cue now through the phone (same path the night uses), to check it can be heard
     private var testPlayer: android.media.MediaPlayer? = null
     @JavascriptInterface
-    fun testCue(v: Double): String {
-        val f = Store.fileOf(act, "cue")
+    fun testCue(v: Double): String = testFile("cue", v)
+
+    // play a sound file the page just sent (Hear the cue), the same way the night plays cues
+    @JavascriptInterface
+    fun testFile(id: String, v: Double): String {
+        val f = Store.fileOf(act, id)
         if (!f.exists()) return "nofile"
         return try {
             act.runOnUiThread {

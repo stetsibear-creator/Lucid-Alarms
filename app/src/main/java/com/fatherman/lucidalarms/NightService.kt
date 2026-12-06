@@ -306,10 +306,12 @@ class NightService : Service(), SensorEventListener {
         // a shake starts the silence (a ringing alarm keeps ringing until turned off)
         val sil = cfg.optDouble("sil", 0.0)
         if (sil > 0 && now >= ignoreUntil) {
-            val u = now + (sil * 60000).toLong()
-            if (u > silentUntil) {
+            val full = (sil * 60000).toLong()
+            val u = now + full
+            // refill only once the silence has drained below 66% full
+            if (silentUntil - now <= full * 0.66 && u > silentUntil) {
                 silentUntil = u
-                if (now - silSaved > 2000) { silSaved = now; Store.prefs(this).edit().putLong("silUntil", u).apply() }
+                silSaved = now; Store.prefs(this).edit().putLong("silUntil", u).apply()
             }
         }
     }

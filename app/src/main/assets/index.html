@@ -149,7 +149,11 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 .wbBox{border:1.5px dashed rgba(190,198,230,.35);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
 #editGrp{margin-top:34px;padding:14px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(190,198,230,.15);display:flex;flex-direction:column;gap:16px}
 #editGrp #nightVol{margin:0!important}
-#editGrp>details,#editGrp>#notesBlk{margin-top:0!important}
+#editGrp>details,#editGrp>#notesBlk,#editGrp>#cantSleep{margin-top:0!important}
+.csTitle{font-size:18px;font-weight:800}
+#queue{border:1.5px solid #000;border-radius:12px;padding:10px;min-height:46px}
+#silBox{display:flex;flex-direction:column}
+#silOff.off{background:rgba(255,184,107,.16);border-color:rgba(255,184,107,.6);color:#ffd9ad}
 #running details:not(.src):not(.why)>summary{border:1px solid rgba(190,198,230,.3);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
 .techRow{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:10px;margin-top:4px;cursor:pointer}
 .techRow.sel{border-color:var(--accent)}
@@ -190,7 +194,8 @@ input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(127,140,2
 #timerBox,#regTimeRow{flex-wrap:nowrap!important;gap:6px;white-space:nowrap}#timerBox input,#regTimeRow input{width:50px;min-width:0;padding:10px 2px;text-align:center}#timerBox span,#regTimeRow span,#relagRow span,#lagRow span{font-size:15px}#relagRow{gap:4px}
 #relagRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#relagRow span:first-child{font-size:15px}#relagRow input,#lagRow input,#timerBox input,#regTimeRow input{flex:none}#relagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#relagRow .stepB{width:34px;min-width:34px;padding:6px 0}
 #lagPre{flex-wrap:nowrap;gap:5px;margin-top:10px}#lagPre input{width:48px;min-width:0;padding:8px 2px;text-align:center}#lagPre input.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-#cuePractice{background:linear-gradient(135deg,#1f7a72,#2fa394)!important;box-shadow:0 2px 10px rgba(47,163,148,.35)!important;margin-top:12px}
+#cuePractice{background:#22887d!important;box-shadow:none!important;margin-top:28px}
+#regCard,#cueCard{margin-top:-10px}
 #cueOnlyWrap{display:flex;flex-direction:column;gap:2px;margin-top:-14px}
 #cueOnlyT{font-size:12px;color:#6fa8a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qS{min-width:0!important;padding:6px 9px!important}
@@ -513,6 +518,7 @@ button:disabled{opacity:.5;cursor:default}
     <section class="card" id="alarmsCard">
       <h2>Your alarms</h2>
       <div id="lastRun" class="note" style="white-space:pre-line;display:none"></div>
+      <p class="note hidden" id="qEmpty">No alarms yet. Pick the settings above, then tap Add this alarm.</p>
       <div id="queue" style="display:flex;flex-direction:column;gap:8px"></div>
       <details id="loBox"><summary id="loSum">Loadouts</summary>
         <div class="row" style="margin-top:10px"><input type="text" id="loName" class="signNew" maxlength="30" placeholder="Name these alarms" aria-label="Loadout name"><button class="small" id="loSave" style="min-width:0">Save</button></div>
@@ -525,7 +531,7 @@ button:disabled{opacity:.5;cursor:default}
     <button id="test" class="ghost hidden">Test the settings above</button>
     <section class="card hidden" id="natCard" style="margin-top:102px">
       <h2>Locked alarm test</h2>
-      <p class="note">Phone settings and night checks. For a full locked test, use the Test loadout.</p>
+      <p class="note">Night checks for troubleshooting, plus the Samsung setting. For a full locked test, use the Test loadout.</p>
       <div id="natChecks" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="row hidden" id="natRow"><span>Ring in</span><input id="natMin" type="number" min="1" max="60" step="1" inputmode="numeric" value="2" aria-label="Minutes until the test alarm"><span>min</span><button id="natSet" class="small">Set test alarm</button></div>
       <p class="note" id="natMsg"></p>
@@ -554,7 +560,7 @@ button:disabled{opacity:.5;cursor:default}
         <b>You are up. Your dream alarms are paused.</b>
         <div id="awakeTime">0:00</div>
         <p class="note c" id="awakeSub"></p>
-        <ol class="note" id="awSteps" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Stay up the whole time. Write the dream you just had in Notes (above).</li><li>Read your Dream signs.</li><li>In bed, do one technique, then fall asleep soon after:
+        <ol class="note" id="awSteps" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Stay up the whole time. Write the dream you just had in Notes (below).</li><li>Read your Dream signs.</li><li>In bed, do one technique, then fall asleep soon after:
           <details id="techBox"><summary id="techSum">Choose one</summary><div id="techList"></div>
             <div id="techAdd" class="techAdd"><input type="text" id="techT" class="signNew" maxlength="40" placeholder="Your technique name" aria-label="Technique name"><textarea id="techD" rows="2" maxlength="600" placeholder="Its instructions" aria-label="Technique instructions"></textarea><div class="row" style="gap:6px"><button class="small" id="techAddB">Add</button><button class="ghost small hidden" id="techUndo">Undo deletes</button></div></div>
           </details>
@@ -576,21 +582,22 @@ button:disabled{opacity:.5;cursor:default}
       <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
     </details>
     <div id="editGrp">
-      <details id="cantSleep" style="margin-top:10px">
-        <summary><b>Add time</b></summary>
-        <p class="note" style="margin-top:8px">Using this restarts every alarm&rsquo;s countdown from the end of your new fall-asleep time.</p>
+      <div id="cantSleep">
+        <b class="csTitle">Add time &#9203;</b>
+        <p class="note" id="csNote" style="margin-top:8px">Using this restarts every alarm&rsquo;s countdown from the end of your new fall-asleep time.</p>
         <div class="row" style="margin-top:10px;flex-wrap:wrap"><span>Add</span><input id="csMin" type="number" min="1" max="120" step="1" inputmode="numeric" value="20" aria-label="Minutes to add to the time to fall asleep"><span>min</span><button id="csAdd" class="small">Add time</button></div>
         <p class="note" id="csMsg" style="margin-top:8px"></p>
         <p class="note" id="csHint" style="margin-top:8px"></p>
-      </details>
+      </div>
       <div id="nightVol" class="hidden" style="margin:14px 0 4px">
-        <div class="row" style="justify-content:space-between"><b>Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
+        <div class="row" style="justify-content:space-between"><b class="csTitle">Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
         <div style="position:relative"><input id="nvRange" type="range" min="1" max="100" step="1" aria-label="Cue volume tonight" style="width:100%"><div id="nvTick" aria-hidden="true" style="position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--accent);border-radius:2px;pointer-events:none"></div></div>
         <p class="note" style="margin-top:6px">Bar = the volume you set before bed: <b id="nvSet">30%</b>. <button id="nvBack" class="ghost small hidden" style="margin-left:6px">Back to it</button></p>
       </div>
       <div id="silBox" class="hidden" >
-        <div class="row" style="justify-content:space-between"><b id="silT">Not silent</b><span class="note" id="silMax"></span></div>
+        <div class="row" style="justify-content:space-between"><b id="silT" class="csTitle">Not silent</b><span class="note" id="silMax"></span></div>
         <input id="silRange" type="range" min="0" max="900" step="1" value="0" aria-label="Silence left after movement">
+        <button id="silOff" class="ghost small" style="align-self:flex-start;margin-top:6px">Movement silence: on</button>
       </div>
       <div id="notesHome"></div><div id="notesBlk" style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
         <label for="notes" class="note">Notes</label>
@@ -1589,7 +1596,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   function renderQ(){
     var q=$('queue');q.innerHTML='';
-    if(!Q.length&&!S.regOn){var p=document.createElement('p');p.className='note';p.textContent='No alarms yet. Pick the settings above, then tap Add this alarm.';q.appendChild(p)}
+    $('qEmpty').classList.toggle('hidden',!!(Q.length||S.regOn));
     Q.forEach(function(a,i){
       var t='DEILD '+(a.mode==='timer'?fmtA(a.h*60+a.m):fmt12(a.clock))+' - '+sndNm(a.sound)+' - '+a.vol+'%',w=false;
       if(S.regOn&&typeof MINGAP==='number'&&typeof nearReg==='function'){var tt=aAsleep(a);if(tt!=null&&nearReg(tt)){t+=' ⚠ too close to the WBTB alarm';w=true}}
@@ -1832,7 +1839,7 @@ button:disabled{opacity:.5;cursor:default}
     if(!active||runLogged)return;
     lastSave=Date.now();
     var live={beat:lastSave,start:runStartAt,runs:runs.map(function(r){return {t:r.target,s:r.a.sound,nm:dispName(byId(r.a.sound)),st:r.state,rang:r.rang||0,missedBy:r.missedBy||0,cut:!!r.cut,held:!!r.held,skipAt:r.skipAt||0,reg:!!r.a.reg,v:r.a.vol||0}}),pauses:pauses.slice(-20),hides:hides.slice(-40),train:cueStats.train,night:cueStats.night,wake:wakeOK};
-    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,cueOff:cueOffTonight,cueOv:cueOv,cueSet:cueSet,sil:silentUntil,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,isTest:!$('testNote').classList.contains('hidden')};
+    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,cueOff:cueOffTonight,cueOv:cueOv,cueSet:cueSet,sil:silentUntil,silOff:silOffTonight,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,isTest:!$('testNote').classList.contains('hidden')};
     try{localStorage.setItem('deild_live',JSON.stringify(live))}catch(e){}
   }
   function hideLines(list){
@@ -1854,7 +1861,7 @@ button:disabled{opacity:.5;cursor:default}
     setSession(false);
     if(wake){try{wake.release()}catch(e){}wake=null}
     try{localStorage.removeItem('deild_live')}catch(e){}
-    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;
+    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
     cueOffTonight=false;$('cueOffTonight').checked=false;setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
@@ -2207,7 +2214,7 @@ button:disabled{opacity:.5;cursor:default}
 
 
   // ---------- dream cue (Targeted Lucidity Reactivation) ----------
-  var TR=null,sessions=[],practicing=false,cueUrl=null,cuePausedUntil=0,testRun=false,silentUntil=0,shakeIgnoreUntil=0,silSetAt=0,silSetVal=0,silTouch=0,lastMove=0,motionOn=false,lastAcc=null,cueStats={train:0,night:0};
+  var TR=null,sessions=[],practicing=false,cueUrl=null,cuePausedUntil=0,testRun=false,silOffTonight=false,silentUntil=0,shakeIgnoreUntil=0,silSetAt=0,silSetVal=0,silTouch=0,lastMove=0,motionOn=false,lastAcc=null,cueStats={train:0,night:0};
   var TUNES={A:[[67,0],[71,.55],[74,1.1],[79,1.65],[74,2.2]],B:[[79,0],[74,.55],[71,1.1],[67,1.65],[62,2.2]]};
   var CUE_OPTS=[['A','Harp tune A (rising)'],['B','Harp tune B (falling)'],['bl','Singing bowl: big, low (struck)'],['bm','Singing bowl: Nepalese, mid (struck)'],['bh','Singing bowl: small, high (struck)'],['bc','Crystal bowl: pure hum (rubbed rim)']];
   var BOWLF={bl:'low',bm:'mid',bh:'high',bc:'crystal'},BOWL={};
@@ -2272,8 +2279,9 @@ button:disabled{opacity:.5;cursor:default}
   function moveThr(){var k=Math.max(1,Math.min(10,Math.round(+S.moveSens||6)));return MVTHR[k-1]}
   // a shake: no alarm or cue begins until the silence ends (a ringing alarm keeps ringing)
   function shakeAt(t){
-    if(testing||!(S.shakeSil>0)||t<shakeIgnoreUntil)return;
-    var u=t+S.shakeSil*60000;if(u>silentUntil){silentUntil=u;if(!natOn&&ael&&!ringingNow())silent()}
+    if(testing||silOffTonight||!(S.shakeSil>0)||t<shakeIgnoreUntil)return;
+    var full=S.shakeSil*60000;if(silentUntil-t>full*0.66)return;
+    var u=t+full;if(u>silentUntil){silentUntil=u;if(!natOn&&ael&&!ringingNow())silent()}
   }
   function moveDuringRing(now){shakeAt(now)}
   function enableMotion(){
@@ -2492,6 +2500,7 @@ button:disabled{opacity:.5;cursor:default}
     var b=e.target.closest&&e.target.closest('.chip');if(!b)return;
     S[b.getAttribute('data-set')]=+b.getAttribute('data-v');cueSave();
   });
+  function prevPlay(u){setUrl(u);if(NAT&&NAT.testFile){natSend('hear',u).then(function(n){if(n>44)NAT.testFile('hear',1)})}else{snd.currentTime=0;snd.play().catch(function(){})}}
   $('cueTest').onclick=function(){
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(active||practicing)return;
@@ -2499,14 +2508,12 @@ button:disabled{opacity:.5;cursor:default}
     var btn=$('cueTest'),vq=S.cueVol*RAMP0,vl=S.cueVol,c1=cueMain(),c2=cueRare()||c1;
     if(cueTestT){clearTimeout(cueTestT);cueTestT=null}
     btn.textContent='Quietest: '+Math.round(vq)+'%';
-    setUrl(buildCue(vq/100,c1));
-    snd.currentTime=0;snd.play().catch(function(){});
+    prevPlay(buildCue(vq/100,c1));
     cueTestT=setTimeout(function(){
       cueTestT=null;
       if(active||practicing){btn.textContent='Hear the cue';return}
       btn.textContent='Loudest: '+Math.round(vl)+'%'+(c2!==c1?' (rare cue)':'');
-      setUrl(buildCue(vl/100,c2));
-      snd.currentTime=0;snd.play().catch(function(){});
+      prevPlay(buildCue(vl/100,c2));
       cueTestT=setTimeout(function(){cueTestT=null;btn.textContent='Hear the cue'},cueLen(c2)*1000+1000);
     },cueLen(c1)*1000+1200);
   };
@@ -2754,7 +2761,7 @@ button:disabled{opacity:.5;cursor:default}
   $('techUndo').onclick=function(){S.techDel=[];techSave();techPaint()};
   techPaint();
   // notes sit in the awake screen while I am up, and go back afterwards
-  function notesPlace(){var nb=$('notesBlk'),aw=$('awNotes'),home=$('notesHome');if(!nb||!aw||!home)return;if(awakePh){if(nb.parentNode!==aw)aw.appendChild(nb)}else if(nb.previousSibling!==home)home.parentNode.insertBefore(nb,home.nextSibling)}
+  function notesPlace(){return;var nb=$('notesBlk'),aw=$('awNotes'),home=$('notesHome');if(!nb||!aw||!home)return;if(awakePh){if(nb.parentNode!==aw)aw.appendChild(nb)}else if(nb.previousSibling!==home)home.parentNode.insertBefore(nb,home.nextSibling)}
 
   function startAwake(now){
     var rgT=0;runs.forEach(function(r){if(r.a&&r.a.reg&&r.target<=now&&r.target>rgT)rgT=r.target});
@@ -2828,6 +2835,7 @@ button:disabled{opacity:.5;cursor:default}
       }
     }
     if(!awakePh)txt='';
+    var cn=$('csNote');if(cn){var ct=active&&!awakePh&&Date.now()<nightT0?'Just adds time on top of your fall-asleep time.':'Using this restarts every alarm\u2019s countdown from the end of your new fall-asleep time.';if(cn.textContent!==ct)cn.textContent=ct}
     if(el.textContent!==txt)el.textContent=txt;
   }
   $('csMin').oninput=csHint;
@@ -3143,7 +3151,7 @@ button:disabled{opacity:.5;cursor:default}
   function natPlan(force){
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
     var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:RAMP0,gap:+S.cueGap||30,lo:GAPLO,hi:GAPHI,delay:+S.cueDelay||10,dur:+S.cueDur||60,
-      cueMove:0,deildMove:0,regMove:0,sil:+S.shakeSil||0,silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
+      cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
       train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb}).map(function(s){return [s.start,s.end]}),
       cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix};
@@ -3360,7 +3368,7 @@ button:disabled{opacity:.5;cursor:default}
       var cur=c.cur(),d=c.def(),m=eq(cur,d),sn=snap[g];
       if(sn&&!m){snap[g]=sn=null;wr(g,null)}
       var R=$(c.rev),T=$(c.st);
-      if(T)T.textContent='Status: '+(m?'default':'not default');
+      if(T){T.textContent='Status: '+(m?'default':'not default');T.style.color=m?'#7ee08a':'#ffd166'}
       if(R)R.disabled=!(sn&&m&&!eq(sn,cur));
     };
     Object.keys(G).forEach(function(g){
@@ -3389,9 +3397,11 @@ button:disabled{opacity:.5;cursor:default}
     var now=Date.now(),left=Math.max(0,silentUntil-now),mx=Math.max(1,Math.round(S.shakeSil*60)),rg=$('silRange');
     if(+rg.max!==mx)rg.max=mx;if(now-silTouch>1500)rg.value=Math.min(mx,Math.round(left/1000));
     var sec=Math.ceil(left/1000);$('silT').textContent=sec>0?'Silent for '+Math.floor(sec/60)+':'+pad(sec%60):'Not silent';
+    var so=$('silOff');so.classList.toggle('off',silOffTonight);so.textContent=silOffTonight?'Movement silence: off for tonight':'Movement silence: on';
     $('silMax').textContent=now<shakeIgnoreUntil?'Movement ignored for '+Math.ceil((shakeIgnoreUntil-now)/1000)+' s':'Full = '+fmtSil(+S.shakeSil)
   }
   $('silRange').addEventListener('input',function(){var t=Date.now();silTouch=t;silentUntil=t+(+this.value)*1000;shakeIgnoreUntil=t+30000;silSetAt=t;silSetVal=silentUntil;natPlan(false);paintSil()});
+  $('silOff').onclick=function(){silOffTonight=!silOffTonight;natPlan(false);saveLive();paintSil()};
   setInterval(paintSil,1000);
   var mvTestT=null;
   document.querySelectorAll('.mvTest').forEach(function(b){b.addEventListener('click',function(){
@@ -3417,7 +3427,7 @@ button:disabled{opacity:.5;cursor:default}
     function st(){try{return JSON.parse(N.status())}catch(e){return {}}}
     function paintNat(){
       var o=st(),box=$('natChecks');box.innerHTML='';
-      CH.forEach(function(c){
+      CH.filter(function(){return false}).forEach(function(c){
         var d=document.createElement('div');d.className='natChk';
         var sp=document.createElement('span');sp.className=o[c[0]]?'ok':'bad';sp.textContent=(o[c[0]]?'✓ ':'✗ ')+c[1];d.appendChild(sp);
         if(!o[c[0]]){var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);d.appendChild(b)}
@@ -3429,7 +3439,6 @@ button:disabled{opacity:.5;cursor:default}
       var tf=function(t){return t?new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'never'};
       var nd=document.createElement('p');nd.className='note';nd.style.whiteSpace='pre-line';
       nd.textContent=(o.night?'✓ Night part (cues and moves) is running':'✗ Night part (cues and moves) is not running (it runs only while alarms or cues are set)')+'\nMotion readings: '+(o.nReadings||0)+'. Moves sensed: '+(o.nMoves||0)+' (last '+tf(o.nLastMove)+')'+'\nCues played by the phone: '+(o.nCues||0)+'. Cue sound saved: '+(o.cueFile?'yes':'no')+(o.nErr?'\nLast problem: '+o.nErr+' at '+tf(o.nErrAt):'');box.appendChild(nd);
-      var bt=document.createElement('button');bt.className='ghost small';bt.textContent='Play a cue on the phone';bt.setAttribute('data-nat','cue');box.appendChild(bt);
       var at=o.nextAt||0;
       $('natCancel').classList.toggle('hidden',!at);
       if(at)$('natMsg').textContent='Test alarm set for '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Lock the phone now.';
@@ -3531,13 +3540,36 @@ button:disabled{opacity:.5;cursor:default}
     window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){try{localStorage.setItem('deild_scroll',String(window.scrollY|0))}catch(e){}},200)},{passive:true});
     try{var y=parseInt(localStorage.getItem('deild_scroll'));if(y>0)[60,400,1200].forEach(function(t){setTimeout(function(){if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)},t)})}catch(e){}
   })();
+  // ---------- a tap that changes the page above it keeps the tapped thing where it was on screen ----------
+  (function(){
+    var AT=['data-lo','data-id','data-ta','data-tech','data-nat','data-rdel','data-i','data-k'];
+    function key(el){
+      if(el.id)return '#'+CSS.escape(el.id);
+      var q=el.tagName.toLowerCase(),n=0;
+      AT.forEach(function(a){var v=el.getAttribute(a);if(v!==null){q+='['+a+'="'+String(v).replace(/"/g,'\\"')+'"]';n++}});
+      return n?q:null;
+    }
+    document.addEventListener('click',function(e){
+      var el=e.target&&e.target.closest&&e.target.closest('button,summary,.techRow,label,.loRow');
+      if(!el||el.closest('.stripBtn')||el.closest('#nightBar'))return;
+      var sel=key(el),top=el.getBoundingClientRect().top,y0=window.scrollY;
+      function fix(){
+        var n=null;try{n=sel?document.querySelector(sel):null}catch(x){}
+        if(!n&&document.contains(el))n=el;
+        if(!n||n.offsetParent===null)return;
+        var d=n.getBoundingClientRect().top-top;
+        if(Math.abs(d)>1)window.scrollBy(0,d);
+      }
+      requestAnimationFrame(function(){fix();setTimeout(fix,80);setTimeout(fix,300)});
+    },true);
+  })();
   // ---------- the app was closed or reloaded during a night: pick up where it left off ----------
   if(window.__resumeLv)(async function(){
     var lv=window.__resumeLv,f=lv.full;window.__resumeLv=null;
     for(var w=0;w<600&&!READY;w++)await new Promise(function(r){setTimeout(r,100)});
     runs=f.runs;runStartAt=lv.start||lv.beat;nightT0=f.nightT0;awakePh=f.awakePh||null;sessions=f.sessions||[];TR=f.TR||null;extraCues=f.extra||[];
     cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;
-    silentUntil=f.sil||0;shakeIgnoreUntil=f.ign||0;silSetAt=f.silSetAt||0;silSetVal=f.silSetVal||0;adjLog=f.adjLog||[];sleptBank=f.slept||0;
+    silentUntil=f.sil||0;silOffTonight=!!f.silOff;shakeIgnoreUntil=f.ign||0;silSetAt=f.silSetAt||0;silSetVal=f.silSetVal||0;adjLog=f.adjLog||[];sleptBank=f.slept||0;
     cueStats={train:lv.train||0,night:lv.night||0};cuePausedUntil=f.cpu||0;alarmPausedUntil=f.apu||0;regPausedUntil=f.rpu||0;battStart=f.batt0==null?null:f.batt0;
     pauses=lv.pauses||[];hides=(lv.hides||[]).concat([{k:'shown',t:Date.now()}]);wakeOK=lv.wake;
     natOn=!!NAT;natSig='';natPlanSig='';natCueOk=!!f.cueOk;natMix=f.mix||0;
