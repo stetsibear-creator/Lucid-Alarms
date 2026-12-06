@@ -48,7 +48,8 @@ button.star[aria-pressed=true]{color:#ffd166}
 .recbox ul{margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px}
 .cset{display:flex;flex-direction:column;gap:2px}
 .signList{display:flex;flex-direction:column;gap:8px}.signItem{display:flex;gap:8px;align-items:center}
-.signItem input,.signNew{flex:1;min-width:0;width:auto;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit}
+.signItem textarea{resize:none;overflow:hidden;line-height:1.35;align-self:stretch}
+.signItem input,.signItem textarea,.signNew{flex:1;min-width:0;width:auto;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit}
 .signAddRow{display:flex;gap:8px;align-items:center;margin-top:10px}
 #howTo>summary::after,#howTo2>summary::after{content:' \1F4D6'}
 #signBox>summary::after,#runSign>summary::after{content:' \1F4AD'}
@@ -2557,14 +2558,19 @@ button:disabled{opacity:.5;cursor:default}
       if(!SIGNS.length){var e0=document.createElement('p');e0.className='note';e0.textContent='No dream signs yet.';l.appendChild(e0)}
       SIGNS.forEach(function(t,i){
         var d=document.createElement('div');d.className='signItem';
-        var inp=document.createElement('input');inp.type='text';inp.className='signEdit';inp.maxLength=120;inp.value=t;inp.setAttribute('data-si',String(i));inp.setAttribute('aria-label','Dream sign '+(i+1));
+        var inp=document.createElement('textarea');inp.rows=1;inp.className='signEdit';inp.maxLength=120;inp.value=t;inp.setAttribute('data-si',String(i));inp.setAttribute('aria-label','Dream sign '+(i+1));
         var b=document.createElement('button');b.className='ghost small signDel';b.setAttribute('data-si',String(i));b.textContent=signDel===i?'Sure?':'Delete';
         d.appendChild(inp);d.appendChild(b);l.appendChild(d);
       });
     }
+    setTimeout(function(){document.querySelectorAll('.signEdit').forEach(signFit)},0);
     var label=SIGNS.length?'Dream signs ('+SIGNS.length+')':'Dream signs';
     if($('signSum'))$('signSum').textContent=label;if($('runSignSum'))$('runSignSum').textContent=label;
   }
+  // the whole dream sign shows, wrapping onto more lines instead of being cut off
+  function signFit(t){if(!t||t.offsetParent===null)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+  document.addEventListener('input',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('signEdit'))signFit(e.target)});
+  document.addEventListener('toggle',function(e){if(e.target&&e.target.querySelectorAll)e.target.querySelectorAll('.signEdit').forEach(signFit)},true);
   function addSignFrom(inp){
     var v=(inp.value||'').trim().slice(0,120);if(!v)return;
     if(SIGNS.length>=60){inp.placeholder='The list is full (60)';return}
@@ -2583,6 +2589,7 @@ button:disabled{opacity:.5;cursor:default}
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('signNew')){e.preventDefault();addSignFrom(e.target)}
+    if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('signEdit')){e.preventDefault();e.target.blur()}
   });
   document.addEventListener('change',function(e){
     var t=e.target;if(!t||!t.classList||!t.classList.contains('signEdit'))return;
