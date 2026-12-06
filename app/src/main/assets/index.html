@@ -57,6 +57,7 @@ button.star[aria-pressed=true]{color:#ffd166}
 #secVol>summary::after{content:' \1F50A'}
 #cueBox>summary::after{content:' \2728'}
 #regBox>summary::after{content:' \23F0'}
+#secShake>summary::after{content:' \1F4F3'}
 #secWhen>summary::after{content:' \1F570\FE0F'}
 #histBox>summary::after,#actLog>summary::after{content:' \1F4CA'}
 #runAlarms>summary::after{content:' \1F514'}
@@ -96,8 +97,10 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 .how ol,.how ul{margin:6px 0 0 20px;padding:0;display:flex;flex-direction:column;gap:8px}
 .how li{line-height:1.45;font-size:15px}
 .q.warn{color:#ffd166}
+#alarmsCard{padding:22px;border:1px solid rgba(127,140,255,.55);box-shadow:0 0 0 3px rgba(127,140,255,.12),0 8px 22px rgba(0,0,0,.35)}
+#alarmsCard h2{font-size:22px}
 #loBox{margin-top:12px}
-#loBox>summary{font-size:16px}
+#loBox>summary{border:1px solid rgba(190,198,230,.3);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03);font-size:16px;font-weight:600}
 #loBox>summary::after{content:' \1F4CB'}
 .loRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);font-size:15px}
 .loRow.cur{border-color:var(--accent)}
@@ -480,17 +483,20 @@ button:disabled{opacity:.5;cursor:default}
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
       </div></details>
     </section>
+    <section class="card" id="shakeCard">
+      <details class="sec" id="secShake" open><summary>Silence after a shake</summary><div class="secin">
+      <p class="note">A shake starts this silence: no alarm or cue begins until it ends. A ringing alarm keeps ringing until you turn it off.</p>
+      <div class="cset"><div class="row"><span class="val" id="shSilT"></span></div><input id="shSil" type="range" min="0" max="120" step="1" data-snap="5" aria-label="Minutes of silence after a shake"></div>
+      <div class="cset mvBox"><div class="row"><span class="val mvSensT"></span></div><input class="mvSens" type="range" min="1" max="10" step="1" aria-label="How small a move counts (shared)"><div class="row" style="gap:10px;align-items:center"><button class="ghost small mvTest" style="flex:none">Test (15 s)</button><span class="note mvOut"></span></div></div>
+      <p class="note defStat" id="stShake"></p>
+      <div class="row defRow"><button class="ghost small" id="shSaveDef">Save as default</button><button class="ghost small" id="shResetDef">Load default</button><button class="ghost small" id="revShake">Revert</button></div>
+      </div></details>
+    </section>
     <section class="card" id="lagCard">
       <div class="row" id="lagRow"><span>I fall asleep in about</span><input id="lag" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Minutes to fall asleep"><span>min</span></div>
       <div class="row" id="lagPre"><span class="note">Quick:</span><input class="lagP" data-i="0" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 1"><input class="lagP" data-i="1" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 2"><input class="lagP" data-i="2" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 3"><span class="note">min</span></div>
     </section>
-    <section class="card" id="shakeCard">
-      <h2>Silence after a shake &#128243;</h2>
-      <p class="note">A shake starts this silence: no alarm or cue begins until it ends. A ringing alarm keeps ringing until you turn it off.</p>
-      <div class="cset"><div class="row"><span class="val" id="shSilT"></span></div><input id="shSil" type="range" min="0" max="120" step="1" data-snap="5" aria-label="Minutes of silence after a shake"></div>
-      <div class="cset mvBox"><div class="row"><span class="val mvSensT"></span></div><input class="mvSens" type="range" min="1" max="10" step="1" aria-label="How small a move counts (shared)"><div class="row" style="gap:10px;align-items:center"><button class="ghost small mvTest" style="flex:none">Test (15 s)</button><span class="note mvOut"></span></div></div>
-    </section>
-    <section class="card">
+    <section class="card" id="alarmsCard">
       <h2>Your alarms</h2>
       <div id="lastRun" class="note" style="white-space:pre-line;display:none"></div>
       <div id="queue" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -502,8 +508,8 @@ button:disabled{opacity:.5;cursor:default}
     </section>
     <p class="note warnLine hidden" id="startWarn"></p>
     <button id="start">Start all alarms</button>
-    <button id="test" class="ghost">Test the settings above</button>
-    <section class="card hidden" id="natCard" style="margin-top:22px">
+    <button id="test" class="ghost hidden">Test the settings above</button>
+    <section class="card hidden" id="natCard" style="margin-top:102px">
       <h2>Locked alarm test</h2>
       <p class="note">Rings even with the screen off and the phone locked. Uses the phone's alarm sound for now, with this app's slow rise and max volume.</p>
       <div id="natChecks" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -2952,7 +2958,7 @@ button:disabled{opacity:.5;cursor:default}
       S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
       if(c.tune==='mix'||okCue(c.tune))S.cueTune=c.tune;if(okCue(c.mixMain))S.cueMixMain=c.mixMain;if(okCue(c.mixRare))S.cueMixRare=c.mixRare;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(180,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
-    if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens()}
+    if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens();if(window.dmPaint)dmPaint('shake')}
     S.regOn=S.regList.length>0;
     saveQ();LOCUR=lo.id;regSave();if(c)paintCue();loPersist();
   }
@@ -3315,6 +3321,11 @@ button:disabled{opacity:.5;cursor:default}
         def:function(){return{sound:REGDEF.sound||'',vol:REGDEF.vol,fade:REGDEF.fade,stay:REGDEF.stay,regAwake:typeof REGDEF.regAwake==='number'?REGDEF.regAwake:0,regMove:typeof REGDEF.regMove==='number'?REGDEF.regMove:0}},
         apply:function(o){touched=true;S.regSound=o.sound||'';S.regVol=o.vol;S.regFade=o.fade;S.stay=o.stay;S.regAwake=o.regAwake;S.regMove=o.regMove;regSave();paint()},
         store:function(o){touched=true;REGDEF={on:!!S.regOn,h:S.regH,m:S.regM,sound:o.sound,vol:o.vol,fade:o.fade,stay:o.stay,regAwake:o.regAwake,regMove:o.regMove,at:Date.now()};try{localStorage.setItem('deild_regdef',JSON.stringify(REGDEF))}catch(e){}save();pushPrefs()}},
+      shake:{save:'shSaveDef',load:'shResetDef',rev:'revShake',st:'stShake',
+        cur:function(){return{shakeSil:+S.shakeSil,moveSens:Math.round(+S.moveSens||6)}},
+        def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_shdef'))}catch(e){}return{shakeSil:d&&typeof d.shakeSil==='number'?d.shakeSil:15,moveSens:d&&typeof d.moveSens==='number'?d.moveSens:6}},
+        apply:function(o){touched=true;S.shakeSil=o.shakeSil;S.moveSens=o.moveSens;save();paintShake();paintSens();natPlan(false)},
+        store:function(o){try{localStorage.setItem('lucid_shdef',JSON.stringify(o))}catch(e){}}},
       cue:{save:'cueSaveDef',load:'cueResetDef',rev:'revCue',st:'stCue',
         cur:function(){var o={};CUEKEYS.forEach(function(k){o[k]=S[k]});return o},
         def:function(){var src=CDEF||CUESTART,o={};CUEKEYS.forEach(function(k){o[k]=src[k]!==undefined?src[k]:(CUESTART[k]!==undefined?CUESTART[k]:S[k])});return o},
@@ -3346,10 +3357,10 @@ button:disabled{opacity:.5;cursor:default}
     document.querySelectorAll('.mvSens').forEach(function(x){if(document.activeElement!==x)x.value=k});
     document.querySelectorAll('.mvSensT').forEach(function(x){x.textContent='What counts as a shake: '+k+' of 10 ('+(k<=3?'only big moves':k<=7?'rolling over':'tiny moves')+')'});
   }
-  document.querySelectorAll('.mvSens').forEach(function(x){x.addEventListener('input',function(){S.moveSens=+this.value;touched=true;save();paintSens()})});
+  document.querySelectorAll('.mvSens').forEach(function(x){x.addEventListener('input',function(){S.moveSens=+this.value;touched=true;save();paintSens();if(window.dmPaint)dmPaint('shake')})});
   function fmtSil(m){return m<=0?'off':m<1?Math.round(m*60)+' s':m+' min'}
   function paintShake(){var e=$('shSil');if(document.activeElement!==e)e.value=Math.round(S.shakeSil);$('shSilT').textContent='Silent after a shake: '+fmtSil(+S.shakeSil||0)}
-  $('shSil').oninput=function(){S.shakeSil=+this.value;touched=true;save();paintShake();natPlan(false)};
+  $('shSil').oninput=function(){S.shakeSil=+this.value;touched=true;save();paintShake();natPlan(false);if(window.dmPaint)dmPaint('shake')};
   paintShake();
   function paintSil(){
     var box=$('silBox'),on=active&&S.shakeSil>0;box.classList.toggle('hidden',!on);if(!on)return;
@@ -3422,7 +3433,9 @@ button:disabled{opacity:.5;cursor:default}
     function useLag(v){$('lag').value=v;$('lag').onchange();paintPre()}
     function paintPre(){for(var i=0;i<ps.length;i++){if(document.activeElement!==ps[i])ps[i].value=S.lagPre[i];ps[i].classList.toggle('on',+S.lagPre[i]===+S.lag)}}
     for(var i=0;i<ps.length;i++)(function(inp,k){
-      inp.addEventListener('click',function(){useLag(S.lagPre[k])});
+      inp.readOnly=true;var lastTap=0;
+      inp.addEventListener('click',function(){var t=Date.now();if(inp.readOnly&&t-lastTap<400){inp.readOnly=false;inp.focus();try{inp.select()}catch(e){}lastTap=0;return}lastTap=t;if(inp.readOnly){inp.blur();useLag(S.lagPre[k])}});
+      inp.addEventListener('blur',function(){inp.readOnly=true});
       inp.addEventListener('change',function(){var v=parseInt(inp.value);if(isNaN(v)){inp.value=S.lagPre[k];return}v=Math.max(0,Math.min(120,v));S.lagPre[k]=v;inp.value=v;touched=true;save();useLag(v)});
     })(ps[i],i);
     $('lag').addEventListener('input',paintPre);$('lag').addEventListener('change',paintPre);
