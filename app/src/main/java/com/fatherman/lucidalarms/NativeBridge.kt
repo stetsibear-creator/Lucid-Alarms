@@ -124,6 +124,45 @@ class NativeBridge(private val act: Activity) {
         } catch (e: Exception) { "bad" }
     }
 
+    // "Hear it" tests: play the sound the way a real alarm does (alarm volume to max, then the old volume back)
+    private var alarmTest: android.media.MediaPlayer? = null
+    private fun endAlarmTest() {
+        try { alarmTest?.release() } catch (e: Exception) { }
+        alarmTest = null
+        val p = Store.prefs(act)
+        val sv = p.getInt("savedVolT", -1)
+        if (sv >= 0) {
+            try { (act.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).setStreamVolume(android.media.AudioManager.STREAM_ALARM, sv, 0) } catch (e: Exception) { }
+            p.edit().putInt("savedVolT", -1).apply()
+        }
+    }
+
+    @JavascriptInterface
+    fun testAlarm(id: String): String {
+        if (AlarmService.ringing) return "busy"
+        val f = Store.fileOf(act, id)
+        if (!f.exists()) return "nofile"
+        act.runOnUiThread {
+            try {
+                endAlarmTest()
+                val am = act.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                val p = Store.prefs(act)
+                if (p.getInt("savedVolT", -1) < 0) p.edit().putInt("savedVolT", am.getStreamVolume(android.media.AudioManager.STREAM_ALARM)).apply()
+                am.setStreamVolume(android.media.AudioManager.STREAM_ALARM, am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM), 0)
+                alarmTest = android.media.MediaPlayer().apply {
+                    setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    setDataSource(f.absolutePath); prepare()
+                    setOnCompletionListener { endAlarmTest() }
+                    start()
+                }
+            } catch (e: Exception) { NightService.err(act, "testAlarm", e); endAlarmTest() }
+        }
+        return "ok"
+    }
+
+    @JavascriptInterface
+    fun stopTestAlarm() { act.runOnUiThread { endAlarmTest() } }
+
     @JavascriptInterface
     fun nightEnd() {
         Store.prefs(act).edit().putString("natSess", "[]").putLong("silUntil", 0L).putBoolean("nAwake", false).putString("nightPlan", "{}").apply()

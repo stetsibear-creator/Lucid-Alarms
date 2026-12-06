@@ -1567,7 +1567,7 @@ button:disabled{opacity:.5;cursor:default}
 
 
   // ---------- alarms ----------
-  var Q=[],runs=[],testing=false,MAXQ=8,ael=null,silUrl=null;
+  var testY=-1,Q=[],runs=[],testing=false,MAXQ=8,ael=null,silUrl=null;
   try{var rq=localStorage.getItem('deild_q');if(rq)Q=JSON.parse(rq)||[]}catch(e){}
   Q.forEach(function(a){if(!a.v2){a.vol=Math.min(100,Math.round(a.vol*1.414));a.v2=1}});
   function mig3(a){if(a&&!a.v3){if(a.mode==='timer'){var t=Math.max(0,(a.h||0)*60+(a.m||0)-(S.lag||0));a.h=Math.floor(t/60);a.m=t%60}a.v3=1}}
@@ -1856,6 +1856,7 @@ button:disabled{opacity:.5;cursor:default}
     var wasNight=active&&!testing&&runs.length>0;
     clearInterval(tick);active=false;testing=false;previewing=null;practicing=false;TR=null;sessions=[];cuePausedUntil=0;resetPlayBtns();
     try{snd.pause();snd.currentTime=0}catch(e){}
+    snd.muted=false;if(NAT&&NAT.stopTestAlarm){try{NAT.stopTestAlarm()}catch(e){}}
     runs.forEach(function(r){URL.revokeObjectURL(r.url)});runs=[];
     if(ael){try{ael.pause();ael.removeAttribute('src');ael.load()}catch(e){}ael=null}
     if(silUrl){URL.revokeObjectURL(silUrl);silUrl=null}
@@ -1868,6 +1869,13 @@ button:disabled{opacity:.5;cursor:default}
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
     if(wasNight){Q.length=0;saveQ();S.regList=[];regSave()}
     show('setup');
+    if(testY>=0){var ty=testY;testY=-1;[0,50,200,500].forEach(function(t){setTimeout(function(){window.scrollTo(0,ty)},t)})}
+  }
+  // test sounds play like a real alarm (native, alarm volume to max); the page's own player only keeps time, muted
+  function testPlay(u){
+    var web=function(m){if(!testing)return;snd.muted=m;snd.currentTime=0;snd.play().catch(function(){})};
+    if(NAT&&NAT.testAlarm){natSend('hear',u).then(function(n){if(!testing)return;var ok=false;try{ok=n>44&&NAT.testAlarm('hear')==='ok'}catch(e){}web(ok)})}
+    else web(false);
   }
 
   function tm(x){return new Date(x).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}
@@ -2725,10 +2733,10 @@ button:disabled{opacity:.5;cursor:default}
   $('regTest').onclick=function(){
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     resetAll();
-    setUrl(build(regSoundId(),9,Math.min(3,S.regFade),S.regVol/100,.3,false));
-    testing=true;
+    var tu=build(regSoundId(),9,Math.min(3,S.regFade),S.regVol/100,.3,false);setUrl(tu);
+    testing=true;testY=window.scrollY;
     show('ringing');$('ringMsg').textContent='Test: a short rise, then your regular alarm volume, then it stops.';
-    snd.muted=false;snd.currentTime=0;snd.play().catch(function(){});
+    testPlay(tu);
   };
   paintReg();
 
@@ -3278,10 +3286,10 @@ button:disabled{opacity:.5;cursor:default}
   $('test').onclick=function(){
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     resetAll();
-    setUrl(build(S.sound,9,3,S.vol/100,.3));
-    testing=true;
+    var tu=build(S.sound,9,3,S.vol/100,.3);setUrl(tu);
+    testing=true;testY=window.scrollY;
     show('ringing');$('ringMsg').textContent='Test: 3 second rise, then 6 seconds at your set volume, then it stops.';
-    snd.muted=false;snd.currentTime=0;snd.play().catch(function(){});
+    testPlay(tu);
   };
 
   renderQ();
