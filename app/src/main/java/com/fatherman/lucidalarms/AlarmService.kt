@@ -103,7 +103,7 @@ class AlarmService : Service() {
             .setOngoing(true)
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
-            .addAction(Notification.Action.Builder(null, if (wbtb) "Turn off alarm" else "Stop", act).build())
+            .addAction(Notification.Action.Builder(null, if (wbtb) "I'm awake and ready" else "Stop", act).build())
             .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(NID, n)

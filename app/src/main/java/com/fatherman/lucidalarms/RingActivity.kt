@@ -46,7 +46,7 @@ class RingActivity : Activity() {
         val label = TextView(this).apply { text = title; textSize = 20f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 10, 0, 10) }
         val note = TextView(this).apply { text = msg; textSize = 17f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 0, 0, 80) }
         val stop = Button(this).apply {
-            text = if (wbtb) "Turn off alarm" else "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
+            text = if (wbtb) "I'm awake and ready" else "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
             background = GradientDrawable().apply { cornerRadius = 60f; setColor(Color.parseColor("#8A94FF")) }
             setPadding(0, 40, 0, 40)
             setOnClickListener { if (wbtb) turnOff() else { stopRing(null); finish() } }
