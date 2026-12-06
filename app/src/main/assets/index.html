@@ -3003,7 +3003,7 @@ button:disabled{opacity:.5;cursor:default}
     var nm=String($('loName').value||'').replace(/\s+/g,' ').trim().slice(0,30);
     if(!nm){var k=LO.length+1;nm='Loadout '+k;while(LO.some(function(x){return x.name===nm}))nm='Loadout '+(++k)}
     if(LO.some(function(x){return x.name.toLowerCase()===nm.toLowerCase()})){loMsg('That name is used. Pick another, or tap Update on it.');return}
-    var lo={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,q:cur.q,reg:cur.reg,cue:cur.cue,d:cur.d,at:Date.now()};
+    var lo={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,q:cur.q,reg:cur.reg,cue:cur.cue,d:cur.d,sh:cur.sh,at:Date.now()};
     LO.push(lo);LOCUR=lo.id;$('loName').value='';loPersist();renderLO();
   }
   $('loSave').onclick=loSaveNew;
@@ -3036,7 +3036,7 @@ button:disabled{opacity:.5;cursor:default}
       var nw=loNow();
       if(!nw.q.length&&!nw.reg.list.length){loMsg('No alarms to save. Add alarms first.');return}
       if(loArm!==key){loArmSet(key);return}
-      loArm='';lo.q=nw.q;lo.reg=nw.reg;lo.cue=nw.cue;lo.d=nw.d;lo.at=Date.now();LOCUR=lo.id;loPersist();renderLO();return;
+      loArm='';lo.q=nw.q;lo.reg=nw.reg;lo.cue=nw.cue;lo.d=nw.d;lo.sh=nw.sh;lo.at=Date.now();LOCUR=lo.id;loPersist();renderLO();return;
     }
     if(act==='del'){
       if(loArm!==key){loArmSet(key);return}
