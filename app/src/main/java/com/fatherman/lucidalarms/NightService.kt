@@ -132,9 +132,11 @@ class NightService : Service(), SensorEventListener {
         val p = plan(this)
         cfg = p; thr = p.optDouble("thr", 1.0)
         // the slider on the night screen was moved by hand: use its value, and ignore shakes for 15 s
+        // movement is ignored for a while after Start (1 min) and after I drag the slider (30 s)
+        ignoreUntil = maxOf(ignoreUntil, p.optLong("ign", 0L))
         val ss = p.optLong("silSet", 0L)
         if (ss > 0 && ss != silSeen) {
-            silSeen = ss; silentUntil = p.optLong("silVal", 0L); ignoreUntil = ss + 15000L
+            silSeen = ss; silentUntil = p.optLong("silVal", 0L); ignoreUntil = maxOf(ignoreUntil, ss + 30000L)
             Store.prefs(this).edit().putLong("silUntil", silentUntil).putLong("silSeen", ss).apply()
         }
         val now = System.currentTimeMillis()
@@ -221,6 +223,7 @@ class NightService : Service(), SensorEventListener {
             if (at > now || at in played) continue
             played.add(at)
             if (now - at < 60000 && !paused && !ring && !awake && !cueOff && cueOn) play(vol, "night")
+            else if (now - at < 60000 && paused && p.optBoolean("test", false) && !ring && !awake && !cueOff && cueOn) Beep.play()
         }
         // sessions after alarms: softer at first, rising to the set volume; pause after a phone move
         if (cueOn && !cueOff && !awake && !paused && !ring) {
@@ -239,6 +242,15 @@ class NightService : Service(), SensorEventListener {
                 }
             }
             if (changed) saveSessions()
+        } else if (p.optBoolean("test", false) && cueOn && !cueOff && !awake && !ring && paused) {
+            // Test: a beep with no cue after it = the cue was silenced by movement
+            val gap = p.optDouble("gap", 30.0)
+            var changed = false
+            for (s in sessions) {
+                if (now < s.start || now >= s.end) continue
+                if (now >= s.next) { Beep.play(); s.next = now + (gap * rnd(p) * 1000).toLong(); changed = true }
+            }
+            if (changed) saveSessions()
         }
         // nothing left to do tonight: stop to save battery
         val trainLeft = (0 until tr.length()).any { tr.getLong(it) > now }
@@ -248,6 +260,10 @@ class NightService : Service(), SensorEventListener {
 
     // the cue file is made by the page at full strength; volume here matches the page (strength x strength)
     private fun play(v: Double, kind: String) {
+        if (cfg.optBoolean("test", false)) { Beep.play(); h.postDelayed({ playNow(v, kind) }, 700) } else playNow(v, kind)
+    }
+
+    private fun playNow(v: Double, kind: String) {
         // a mix plays the rare cue about 15% of the time
         val mix = cfg.optDouble("mix", 0.0)
         val f2 = Store.fileOf(this, "cue2")

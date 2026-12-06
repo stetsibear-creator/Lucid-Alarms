@@ -16,7 +16,9 @@ class AlarmReceiver : BroadcastReceiver() {
         due.filter { it !== pick }.forEach { Store.event(context, it.optString("id"), "skip", now, "late") }
         val kind = pick.optString("kind")
         // silent after a shake: this alarm is skipped completely
+        val beep = kind != "test" && Beep.on(context)
         if (kind != "test" && now < Store.prefs(context).getLong("silUntil", 0L)) {
+            if (beep) Beep.play()
             Store.event(context, pick.optString("id"), "skip", now, "shake")
             return
         }
@@ -31,6 +33,7 @@ class AlarmReceiver : BroadcastReceiver() {
             Store.event(context, pick.optString("id"), "skip", now, "held")
             return
         }
+        if (beep) Beep.play()
         val svc = Intent(context, AlarmService::class.java).setAction(AlarmService.ACTION_RING)
             .putExtra("id", pick.optString("id"))
             .putExtra("kind", kind)
