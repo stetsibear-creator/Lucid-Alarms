@@ -1796,15 +1796,18 @@ button:disabled{opacity:.5;cursor:default}
   function show(id){['setup','running','ringing','practice'].forEach(function(s){$(s).classList.toggle('hidden',s!==id)});if(id==='setup')$('setup').style.display='flex';
     var g=$('wbtbGuide');if(g){var gon=id==='ringing'&&typeof runs!=='undefined'&&runs&&runs.some(function(r){return r.state==='ring'&&r.a.reg}),was=!g.classList.contains('hidden');g.classList.toggle('hidden',!gon);if(gon){if(!was)window.scrollTo(0,0)}}}
   function pad(n){return(n<10?'0':'')+n}
-  var runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0;
+  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0;
   function cv(){return cueOv==null?S.cueVol:cueOv}
   var RAMP0=.6,GAPLO=.57,GAPHI=1.43;
   function paintNightVol(){var b=$('nightVol');if(!b)return;b.classList.toggle('hidden',!S.cueOn);$('nvRange').value=cv();$('nvNow').textContent=cv()+'%';$('nvSet').textContent=cueSet+'%';var t=$('nvTick');t.style.left='calc(10px + (100% - 20px) * '+((cueSet-1)/99)+')';$('nvBack').classList.toggle('hidden',cv()===cueSet)}
   // the night is saved while it happens, so if the phone closes or reloads the page, the log can still say what went wrong
+  function natBatt(){try{var b=JSON.parse(window.LucidNative.status()).batt;return typeof b==='number'&&b>=0?b:null}catch(e){return null}}
+  function battLine(){var b=natBatt();if(battStart==null||b==null)return '';var u=battStart-b;return '\nBattery: '+battStart+'% at start, '+b+'% at end ('+(u>=0?u+'% used':'charged '+(-u)+'%')+' over '+hm(Date.now()-runStartAt)+' h:min)'}
   function saveLive(){
     if(!active||runLogged)return;
     lastSave=Date.now();
     var live={beat:lastSave,start:runStartAt,runs:runs.map(function(r){return {t:r.target,s:r.a.sound,nm:dispName(byId(r.a.sound)),st:r.state,rang:r.rang||0,missedBy:r.missedBy||0,cut:!!r.cut,held:!!r.held,skipAt:r.skipAt||0,reg:!!r.a.reg,v:r.a.vol||0}}),pauses:pauses.slice(-20),hides:hides.slice(-40),train:cueStats.train,night:cueStats.night,wake:wakeOK};
+    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,cueOff:cueOffTonight,cueOv:cueOv,cueSet:cueSet,sil:silentUntil,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,isTest:!$('testNote').classList.contains('hidden')};
     try{localStorage.setItem('deild_live',JSON.stringify(live))}catch(e){}
   }
   function hideLines(list){
@@ -1838,8 +1841,8 @@ button:disabled{opacity:.5;cursor:default}
   function mins(ms){var m=Math.round(ms/60000);return m<1?Math.round(ms/1000)+' s':m+' min'}
   function line(r){
     var t=tm(r.target)+' - '+(r.a.reg?'WBTB alarm: ':'')+(r.nm||dispName(byId(r.a.sound)))+(r.a.vol?' ('+r.a.vol+'% volume)':'');
-    if(r.state==='skipped')t+=r.held?' - skipped: the WBTB alarm was still ringing at '+tm(r.skipAt):r.shake?' - skipped: silent after a shake ('+tm(r.skipAt)+')':' - skipped: you tapped I\u2019m awake at '+tm(r.skipAt);
-    else if(r.state==='missed')t+=' - MISSED: the phone paused this page, and it only woke '+mins(r.missedBy)+' after this alarm';
+    if(r.state==='skipped')t+=r.held?' - skipped: the WBTB alarm was still ringing at '+tm(r.skipAt):r.shake?' - skipped: silent after a shake ('+tm(r.skipAt)+')':r.skipWhy==='off'?' - skipped: the phone was off or restarting then':r.skipWhy==='late'?' - skipped: another alarm was due at the same moment':' - skipped: you tapped I\u2019m awake at '+tm(r.skipAt);
+    else if(r.state==='missed')t+=r.closed?' - the app was closed at this time, and the phone sent no record of it':' - MISSED: the phone paused this page, and it only woke '+mins(r.missedBy)+' after this alarm';
     else if(r.rang){var late=Math.round((r.rang-r.target)/1000);t+=' - rang '+tm(r.rang)+(late>1?' ('+late+' s late)':' (on time)')+(r.cut?', then cut off by the next alarm':'')}
     else if(r.state==='removed')t+=' - you removed it at '+tm(r.removedAt);
     else if(r.state==='skipped2')t+=' - passed when you moved the time';
@@ -1862,7 +1865,7 @@ button:disabled{opacity:.5;cursor:default}
     if(!runs.length)return;
     var pl=pauseLines();
     var hl=hideLines().concat(adjLines());
-    var txt='Last run (set time - actual time):\n'+runs.map(line).join('\n')+(pl.length?'\n'+pl.join('\n'):'')+(hl.length?'\n'+hl.join('\n'):'')+(wakeOK===false?'\nThis phone did not let the app keep the screen on.':'')+(S.cueOn?'\nDream cue: '+cueStats.train+' practice cues and '+cueStats.night+' night cues played':'');
+    var txt='Last run (set time - actual time):\n'+runs.map(line).join('\n')+(pl.length?'\n'+pl.join('\n'):'')+(hl.length?'\n'+hl.join('\n'):'')+(wakeOK===false?'\nThis phone did not let the app keep the screen on.':'')+(S.cueOn?'\nDream cue: '+cueStats.train+' practice cues and '+cueStats.night+' night cues played':'')+battLine();
     try{localStorage.setItem('deild_log',txt)}catch(e){}
     $('lastRun').textContent=txt;if(typeof addHist==='function')addHist(txt,runStartAt||Date.now());
   }
@@ -1947,6 +1950,7 @@ button:disabled{opacity:.5;cursor:default}
   (function(){
     var lv=null;try{lv=JSON.parse(localStorage.getItem('deild_live'))}catch(e){}
     if(!lv||!Array.isArray(lv.runs))return;
+    var nw=Date.now(),fl=lv.full;if(fl&&window.LucidNative&&nw-(lv.beat||0)<16*3600e3&&(fl.runs.some(function(x){return x.state==='wait'||x.state==='ring'})||fl.awakePh||(fl.sessions||[]).some(function(s){return s.end>nw}))){window.__resumeLv=lv;return}
     try{localStorage.removeItem('deild_live')}catch(e){}
     var lines=lv.runs.map(function(x){
       var r={target:x.t,a:{sound:x.s,reg:!!x.reg,vol:x.v||0},nm:x.nm,state:x.st,rang:x.rang,missedBy:x.missedBy,cut:x.cut,held:x.held,skipAt:x.skipAt};
@@ -2385,7 +2389,7 @@ button:disabled{opacity:.5;cursor:default}
         if(now-r.target>300000&&!r.a.reg){r.state='missed';r.missedBy=now-r.target;return}
         if(!r.a.reg&&runs.some(function(o){return o.state==='ring'&&o.a.reg})){r.state='skipped';r.skipAt=now;r.held=true;return}
         // the phone rings it; the page only rings it itself if the phone has not within 1 min
-        if(natOn&&!r.pageRing){if(now-r.target<60000)return;r.pageRing=true}
+        if(natOn&&!r.pageRing){if(now-r.target<60000){if(!next||r.target<next.target)next=r;return}r.pageRing=true}
         if(now<silentUntil&&!testing){r.state='skipped';r.skipAt=now;r.shake=true;return}
         runs.forEach(function(o){if(o.state==='ring'){o.state='done';o.cut=true}});
         r.state='ring';r.started=now;$('ringMsg').textContent=r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.';
@@ -2403,7 +2407,7 @@ button:disabled{opacity:.5;cursor:default}
     else if(next){
       show('running');
       $('runLabel').textContent='Next alarm rings in';
-      var s=Math.ceil((next.target-now)/1000);
+      var s=Math.max(0,Math.ceil((next.target-now)/1000));
       $('count').textContent=Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
     }else if(cueBusy(now)){
       show('running');
@@ -2411,7 +2415,7 @@ button:disabled{opacity:.5;cursor:default}
       var up=null;sessions.forEach(function(x){if(now<x.end&&(!up||x.end<up.end))up=x});
       var left=up?Math.ceil(((now<up.start?up.start:up.end)-now)/1000):0;
       $('count').textContent=Math.floor(left/3600)+':'+pad(Math.floor(left%3600/60))+':'+pad(left%60);
-    }else{show('running');if(!runLogged)logRun()}
+    }else{show('running');if(!runLogged&&!awakePh)logRun()}
     drawRun();
   }
 
@@ -3152,7 +3156,7 @@ button:disabled{opacity:.5;cursor:default}
         r.state='done';if(e.how==='cut')r.cut=true;
         if(r.a.reg&&e.how==='turnoff')startAwake(e.t);
       }else if(e.ev==='skip'){
-        if(r.state==='wait'){r.state='skipped';r.skipAt=e.t;if(e.how==='held')r.held=true;if(e.how==='shake')r.shake=true}
+        if(r.state==='wait'){r.state='skipped';r.skipAt=e.t;r.skipWhy=e.how;if(e.how==='held')r.held=true;if(e.how==='shake')r.shake=true}
       }
     });
   }
@@ -3191,6 +3195,7 @@ button:disabled{opacity:.5;cursor:default}
         await new Promise(function(r){setTimeout(r,20)});
         if(!(await natSend(made[ni].nid,made[ni].url)>44)){natOn=false;natWarn('file');break}
       }
+      battStart=natBatt();
       if(natOn){btn.textContent='Saving the dream cue to the phone...';await natSendCue();
       }
     }
@@ -3478,6 +3483,25 @@ button:disabled{opacity:.5;cursor:default}
     var st=null;
     window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){try{localStorage.setItem('deild_scroll',String(window.scrollY|0))}catch(e){}},200)},{passive:true});
     try{var y=parseInt(localStorage.getItem('deild_scroll'));if(y>0)[60,400,1200].forEach(function(t){setTimeout(function(){if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)},t)})}catch(e){}
+  })();
+  // ---------- the app was closed or reloaded during a night: pick up where it left off ----------
+  if(window.__resumeLv)(async function(){
+    var lv=window.__resumeLv,f=lv.full;window.__resumeLv=null;
+    for(var w=0;w<600&&!READY;w++)await new Promise(function(r){setTimeout(r,100)});
+    runs=f.runs;runStartAt=lv.start||lv.beat;nightT0=f.nightT0;awakePh=f.awakePh||null;sessions=f.sessions||[];TR=f.TR||null;extraCues=f.extra||[];
+    cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;
+    silentUntil=f.sil||0;shakeIgnoreUntil=f.ign||0;silSetAt=f.silSetAt||0;silSetVal=f.silSetVal||0;adjLog=f.adjLog||[];sleptBank=f.slept||0;
+    cueStats={train:lv.train||0,night:lv.night||0};cuePausedUntil=f.cpu||0;alarmPausedUntil=f.apu||0;regPausedUntil=f.rpu||0;battStart=f.batt0==null?null:f.batt0;
+    pauses=lv.pauses||[];hides=(lv.hides||[]).concat([{k:'shown',t:Date.now()}]);wakeOK=lv.wake;
+    natOn=!!NAT;natSig='';natPlanSig='';natCueOk=!!f.cueOk;natMix=f.mix||0;
+    runs.forEach(function(r){if(r.state==='wait'){try{r.url=build(r.a.sound,r.a.len,r.a.fade,r.a.vol/100,r.a.reg?0:(r.a.out>0?r.a.out:undefined),false,null)}catch(e){}}});
+    try{setupAudio()}catch(e){}try{enableMotion()}catch(e){}
+    $('testNote').classList.toggle('hidden',!f.isTest);try{paintNightVol()}catch(e){}
+    active=true;runLogged=false;lastTick=Date.now();keepAwake();
+    natEvents();
+    var now=Date.now();if(!awakePh)runs.forEach(function(r){if(r.state==='wait'&&r.target<now-60000){r.state='missed';r.missedBy=now-r.target;r.closed=true}});
+    upd();if(natOn){natSync(true);natPlan(true)}saveLive();tick=setInterval(upd,250);
+    if(awakePh){techLoadSel();techPaint()}
   })();
 })();
 </script>

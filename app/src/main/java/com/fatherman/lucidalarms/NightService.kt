@@ -48,7 +48,7 @@ class NightService : Service(), SensorEventListener {
 
         // called by AlarmService (main thread) when an alarm ends
         fun alarmEnded(c: Context, kind: String, how: String, t: Long) {
-            if (kind == "wbtb" && how == "turnoff") Store.prefs(c).edit().putBoolean("nAwake", true).apply()
+            if (kind == "wbtb" && how == "turnoff") Store.prefs(c).edit().putBoolean("nAwake", true).putLong("nAwakeAt", t).apply()
             if (kind == "deild" && how != "cut") inst?.get()?.addSession(t)
         }
 

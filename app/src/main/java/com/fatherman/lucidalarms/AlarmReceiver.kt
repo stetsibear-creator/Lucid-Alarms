@@ -20,6 +20,12 @@ class AlarmReceiver : BroadcastReceiver() {
             Store.event(context, pick.optString("id"), "skip", now, "shake")
             return
         }
+        // I'm up after the WBTB alarm: DEILD alarms wait (the app moves them later when I go back to sleep)
+        if (kind == "deild" && Store.prefs(context).getBoolean("nAwake", false) && now - Store.prefs(context).getLong("nAwakeAt", 0L) < 2 * 3600000L) {
+            pick.put("at", now + 5 * 60000L)
+            Store.putBack(context, pick)
+            return
+        }
         // a DEILD alarm never interrupts a ringing WBTB alarm (same rule as the page)
         if (AlarmService.ringing && AlarmService.curKind == "wbtb" && kind == "deild") {
             Store.event(context, pick.optString("id"), "skip", now, "held")

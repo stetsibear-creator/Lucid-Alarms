@@ -116,6 +116,17 @@ object Store {
         reschedule(c)
     }
 
+    // alarms whose time passed long ago (the phone was off): remove and note why
+    fun dropPast(c: Context, before: Long) {
+        val gone = ArrayList<JSONObject>()
+        synchronized(lock) {
+            val a = list(c); val keep = JSONArray()
+            for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.getLong("at") < before) gone.add(o) else keep.put(o) }
+            save(c, keep)
+        }
+        gone.forEach { event(c, it.optString("id"), "skip", System.currentTimeMillis(), "off") }
+    }
+
     fun nightCount(c: Context): Int {
         val a = list(c); var n = 0
         for (i in 0 until a.length()) if (a.getJSONObject(i).optString("kind") != "test") n++

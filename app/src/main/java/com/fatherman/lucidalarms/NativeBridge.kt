@@ -28,6 +28,7 @@ class NativeBridge(private val act: Activity) {
             put("notif", nm.areNotificationsEnabled())
             put("full", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent())
             put("battery", pm.isIgnoringBatteryOptimizations(act.packageName))
+            put("batt", (act.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))
             put("nextAt", Store.prefs(act).getLong("nextAt", 0L))
             put("ringing", AlarmService.ringing)
             put("ringId", AlarmService.curId ?: "")
