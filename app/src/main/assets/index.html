@@ -3593,6 +3593,19 @@ button:disabled{opacity:.5;cursor:default}
 </script>
 <script>
 (function(){
+  // a touch that only stops a moving page must not count as a tap on whatever is under the finger
+  var lastSc=0,downT=0,block=false;
+  window.addEventListener('scroll',function(){lastSc=Date.now()},{passive:true,capture:true});
+  window.addEventListener('pointerdown',function(e){
+    downT=Date.now();block=(e.pointerType!=='mouse')&&(downT-lastSc<150);
+  },true);
+  window.addEventListener('click',function(e){
+    if(block&&Date.now()-downT<800){block=false;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
+  },true);
+})();
+</script>
+<script>
+(function(){
   function isMain(d){return !d.parentElement.closest('details')}
   function skip(d){return d.classList.contains('src')||d.classList.contains('why')}
   function closeInner(d){var o=d.querySelectorAll('details[open]');for(var i=0;i<o.length;i++)o[i].open=false}
