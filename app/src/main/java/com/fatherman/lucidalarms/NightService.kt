@@ -72,6 +72,11 @@ class NightService : Service(), SensorEventListener {
     private var cuePlayer: MediaPlayer? = null
     private var cfg = JSONObject()
     @Volatile private var thr = 1.0
+    // silence after a shake: no alarm or cue begins before silentUntil
+    private var silentUntil = 0L
+    private var ignoreUntil = 0L
+    private var silSeen = 0L
+    private var silSaved = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -90,6 +95,8 @@ class NightService : Service(), SensorEventListener {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lucid:night").apply { setReferenceCounted(false); acquire(14 * 60 * 60 * 1000L) }
             lastMove = Store.prefs(this).getLong("lastMove", 0L)
+            silentUntil = Store.prefs(this).getLong("silUntil", 0L)
+            silSeen = Store.prefs(this).getLong("silSeen", 0L)
             loadSessions()
             sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
             sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
@@ -124,6 +131,12 @@ class NightService : Service(), SensorEventListener {
     private fun applyPlan() {
         val p = plan(this)
         cfg = p; thr = p.optDouble("thr", 1.0)
+        // the slider on the night screen was moved by hand: use its value, and ignore shakes for 15 s
+        val ss = p.optLong("silSet", 0L)
+        if (ss > 0 && ss != silSeen) {
+            silSeen = ss; silentUntil = p.optLong("silVal", 0L); ignoreUntil = ss + 15000L
+            Store.prefs(this).edit().putLong("silUntil", silentUntil).putLong("silSeen", ss).apply()
+        }
         val now = System.currentTimeMillis()
         // page-made sessions (after WBTB) replace the old page-made ones; phone-made ones stay
         val keep = sessions.filter { !it.page }.toMutableList()
@@ -190,7 +203,7 @@ class NightService : Service(), SensorEventListener {
             }
             return
         }
-        val paused = now < p.optLong("pausedUntil", 0L)
+        val paused = now < p.optLong("pausedUntil", 0L) || now < silentUntil
         val cueOn = p.optBoolean("cueOn", false)
         // practice while falling asleep: planned times; a cue more than 20 s late is skipped
         val tr = p.optJSONArray("train") ?: JSONArray()
@@ -274,14 +287,15 @@ class NightService : Service(), SensorEventListener {
         lastMove = now
         if (now - lastMoveSaved > 5000) { lastMoveSaved = now; Store.prefs(this).edit().putLong("lastMove", now).apply() }
         if (now - lastMoveEvent > 5000) { lastMoveEvent = now; Store.event(this, "move", "move", now) }
-        if (!AlarmService.ringing || now - AlarmService.startedAt < 3000 || AlarmService.mutedUntil > now) return
-        val kind = AlarmService.curKind
-        val mv = cfg.optDouble(if (kind == "wbtb") "regMove" else "deildMove", 0.0)
-        if (mv <= 0) return
-        try {
-            if (kind == "deild") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_STOP).putExtra("how", "move"))
-            else if (kind == "wbtb") startService(Intent(this, AlarmService::class.java).setAction(AlarmService.ACTION_MUTE).putExtra("ms", (mv * 60000).toLong()))
-        } catch (e: Exception) { }
+        // a shake starts the silence (a ringing alarm keeps ringing until turned off)
+        val sil = cfg.optDouble("sil", 0.0)
+        if (sil > 0 && now >= ignoreUntil) {
+            val u = now + (sil * 60000).toLong()
+            if (u > silentUntil) {
+                silentUntil = u
+                if (now - silSaved > 2000) { silSaved = now; Store.prefs(this).edit().putLong("silUntil", u).apply() }
+            }
+        }
     }
 
     fun end() {

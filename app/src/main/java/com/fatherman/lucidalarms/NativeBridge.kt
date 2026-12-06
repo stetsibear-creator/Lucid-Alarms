@@ -120,7 +120,7 @@ class NativeBridge(private val act: Activity) {
 
     @JavascriptInterface
     fun nightEnd() {
-        Store.prefs(act).edit().putString("natSess", "[]").putBoolean("nAwake", false).putString("nightPlan", "{}").apply()
+        Store.prefs(act).edit().putString("natSess", "[]").putLong("silUntil", 0L).putBoolean("nAwake", false).putString("nightPlan", "{}").apply()
         if (NightService.running) try { act.stopService(Intent(act, NightService::class.java)) } catch (e: Exception) { }
     }
 

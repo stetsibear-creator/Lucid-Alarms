@@ -15,17 +15,10 @@ class AlarmReceiver : BroadcastReceiver() {
         val pick = due.maxByOrNull { it.getLong("at") }!!
         due.filter { it !== pick }.forEach { Store.event(context, it.optString("id"), "skip", now, "late") }
         val kind = pick.optString("kind")
-        // the phone moved a short time ago: wait until the pause after a move is over (same rule as the page)
-        if (kind != "test") {
-            val mv = NightService.moveMin(context, kind)
-            val lm = maxOf(NightService.lastMove, Store.prefs(context).getLong("lastMove", 0L))
-            if (mv > 0 && lm > 0 && now - lm < (mv * 60000).toLong()) {
-                val na = lm + (mv * 60000).toLong()
-                pick.put("at", na)
-                Store.putBack(context, pick)
-                Store.event(context, pick.optString("id"), "delay", now, na.toString())
-                return
-            }
+        // silent after a shake: this alarm is skipped completely
+        if (kind != "test" && now < Store.prefs(context).getLong("silUntil", 0L)) {
+            Store.event(context, pick.optString("id"), "skip", now, "shake")
+            return
         }
         // a DEILD alarm never interrupts a ringing WBTB alarm (same rule as the page)
         if (AlarmService.ringing && AlarmService.curKind == "wbtb" && kind == "deild") {
