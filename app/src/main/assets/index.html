@@ -161,6 +161,10 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 .techAdd input,.techAdd textarea{font-size:14px}
 .techShow{margin-top:8px;font-size:15px;line-height:1.4;color:var(--text);white-space:pre-line}
 #techSum{font-weight:700;color:var(--accent)}
+#verLine{text-align:center;font-size:11px;color:var(--muted,#9aa3c7);opacity:.7;margin:0 0 6px}
+#permBanner{border:1px solid rgba(255,184,107,.55);background:rgba(255,184,107,.09);color:#ffd9ad;border-radius:14px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#permBanner .pRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#permBanner button{flex:none}
 .endBtn{width:100%;font-size:19px;padding:18px;border-radius:16px;background:#ff7a59;color:#1a0d08;font-weight:700}
 .awakeBtn{font-size:19px;padding:18px;width:100%;border-radius:16px;box-shadow:0 0 0 3px rgba(127,140,255,.35),0 8px 22px rgba(0,0,0,.45)}
 .nitem{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -268,6 +272,8 @@ button:disabled{opacity:.5;cursor:default}
 </head>
 <body>
 <main>
+  <div id="verLine" class="hidden"></div>
+  <div id="permBanner" class="hidden"><b>Fix these so your alarms work:</b><div id="permList"></div></div>
   <div id="nightBar" class="hidden" aria-live="polite">
     <div id="nbLeft">
       <div id="nbBig">0:00</div>
@@ -3429,6 +3435,18 @@ button:disabled{opacity:.5;cursor:default}
       if(at)$('natMsg').textContent='Test alarm set for '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Lock the phone now.';
       else if(!/Could not/.test($('natMsg').textContent))$('natMsg').textContent='';
     }
+    // banner at the top: shows whenever a needed phone setting is off (an update can switch Full-screen off)
+    var BAD={notif:'Notifications are off',full:'Full-screen alarm is off',exact:'Exact alarms are off',battery:'Battery is not set to Unrestricted'};
+    function paintBanner(){
+      var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');
+      if(o.ver){var v=$('verLine');v.textContent='Lucid Alarms v'+o.ver;v.classList.remove('hidden')}
+      $('permBanner').classList.toggle('hidden',!bad.length);L.innerHTML='';
+      bad.forEach(function(c){var r=document.createElement('div');r.className='pRow';var sp=document.createElement('span');sp.textContent=BAD[c[0]];r.appendChild(sp);var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);r.appendChild(b);L.appendChild(r)});
+    }
+    $('permList').addEventListener('click',function(e){var w=e.target.getAttribute&&e.target.getAttribute('data-nat');if(w)N.openSetting(w)});
+    paintBanner();setInterval(paintBanner,15000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(paintBanner,300)});
+    window.addEventListener('focus',function(){setTimeout(paintBanner,300)});
     $('natChecks').addEventListener('click',function(e){var w=e.target.getAttribute&&e.target.getAttribute('data-nat');if(!w)return;if(w==='cue'){if(N.testCue)natSendCue().then(function(){N.testCue(cv()/100)});return}N.openSetting(w)});
     $('natSet').onclick=function(){
       var m=Math.max(1,Math.min(60,parseFloat($('natMin').value)||2));
