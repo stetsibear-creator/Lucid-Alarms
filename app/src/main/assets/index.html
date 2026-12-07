@@ -449,7 +449,7 @@ button:disabled{opacity:.5;cursor:default}
       </div></details>
     </section>
     <section class="card" id="cueCard">
-      <details id="cueBox"><summary id="cueSum">Dream cue</summary><div class="cuein">
+      <details id="cueBox"><summary id="cueSum">TLR (dream cue)</summary><div class="cuein">
       <label class="chk"><input type="checkbox" id="cueOn"><span>Use the dream cue</span></label>
       <details class="sec" id="secCueVol" open><summary>Volume and timing</summary><div class="secin">
       <div class="cset">
@@ -498,7 +498,7 @@ button:disabled{opacity:.5;cursor:default}
       <div class="row defRow"><button class="ghost small" id="cueSaveDef">Save as default</button><button class="ghost small" id="cueResetDef">Load default</button><button class="ghost small" id="revCue">Revert</button></div>
       </div></details>
       <button id="cuePractice" class="cueOnlyBtn">Cue only session</button>
-      <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="180" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
+      <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="100" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
       </div></details>
     </section>
@@ -2465,7 +2465,7 @@ button:disabled{opacity:.5;cursor:default}
   // ---------- dream cue controls ----------
   function paintCue(){
     if(typeof paintCueOnly==='function'&&$('cueOnlyGap'))paintCueOnly();
-    $('cueSum').textContent='Dream cue '+(S.cueOn?'(on)':'(off)');
+    $('cueSum').textContent='TLR (dream cue) '+(S.cueOn?'(on)':'(off)');
     $('cueOn').checked=!!S.cueOn;
     $('cueVol').value=S.cueVol;$('cueVolT').textContent='Cue volume: '+S.cueVol+'% (at night each cue session starts at '+Math.round(S.cueVol*RAMP0)+'% and rises slowly to '+S.cueVol+'%)';
     var pm=pracMinutes();
@@ -2527,7 +2527,7 @@ button:disabled{opacity:.5;cursor:default}
   };
   var cueTestT=null;
   $('cuePractice').onclick=startPractice;
-  function paintCueOnly(){var g=Math.max(15,Math.min(180,+S.cueOnlyGap||45));$('cueOnlyGap').value=g;$('cueOnlyT').textContent='Gap: avg '+g+' s (random, '+Math.round(g*GAPLO)+' to '+Math.round(g*GAPHI)+' s)'}
+  function paintCueOnly(){var g=Math.max(15,Math.min(100,+S.cueOnlyGap||45));S.cueOnlyGap=g;$('cueOnlyGap').value=g;$('cueOnlyT').textContent='Gap: avg '+g+' s (random, '+Math.round(g*GAPLO)+' to '+Math.round(g*GAPHI)+' s)'}
   $('cueOnlyGap').oninput=function(){S.cueOnlyGap=+this.value;paintCueOnly();touched=true;save();pushPrefsSoon()};
   paintCueOnly();
   if($('matchSong'))$('matchSong').onclick=function(){
@@ -2998,7 +2998,7 @@ button:disabled{opacity:.5;cursor:default}
       var nb=function(v,a,b,d){return typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d};
       S.cueOn=!!c.on;S.cueVol=nb(c.vol,1,100,S.cueVol);S.cuePrac=nb(c.prac,0,45,S.cuePrac);S.cueDelay=nb(c.delay,0.5,120,S.cueDelay);S.cueWbtb=nb(c.wbtb,0.5,90,S.cueWbtb);
       S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
-      if(c.tune==='mix'||okCue(c.tune))S.cueTune=c.tune;if(okCue(c.mixMain))S.cueMixMain=c.mixMain;if(okCue(c.mixRare))S.cueMixRare=c.mixRare;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(180,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
+      if(c.tune==='mix'||okCue(c.tune))S.cueTune=c.tune;if(okCue(c.mixMain))S.cueMixMain=c.mixMain;if(okCue(c.mixRare))S.cueMixRare=c.mixRare;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens();if(window.dmPaint)dmPaint('shake')}
     S.regOn=S.regList.length>0;
@@ -3324,7 +3324,7 @@ button:disabled{opacity:.5;cursor:default}
               if(Array.isArray(d.q)&&(!Q.length||(d.at||0)>LP_AT)){Q=d.q.filter(function(a){return a&&typeof a==='object'});try{localStorage.setItem('deild_q',JSON.stringify(Q))}catch(e){}if(typeof renderQ==='function')renderQ()}
               if(keepSoundId(d.sound))S.sound=d.sound;
               if(Array.isArray(d.fav))FAV=d.fav.filter(keepSoundId);
-              if(d.cue&&typeof d.cue==='object'&&(d.cue.rec||0)>=S.cueRec){var c=d.cue;if(typeof c.rec==='number')S.cueRec=c.rec;if(typeof c.gap==='number')S.cueGap=c.gap;if(typeof c.on==='boolean')S.cueOn=c.on;if(typeof c.vol==='number')S.cueVol=c.vol;if(typeof c.delay==='number')S.cueDelay=c.delay;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(180,c.only));if(typeof c.dur==='number')S.cueDur=c.dur;if(typeof c.wbtb==='number')S.cueWbtb=c.wbtb;if(typeof c.prac==='number')S.cuePrac=c.prac;if(typeof c.fadecue==='boolean')S.cueFade=c.fadecue;if(typeof c.move==='number')S.cueMovePause=c.move;if(typeof c.awake==='number')S.cueAwakePause=c.awake;if(c.tune==='A'||c.tune==='B')S.cueTune=c.tune;save()}
+              if(d.cue&&typeof d.cue==='object'&&(d.cue.rec||0)>=S.cueRec){var c=d.cue;if(typeof c.rec==='number')S.cueRec=c.rec;if(typeof c.gap==='number')S.cueGap=c.gap;if(typeof c.on==='boolean')S.cueOn=c.on;if(typeof c.vol==='number')S.cueVol=c.vol;if(typeof c.delay==='number')S.cueDelay=c.delay;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof c.dur==='number')S.cueDur=c.dur;if(typeof c.wbtb==='number')S.cueWbtb=c.wbtb;if(typeof c.prac==='number')S.cuePrac=c.prac;if(typeof c.fadecue==='boolean')S.cueFade=c.fadecue;if(typeof c.move==='number')S.cueMovePause=c.move;if(typeof c.awake==='number')S.cueAwakePause=c.awake;if(c.tune==='A'||c.tune==='B')S.cueTune=c.tune;save()}
               if(Array.isArray(d.signs)){SIGNS=d.signs.filter(function(x){return typeof x==='string'&&x}).slice(0,60);try{localStorage.setItem('deild_signs',JSON.stringify(SIGNS))}catch(e){}if(typeof drawSigns==='function')drawSigns()}
               if(d.reg&&typeof d.reg==='object'){var rg=d.reg;if(typeof rg.h==='number')S.regH=Math.max(0,Math.min(12,rg.h));if(typeof rg.m==='number')S.regM=Math.max(0,Math.min(59,rg.m));if(typeof rg.sound==='string')S.regSound=rg.sound;if(typeof rg.vol==='number')S.regVol=Math.max(1,Math.min(125,rg.vol));if(typeof rg.fade==='number')S.regFade=Math.max(0,Math.min(120,rg.fade));if(typeof rg.stay==='number')S.stay=Math.max(1,Math.min(120,rg.stay));if(Array.isArray(rg.list))S.regList=normRegList(rg.list);else if(typeof rg.on==='boolean')S.regList=rg.on?normRegList([S.regH*60+S.regM]):[];S.regOn=S.regList.length>0;if(typeof renderQ==='function')renderQ()}
               if(Array.isArray(d.lo)){LO=d.lo.filter(function(x){return x&&typeof x.id==='string'&&typeof x.name==='string'&&Array.isArray(x.q)}).slice(0,20);LOCUR=(typeof d.loCur==='string'&&loById(d.loCur))?d.loCur:'';try{localStorage.setItem('deild_lo',JSON.stringify(LO));localStorage.setItem('deild_lo_cur',LOCUR)}catch(e){}if(typeof renderLO==='function')renderLO()}
