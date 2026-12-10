@@ -28,6 +28,7 @@ class NativeBridge(private val act: Activity) {
             put("notif", nm.areNotificationsEnabled())
             put("full", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent())
             put("battery", pm.isIgnoringBatteryOptimizations(act.packageName))
+            put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(act))
             put("ver", try { act.packageManager.getPackageInfo(act.packageName, 0).versionName } catch (e: Exception) { "" })
             put("batt", (act.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))
             put("nextAt", Store.prefs(act).getLong("nextAt", 0L))
@@ -137,6 +138,7 @@ class NativeBridge(private val act: Activity) {
     @JavascriptInterface
     fun openUrl(url: String) {
         if (!url.startsWith("https://")) return
+        Reopen.grace()
         act.runOnUiThread {
             try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
         }
@@ -178,6 +180,16 @@ class NativeBridge(private val act: Activity) {
         return "ok"
     }
 
+    // the page's lock: reopen the app every `sec` seconds while it is on
+    @JavascriptInterface
+    fun setLock(on: Boolean, sec: Int) {
+        Store.prefs(act).edit().putBoolean("lockOn", on).putInt("lockSec", sec.coerceIn(1, 180)).apply()
+        if (!on) act.runOnUiThread { Reopen.stop() }
+    }
+
+    @JavascriptInterface
+    fun seekTestAlarm(ms: Int) { act.runOnUiThread { try { alarmTest?.seekTo(ms) } catch (e: Exception) { } } }
+
     @JavascriptInterface
     fun stopTestAlarm() { act.runOnUiThread { endAlarmTest() } }
 
@@ -205,6 +217,7 @@ class NativeBridge(private val act: Activity) {
 
     @JavascriptInterface
     fun openSetting(which: String) {
+        Reopen.grace()
         act.runOnUiThread {
             val pkg = Uri.parse("package:" + act.packageName)
             val i = when (which) {
@@ -212,6 +225,7 @@ class NativeBridge(private val act: Activity) {
                 "notif" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, act.packageName)
                 "full" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
                 "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+                "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg)
                 // Samsung Device care: the "Never auto sleeping apps" list
                 "samsung" -> Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
                     .setPackage("com.samsung.android.lool").putExtra("activity_type", 2)

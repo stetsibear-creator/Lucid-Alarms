@@ -53,6 +53,7 @@ class MainActivity : Activity() {
                         type = "audio/*"
                         putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                     }
+                    Reopen.grace()
                     startActivityForResult(Intent.createChooser(intent, "Choose audio"), chooserCode)
                     true
                 } catch (e: Exception) {
@@ -107,6 +108,10 @@ class MainActivity : Activity() {
             super.onActivityResult(requestCode, resultCode, data)
         }
     }
+
+    override fun onStart() { super.onStart(); Reopen.shown() }
+
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) Reopen.hidden(this) }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
