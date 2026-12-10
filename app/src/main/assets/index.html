@@ -1127,6 +1127,11 @@ main>p,main>h1{color:var(--textB)}
     d.querySelector('input').onchange=function(){touched=true;if(kind==='r'){S.regSound=rid;regSave()}else{S.sound=rid;S.sameReg=false;save();pushPrefs();if(typeof renderQ==='function')renderQ()}paint();renderList()};
     var cur=kind==='r'?S.regSound:(S.sameReg?'':S.sound);
     if(cur!==rid)return;
+    var ck='lucid_rndclosed_'+kind,closed=false;try{closed=localStorage.getItem(ck)==='1'}catch(e){}
+    var tg=document.createElement('button');tg.type='button';tg.className='ghost small';tg.style.marginLeft='auto';tg.setAttribute('aria-expanded',closed?'false':'true');tg.textContent=closed?'Show picks':'Hide picks';
+    tg.onclick=function(e){e.preventDefault();e.stopPropagation();try{localStorage.setItem(ck,closed?'0':'1')}catch(_){}renderList()};
+    d.appendChild(tg);
+    if(closed)return;
     var bx=document.createElement('div');bx.className='rndBox';
     var nt=document.createElement('p');nt.className='note';var n=rndList(rid).length;
     nt.textContent=n<2?'Tick 2 or more songs. Each alarm plays a random one of them.':n+' songs ticked. Each alarm plays a random one of them.';bx.appendChild(nt);
