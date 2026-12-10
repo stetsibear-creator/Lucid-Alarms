@@ -567,14 +567,7 @@ main>p,main>h1{color:var(--textB)}
     <p class="note warnLine hidden" id="startWarn"></p>
     <button id="start">Start all alarms</button>
     <button id="test" class="ghost hidden">Test the settings above</button>
-    <section class="card hidden" id="natCard" style="margin-top:102px">
-      <h2>Locked alarm test</h2>
-      <p class="note">Night checks for troubleshooting, plus the Samsung setting. For a full locked test, use the Test loadout.</p>
-      <div id="natChecks" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="row hidden" id="natRow"><span>Ring in</span><input id="natMin" type="number" min="1" max="60" step="1" inputmode="numeric" value="2" aria-label="Minutes until the test alarm"><span>min</span><button id="natSet" class="small">Set test alarm</button></div>
-      <p class="note" id="natMsg"></p>
-      <button id="natCancel" class="ghost small hidden">Cancel test alarm</button>
-    </section>
+
     <section class="card" id="histCard" style="margin-top:22px">
       <details id="histBox"><summary id="histSum">Activity log</summary>
         <div id="histList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
@@ -3270,7 +3263,7 @@ main>p,main>h1{color:var(--textB)}
 
   // ---------- phone alarms (Android app): the phone rings DEILD and WBTB alarms, even locked ----------
   var NAT=(window.LucidNative&&typeof window.LucidNative.setSchedule==='function')?window.LucidNative:null,natOn=false,natSig='';
-  function natWarn(res){var w=$('natWarn');if(!w)return;w.textContent=/^night:/.test(res)?'The phone could not start cues and move sensing ('+res.slice(6)+'). Alarms still ring.':res==='need-exact'?'Phone alarms are off tonight: exact alarms are not allowed (Locked alarm test card, tap Fix). Alarms ring only while this screen stays on.':'Phone alarms are off tonight: the alarm sounds could not be saved to the phone. Alarms ring only while this screen stays on.';w.classList.remove('hidden')}
+  function natWarn(res){var w=$('natWarn');if(!w)return;w.textContent=/^night:/.test(res)?'The phone could not start cues and move sensing ('+res.slice(6)+'). Alarms still ring.':res==='need-exact'?'Phone alarms are off tonight: exact alarms are not allowed (tap Fix in the red box at the top). Alarms ring only while this screen stays on.':'Phone alarms are off tonight: the alarm sounds could not be saved to the phone. Alarms ring only while this screen stays on.';w.classList.remove('hidden')}
   // send one alarm's song file (rise, hold and fade-out already in it) to the phone in pieces
   async function natSend(id,url){
     try{
@@ -3687,28 +3680,9 @@ main>p,main>h1{color:var(--textB)}
   // ---------- locked alarm test (only inside the Android app) ----------
   (function(){
     var N=window.LucidNative;if(!N)return;
-    $('natCard').classList.remove('hidden');if(N.setSchedule){var vn=$('volNote');if(vn)vn.classList.add('hidden')}
+    if(N.setSchedule){var vn=$('volNote');if(vn)vn.classList.add('hidden')}
     var CH=[['notif','Notifications on'],['full','Full-screen alarm allowed'],['exact','Exact alarms allowed'],['battery','Battery: Unrestricted'],['overlay','Appear on top allowed']];
     function st(){try{return JSON.parse(N.status())}catch(e){return {}}}
-    function paintNat(){
-      var o=st(),box=$('natChecks');box.innerHTML='';
-      CH.filter(function(){return false}).forEach(function(c){
-        var d=document.createElement('div');d.className='natChk';
-        var sp=document.createElement('span');sp.className=o[c[0]]?'ok':'bad';sp.textContent=(o[c[0]]?'✓ ':'✗ ')+c[1];d.appendChild(sp);
-        if(!o[c[0]]){var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);d.appendChild(b)}
-        box.appendChild(d);
-      });
-      var d2=document.createElement('div');d2.className='natChk';
-      var s2=document.createElement('span');s2.className='note';s2.textContent='Samsung: add to "Never auto sleeping" apps (set by hand)';d2.appendChild(s2);
-      var b2=document.createElement('button');b2.className='ghost small';b2.textContent='Open';b2.setAttribute('data-nat','samsung');d2.appendChild(b2);box.appendChild(d2);
-      var tf=function(t){return t?new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'never'};
-      var nd=document.createElement('p');nd.className='note';nd.style.whiteSpace='pre-line';
-      nd.textContent=(o.night?'✓ Night part (cues and moves) is running':'✗ Night part (cues and moves) is not running (it runs only while alarms or cues are set)')+'\nMotion readings: '+(o.nReadings||0)+'. Moves sensed: '+(o.nMoves||0)+' (last '+tf(o.nLastMove)+')'+'\nCues played by the phone: '+(o.nCues||0)+'. Cue sound saved: '+(o.cueFile?'yes':'no')+(o.nErr?'\nLast problem: '+o.nErr+' at '+tf(o.nErrAt):'');box.appendChild(nd);
-      var at=o.nextAt||0;
-      $('natCancel').classList.toggle('hidden',!at);
-      if(at)$('natMsg').textContent='Test alarm set for '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Lock the phone now.';
-      else if(!/Could not/.test($('natMsg').textContent))$('natMsg').textContent='';
-    }
     // banner at the top: shows whenever a needed phone setting is off (an update can switch Full-screen off)
     var BAD={notif:'Notifications are off',full:'Full-screen alarm is off',exact:'Exact alarms are off',battery:'Battery is not set to Unrestricted',overlay:'Appear on top is off (needed to reopen the app)'};
     function paintBanner(){
@@ -3721,18 +3695,6 @@ main>p,main>h1{color:var(--textB)}
     paintBanner();setInterval(paintBanner,15000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(paintBanner,300)});
     window.addEventListener('focus',function(){setTimeout(paintBanner,300)});
-    $('natChecks').addEventListener('click',function(e){var w=e.target.getAttribute&&e.target.getAttribute('data-nat');if(!w)return;if(w==='cue'){if(N.testCue)natSendCue().then(function(){N.testCue(cv()/100)});return}N.openSetting(w)});
-    $('natSet').onclick=function(){
-      var m=Math.max(1,Math.min(60,parseFloat($('natMin').value)||2));
-      var r=N.scheduleTest(m,Math.round(S.fade||0));
-      if(r!=='ok'){$('natMsg').textContent='Could not set it: exact alarms are not allowed. Tap Fix next to Exact alarms.';}
-      paintNat();
-    };
-    $('natCancel').onclick=function(){N.cancelTest();$('natMsg').textContent='';paintNat()};
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)paintNat()});
-    window.addEventListener('focus',paintNat);
-    setInterval(function(){if(!document.hidden&&!$('natCard').classList.contains('hidden'))paintNat()},5000);
-    paintNat();
   })();
   // quick fall-asleep times: tap one to use it, type in one to change it
   (function(){
