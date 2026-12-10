@@ -85,7 +85,7 @@ a.ext{color:inherit;text-decoration:underline dotted}
 #enText:focus{outline:none;border-color:var(--accent)}
 #endNotes .enBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #endNotes .enBtns button{width:100%}
-#endNotes #enClose{width:100%;padding:20px;font-size:20px}
+#endNotes #enClose{width:100%;padding:20px;font-size:20px;margin-top:20px;background:#34c77b;color:#06210f}
 #endNotes #enNote{min-height:1.2em;margin:0;font-size:13px}
 #extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 #extAsk .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
@@ -664,7 +664,7 @@ main>p,main>h1{color:var(--textB)}
     <div id="enTimer"><button id="enStart">Start timer</button><button id="enStop" class="hidden">Stop</button><span class="note" id="enClock"></span></div>
     <textarea id="enText" rows="8" maxlength="20000" placeholder="Write every dream you remember." aria-label="Dream notes"></textarea>
     <div class="enBtns"><button id="enSend">Send</button><button id="enClear" class="ghost">Clear</button></div>
-    <button id="enClose">Close</button>
+    <button id="enClose">All finished</button>
     <p class="note" id="enNote"></p>
   </div>
 </div>
