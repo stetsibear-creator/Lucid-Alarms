@@ -307,7 +307,7 @@ button:disabled{opacity:.5;cursor:default}
   </div>
   </div>
   <div class="row" style="justify-content:space-between"><h1>Dream alarm</h1><button id="thBtn" class="ghost" aria-label="Settings: choose colors">&#9881;</button></div>
-  <div id="thOv" class="hidden" role="dialog" aria-modal="true"><div class="in"><h2>Colors</h2><p>Pick a color to change. Text on top switches between white and black by itself.</p><button class="thRow" data-k="p" aria-pressed="true"><span class="thSw"></span><span>Primary<small>Backgrounds and panels</small></span></button><button class="thRow" data-k="s" aria-pressed="false"><span class="thSw"></span><span>Secondary<small>Main text and labels</small></span></button><button class="thRow" data-k="t" aria-pressed="false"><span class="thSw"></span><span>Tertiary<small>Button fills, borders, sliders</small></span></button><canvas id="thWheel" width="240" height="240"></canvas><canvas id="thVal" width="240" height="28"></canvas><div class="thHex" id="thHex"></div><div class="row" style="gap:10px"><button id="thReset" class="ghost" style="flex:1">Reset colors</button><button id="thDone" style="flex:1">Done</button></div></div></div>
+  <div id="thOv" class="hidden" role="dialog" aria-modal="true"><div class="in"><h2>Colors</h2><p>Pick a color to change. Text on top switches between white and black by itself.</p><button class="thRow" data-k="p" aria-pressed="true"><span class="thSw"></span><span>Primary<small>Backgrounds and panels</small></span></button><button class="thRow" data-k="s" aria-pressed="false"><span class="thSw"></span><span>Secondary<small>Main text and labels</small></span></button><button class="thRow" data-k="t" aria-pressed="false"><span class="thSw"></span><span>Tertiary<small>Button fills, borders, sliders</small></span></button><canvas id="thWheel" width="240" height="240"></canvas><canvas id="thVal" width="240" height="28"></canvas><div class="thHex" id="thHex"></div><button id="thOne" class="ghost">Return this color to default</button><div class="row" style="gap:10px"><button id="thReset" class="ghost" style="flex:1">Return all to default</button><button id="thDone" style="flex:1">Done</button></div></div></div>
 
   <div id="setup" style="display:flex;flex-direction:column;gap:18px">
     <section class="card" id="howCard">
@@ -3448,6 +3448,7 @@ button:disabled{opacity:.5;cursor:default}
   document.querySelectorAll('#thOv .thRow').forEach(function(b){b.addEventListener('click',function(){thSel=b.getAttribute('data-k');thPaint()})});
   $('thBtn').addEventListener('click',function(){$('thOv').classList.remove('hidden');thPaint()});
   $('thDone').addEventListener('click',function(){$('thOv').classList.add('hidden')});
+  $('thOne').addEventListener('click',function(){var c=thCols();c[thSel]=TH0[thSel];S.theme=(c.p==TH0.p&&c.s==TH0.s&&c.t==TH0.t)?null:c;save();applyTheme();thPaint()});
   $('thReset').addEventListener('click',function(){S.theme=null;save();applyTheme();thPaint()});
   applyTheme();
   function paintRs(){var v=RSV.indexOf(+S.reopenSec);if(v<0){v=RSV.indexOf(50);S.reopenSec=50}$('rsRange').value=v;$('rsT').textContent='Reopen the app after: '+RSV[v]+' s'}
