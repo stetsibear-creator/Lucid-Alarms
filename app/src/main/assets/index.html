@@ -72,12 +72,21 @@ details.src>summary,details.why>summary{font-size:11px;font-weight:400;color:var
 details.src p,details.why p{font-size:11px;line-height:1.4;margin-top:6px}
 details.src{margin-top:2px}
 a.ext{color:inherit;text-decoration:underline dotted}
-#endNotes{position:fixed;inset:0;z-index:250;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
-#endNotes .enIn{display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
-#endNotes h2{margin:0;font-size:22px}
+#endNotes{position:fixed;inset:0;z-index:250;background:var(--bg);overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#endNotes .enIn{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto;height:100%;text-align:center}
+#endNotes h2{margin:0;font-size:24px}
 .enLine{margin:0;font-size:16px;line-height:1.8}.enLine input{width:62px;text-align:center;display:inline-block;margin:0 4px}
 #enPre{flex-wrap:nowrap;gap:5px;margin-top:0}#enPre input{width:48px;min-width:0;padding:8px 2px;text-align:center}#enPre input.on{border-color:var(--accT);box-shadow:0 0 0 1px var(--accent)}
-#enText{min-height:140px}
+#endNotes .enLine{text-align:center}
+#endNotes #enPre{justify-content:center}
+#endNotes #enTimer{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px}
+#endNotes #enTimer button{min-width:130px}
+#enText{flex:1 1 auto;min-height:0;width:100%;resize:none;text-align:left;font:inherit;font-size:16px;line-height:1.5;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+#enText:focus{outline:none;border-color:var(--accent)}
+#endNotes .enBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#endNotes .enBtns button{width:100%}
+#endNotes #enClose{width:100%;padding:20px;font-size:20px}
+#endNotes #enNote{min-height:1.2em;margin:0;font-size:13px}
 #extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 #extAsk .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
 #noteLog>summary,#signBox>summary{font-size:16px}
@@ -658,10 +667,11 @@ main>p,main>h1{color:var(--textB)}
     <h2>Dream notes</h2>
     <p class="enLine">Spend the next <input id="enMin" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="Minutes to spend noting dreams"> minutes remembering and noting your dreams.</p>
     <div class="row" id="enPre"><span class="note">Quick:</span><input class="enP" data-i="0" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 1"><input class="enP" data-i="1" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 2"><input class="enP" data-i="2" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 3"><span class="note">min</span></div>
-    <p class="note" style="margin:0;font-size:12px">Tap a time to use it. Double tap a time to edit it.</p>
-    <div class="row" style="gap:10px"><button id="enStart">Start timer</button><button id="enStop" class="hidden">Stop</button><span class="note" id="enClock"></span></div>
+    <p class="note" style="margin:0;font-size:12px;text-align:center">Tap a time to use it. Double tap a time to edit it.</p>
+    <div id="enTimer"><button id="enStart">Start timer</button><button id="enStop" class="hidden">Stop</button><span class="note" id="enClock"></span></div>
     <textarea id="enText" rows="8" maxlength="20000" placeholder="Write every dream you remember." aria-label="Dream notes"></textarea>
-    <div class="row"><button id="enSend">Send</button><button id="enClose" class="ghost">Close</button></div>
+    <div class="enBtns"><button id="enSend">Send</button><button id="enClear" class="ghost">Clear</button></div>
+    <button id="enClose">Close</button>
     <p class="note" id="enNote"></p>
   </div>
 </div>
@@ -3495,6 +3505,9 @@ main>p,main>h1{color:var(--textB)}
     lockSet(false);
   }
   $('enClose').onclick=closeEndNotes;
+  var clrT=0;$('enClear').onclick=function(){var b=this;if(!$('enText').value){$('enNote').textContent='Nothing to clear.';return}
+    if(!clrT){b.textContent='Tap again to clear';clrT=setTimeout(function(){clrT=0;b.textContent='Clear'},3000);return}
+    clearTimeout(clrT);clrT=0;b.textContent='Clear';$('enText').value='';try{localStorage.removeItem('lucid_endtext')}catch(e){}$('enNote').textContent='Cleared.'};
   $('enText').addEventListener('input',function(){try{localStorage.setItem('lucid_endtext',this.value)}catch(e){}});
   $('enSend').onclick=function(){
     var t=$('enText').value.trim();if(!t){$('enNote').textContent='Write something first.';return}
