@@ -71,6 +71,9 @@ button.star[aria-pressed=true]{color:#ffd166}
 details.src>summary,details.why>summary{font-size:11px;font-weight:400;color:var(--muted);cursor:pointer}
 details.src p,details.why p{font-size:11px;line-height:1.4;margin-top:6px}
 details.src{margin-top:2px}
+a.ext{color:inherit;text-decoration:underline dotted}
+#extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+#extAsk .box{background:#0f1530;border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
 #noteLog>summary,#signBox>summary{font-size:16px}
 #cantSleep>summary{font-weight:800}
 .stayWrap{position:relative;padding-bottom:30px}
@@ -111,19 +114,19 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 .loRow .loNm small{display:block;flex:1 1 100%;color:var(--muted);font-size:12px}
 .loRow .loRn{flex:1;min-width:0;width:auto;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit}
 .loRow button.small{min-width:0;padding:6px 12px;font-size:14px}
-#nightBar{position:fixed;top:0;left:0;right:0;z-index:50;background:#0f1530;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 4px) 12px 4px;box-shadow:0 4px 12px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center}
+#nightBar{position:fixed;top:0;left:0;right:0;z-index:50;background:#0f1530;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 4px;box-shadow:0 4px 12px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;align-items:stretch}
 #nightBar.hidden{display:none}
 #nightBar.over{background:#5a0f1a;border-bottom-color:#ff5a6a}
-#nightBar.over #nbBig{font-weight:800;color:#ffd6da}
+#asleepBlk.over #nbBig{font-weight:800;color:#ffd6da}
 #nightBar.over .nbFill{background:#ff5a6a;opacity:.85}
-#nbLeft{width:70px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
-#nbBig{font-size:24px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
-#nbSub{font-size:10px;color:var(--muted);text-align:center;line-height:1.1}
-.nbBtns{display:flex;gap:4px}
+#asleepBlk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}
+#nbBig{font-size:68px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
+#nbSub{font-size:14px;color:var(--muted);text-align:center;line-height:1.1}
+.nbBtns{display:flex;gap:6px;justify-content:flex-end}
 .nbBtn{font-size:12px;padding:2px 7px;min-width:0;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--text);line-height:1.3}
 .nbBtn[aria-pressed=true]{background:#ffd166;color:#111;border-color:#ffd166}
 .nbBtn:disabled{opacity:.3}
-#nbGraph{position:relative;flex:1;height:84px;touch-action:pan-y}
+#nbGraph{position:relative;flex:none;width:100%;height:84px;touch-action:pan-y}
 #nbGraph.live{touch-action:none;cursor:ew-resize}
 .nbTrack{position:absolute;left:0;right:0;top:22px;height:22px;border-radius:6px;background:#2a3460;overflow:hidden}
 .nbLag{position:absolute;top:0;bottom:0;left:0;z-index:1;background:repeating-linear-gradient(135deg,#2fb5a8 0 5px,#1f8a80 5px 10px)}
@@ -279,14 +282,11 @@ button:disabled{opacity:.5;cursor:default}
 <body>
 <main>
   <div id="verLine" class="hidden"></div>
+  <div id="extAsk" class="hidden" role="dialog" aria-modal="true"><div class="box"><span id="extMsg"></span><div class="row" style="gap:10px"><button id="extYes">Confirm</button><button id="extNo" class="ghost">Deny</button></div></div></div>
   <div id="permBanner" class="hidden"><b>Fix these so your alarms work:</b><div id="permList"></div></div>
   <div id="nightBar" class="hidden" aria-live="polite">
-    <div id="nbLeft">
-      <div id="nbBig">0:00</div>
-      <div id="nbSub">asleep</div>
-      <div class="nbBtns"><button id="nbLock" class="nbBtn" aria-pressed="false" aria-label="Unlock to move the time marker">&#128274;</button><button id="nbUndo" class="nbBtn" disabled aria-label="Undo the last time change">&#8630;</button></div>
-    </div>
     <div id="nbGraph"></div>
+    <div class="nbBtns"><button id="nbLock" class="nbBtn" aria-pressed="false" aria-label="Unlock to move the time marker">&#128274;</button><button id="nbUndo" class="nbBtn" disabled aria-label="Undo the last time change">&#8630;</button></div>
   </div>
   </div>
   <h1>Dream alarm</h1>
@@ -340,6 +340,12 @@ button:disabled{opacity:.5;cursor:default}
         <summary id="noteSum">Notes</summary>
         <div id="noteList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
       </details>
+      <button class="ghost small" id="hnTog" aria-expanded="false" style="margin-top:10px">Write a note</button>
+      <div id="hnBox" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+        <textarea id="hnText" rows="3" maxlength="20000" placeholder="Write anything here, like a dream you remember." aria-label="New note"></textarea>
+        <div class="row" style="flex-wrap:wrap"><button id="hnSend">Send</button><button id="hnClose" class="ghost">Close</button></div>
+        <p class="note" id="hnNote"></p>
+      </div>
     </section>
     <section class="card">
       <p class="note warnLine hidden" id="whenWarn"></p>
@@ -489,7 +495,7 @@ button:disabled{opacity:.5;cursor:default}
       </div>
       <div class="row" style="align-items:center;gap:10px"><label class="note" for="cueTune">Tune</label><select id="cueTune" aria-label="Cue sound" style="flex:1"></select></div>
       <div id="cueMixRow" class="hidden" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="align-items:center;gap:10px"><label class="note" for="cueMixMain" style="flex:none">Main cue (85%)</label><select id="cueMixMain" aria-label="Main cue, 85 percent" style="flex:1;min-width:0"></select></div><div class="row" style="align-items:center;gap:10px"><label class="note" for="cueMixRare" style="flex:none">Rare cue (15%)</label><select id="cueMixRare" aria-label="Rare cue, 15 percent" style="flex:1;min-width:0"></select></div></div>
-      <details class="src"><summary>Bowl sound credits</summary><p>Singing bowl recordings from Freesound, trimmed and faded: big low bowl by Garuda1982 (CC0); Nepalese bowl by Benboncan, small titanium bowl and crystal bowl by juskiddink (CC BY 4.0, creativecommons.org/licenses/by/4.0).</p></details>
+      <details class="src"><summary>Bowl sound credits</summary><p>Singing bowl recordings from Freesound, trimmed and faded: <a href="#" class="ext" data-url="https://freesound.org/s/116315" data-what="the Freesound page of the big low bowl">big low bowl</a> by Garuda1982 (<a href="#" class="ext" data-url="https://creativecommons.org/publicdomain/zero/1.0/" data-what="the CC0 license page">CC0</a>); <a href="#" class="ext" data-url="https://freesound.org/people/Benboncan/sounds/80578/" data-what="the Freesound page of the Nepalese bowl">Nepalese bowl</a> by Benboncan, <a href="#" class="ext" data-url="https://freesound.org/s/122650" data-what="the Freesound page of the small titanium bowl">small titanium bowl</a> and <a href="#" class="ext" data-url="https://freesound.org/s/129219" data-what="the Freesound page of the crystal bowl">crystal bowl</a> by juskiddink (<a href="#" class="ext" data-url="https://creativecommons.org/licenses/by/4.0/" data-what="the CC BY 4.0 license page">CC BY 4.0</a>).</p></details>
       <div class="cset">
         <div class="row"><span class="val" id="cueVolT"></span></div>
         <div class="row" style="gap:12px"><button class="ghost small" id="cueTest" style="flex:none">Hear the cue</button><input id="cueVol" type="range" min="1" max="100" step="1" aria-label="Cue volume" style="flex:1;min-width:0;width:auto"></div>
@@ -583,6 +589,7 @@ button:disabled{opacity:.5;cursor:default}
       <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
     </details>
     <div id="editGrp">
+      <div id="asleepBlk"><div id="nbBig">0:00</div><div id="nbSub">asleep</div></div>
       <div id="cantSleep">
         <b class="csTitle">Add time &#9203;</b>
         <p class="note" id="csNote" style="margin-top:8px">Using this restarts every alarm&rsquo;s countdown from the end of your new fall-asleep time.</p>
@@ -1807,6 +1814,33 @@ button:disabled{opacity:.5;cursor:default}
     pushPrefs();
     $('notesNote').textContent='Saved. It is in your Notes list at the top of the main screen.';
   };
+  var extUrl='';
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a.ext');if(!a)return;e.preventDefault();
+    extUrl=a.getAttribute('data-url')||'';var host=extUrl.replace(/^https?:\/\//,'').split('/')[0];
+    $('extMsg').textContent='This will take you to '+(a.getAttribute('data-what')||host)+' ('+host+') in your phone\u2019s browser. Are you sure?';
+    $('extAsk').classList.remove('hidden');
+  });
+  $('extNo').onclick=function(){extUrl='';$('extAsk').classList.add('hidden')};
+  $('extYes').onclick=function(){
+    var u=extUrl;extUrl='';$('extAsk').classList.add('hidden');
+    if(!/^https:\/\//.test(u))return;
+    try{if(NAT&&NAT.openUrl){NAT.openUrl(u);return}}catch(e){}
+    try{window.open(u,'_blank','noopener')}catch(e){}
+  };
+  $('hnTog').onclick=function(){
+    var box=$('hnBox'),open=box.classList.contains('hidden');
+    box.classList.toggle('hidden',!open);this.setAttribute('aria-expanded',String(open));this.textContent=open?'Hide the note box':'Write a note';
+    if(open){$('hnNote').textContent='';try{$('hnText').focus({preventScroll:true})}catch(e){}}
+  };
+  $('hnClose').onclick=function(){$('hnBox').classList.add('hidden');$('hnTog').setAttribute('aria-expanded','false');$('hnTog').textContent='Write a note'};
+  $('hnSend').onclick=function(){
+    var text=$('hnText').value.trim();
+    if(!text){$('hnNote').textContent='Write something first.';return}
+    var n={id:'n_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),text:text};
+    LOGN.push(n);saveLog();renderNoteLog();noteDbPut(n);
+    $('hnText').value='';$('hnNote').textContent='Saved. It is in your Notes list above.';
+  };
   $('clearNotes').onclick=function(){
     var bt=$('clearNotes');
     if(!clearArmed){clearArmed=true;bt.textContent='Sure?';setTimeout(function(){clearArmed=false;bt.textContent='Clear'},3000);return}
@@ -1901,14 +1935,17 @@ button:disabled{opacity:.5;cursor:default}
     if(out.length>6)out=out.slice(0,3).concat(['... and '+(out.length-5)+' more pauses ...']).concat(out.slice(-2));
     return out;
   }
+  function asleepNow(now){if(!nightT0)return 0;var el=now-nightT0;return awakePh?sleptBank+(awakePh.slept||0):sleptBank+Math.max(0,el)}
+  function aslLine(ms){var m=Math.max(0,Math.round(ms/60000));return 'Time asleep: '+Math.floor(m/60)+' h '+pad(m%60)+' min'+(ms<4*3600e3?'  -  Under 4 hours (deleted after 4 days)':'')}
   function logRun(){
     if(runLogged)return;runLogged=true;try{localStorage.removeItem('deild_live')}catch(e){}
     if(!runs.length)return;
     var pl=pauseLines();
     var hl=hideLines().concat(adjLines());
     var txt='Last run (set time - actual time):\n'+runs.map(line).join('\n')+(pl.length?'\n'+pl.join('\n'):'')+(hl.length?'\n'+hl.join('\n'):'')+(wakeOK===false?'\nThis phone did not let the app keep the screen on.':'')+(S.cueOn?'\nDream cue: '+cueStats.train+' practice cues and '+cueStats.night+' night cues played':'')+battLine();
+    var asl=asleepNow(Date.now());txt=aslLine(asl)+'\n'+txt;
     try{localStorage.setItem('deild_log',txt)}catch(e){}
-    $('lastRun').textContent=txt;if(typeof addHist==='function')addHist(txt,runStartAt||Date.now());
+    $('lastRun').textContent=txt;if(typeof addHist==='function')addHist(txt,runStartAt||Date.now(),asl);
   }
   // ---------- activity log: every night for the last 10 days, on all your devices ----------
   var HIST=[],histCol=null,histClearArmed=false;
@@ -1923,18 +1960,18 @@ button:disabled{opacity:.5;cursor:default}
     if(histCol){try{var r=histCol.doc(id).delete();if(r&&r.then)r.then(function(){var t2=histTomb();delete t2[id];try{localStorage.setItem('deild_hist_del',JSON.stringify(t2))}catch(e){}},function(){})}catch(e){}}
   }
   function histPrune(){
-    var cut=Date.now()-10*864e5;
-    HIST=HIST.filter(function(h){if(h.start<cut){histDbDel(h.id);return false}return true});
+    var cut=Date.now()-4*864e5;
+    HIST=HIST.filter(function(h){if(typeof h.asl==='number'&&h.asl<4*3600e3&&h.start<cut){histDbDel(h.id);return false}return true});
   }
-  function addHist(text,start){
-    var h={id:'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:start||Date.now(),end:Date.now(),text:text};
+  function addHist(text,start,asl){
+    var h={id:'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:start||Date.now(),end:Date.now(),text:text};if(typeof asl==='number')h.asl=asl;
     HIST.push(h);histPrune();saveHist();renderHist();histDbPut(h);
   }
   function renderHist(){
     HIST.sort(function(a,b){return b.start-a.start});
     $('histSum').textContent='Activity log'+(HIST.length?' ('+HIST.length+')':'');
     var L=$('histList');L.innerHTML='';
-    if(!HIST.length){var p=document.createElement('p');p.className='note';p.textContent='Nothing yet. Each night you run the alarms is kept here for 10 days.';L.appendChild(p);return}
+    if(!HIST.length){var p=document.createElement('p');p.className='note';p.textContent='Nothing yet. Nights under 4 hours asleep are deleted after 4 days. Longer nights stay until you delete them.';L.appendChild(p);return}
     var groups=[],byDay={};
     HIST.forEach(function(h){
       var key=new Date(h.start).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'});
@@ -1950,7 +1987,9 @@ button:disabled{opacity:.5;cursor:default}
         var dt=document.createElement('span');dt.className='ndate';dt.textContent='Started '+shortT(h.start)+(h.end?' - ended '+shortT(h.end):'');
         var del=document.createElement('button');del.className='ghost small';del.textContent='Delete';del.setAttribute('data-hdel',h.id);
         head.appendChild(dt);head.appendChild(del);
-        var tx=document.createElement('div');tx.className='htext';tx.textContent=h.text;
+        var tx=document.createElement('div');tx.className='htext';
+        var nl=h.text.indexOf('\n');
+        if(/^Time asleep:/.test(h.text)&&nl>0){var bb=document.createElement('b');bb.textContent=h.text.slice(0,nl);bb.style.fontSize='17px';tx.appendChild(bb);tx.appendChild(document.createTextNode(h.text.slice(nl)))}else tx.textContent=h.text;
         box.appendChild(head);box.appendChild(tx);d.appendChild(box);
       });
       L.appendChild(d);
@@ -2003,8 +2042,9 @@ button:disabled{opacity:.5;cursor:default}
     if(lv.wake===false)txt+='\nThis phone did not let the app keep the screen on.';
     try{var ns=window.LucidNative&&JSON.parse(window.LucidNative.status());if(ns&&ns.count>0)txt+='\nThe phone still has '+ns.count+' alarm'+(ns.count===1?'':'s')+' set from that run. They will still ring.'}catch(e){}
     txt+='\nDream cue: '+(lv.train||0)+' practice cues and '+(lv.night||0)+' night cues played';
+    var asl2=null,fu=lv.full;if(fu&&fu.nightT0){asl2=fu.awakePh?(fu.slept||0)+(fu.awakePh.slept||0):(fu.slept||0)+Math.max(0,(lv.beat||0)-fu.nightT0);txt=aslLine(asl2)+'\n'+txt}
     try{localStorage.setItem('deild_log',txt)}catch(e){}
-    $('lastRun').textContent=txt;addHist(txt,lv.start||lv.beat||Date.now());
+    $('lastRun').textContent=txt;addHist(txt,lv.start||lv.beat||Date.now(),asl2);
   })();
 
   function shortT(x){return new Date(x).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -2021,7 +2061,7 @@ button:disabled{opacity:.5;cursor:default}
     if(!force&&now-lastNight<900&&!nb.classList.contains('hidden'))return;
     lastNight=now;nb.classList.remove('hidden');
     var span=nbSpan(),base=runStartAt,el=now-nightT0,tot=awakePh?sleptBank+(awakePh.slept||0):sleptBank+Math.max(0,el),over=tot>=10*3600e3;
-    nb.classList.toggle('over',over);
+    nb.classList.toggle('over',over);$('asleepBlk').classList.toggle('over',over);
     var tm0=Math.floor(tot/60000);
     if(el<0&&!awakePh){$('nbBig').textContent=Math.floor(tm0/60)+':'+pad(tm0%60);$('nbSub').textContent='falling asleep '+Math.ceil(-el/60000)+'m'}
     else{var mm=tm0;$('nbBig').textContent=Math.floor(mm/60)+':'+pad(mm%60);$('nbSub').textContent=awakePh?'awake (paused)':over?'10 h passed':'asleep'}
@@ -2511,6 +2551,7 @@ button:disabled{opacity:.5;cursor:default}
   });
   function prevPlay(u){setUrl(u);if(NAT&&NAT.testFile){natSend('hear',u).then(function(n){if(n>44)NAT.testFile('hear',1)})}else{snd.currentTime=0;snd.play().catch(function(){})}}
   $('cueTest').onclick=function(){
+    if(cueTestT){clearTimeout(cueTestT);cueTestT=null;try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}$('cueTest').textContent='Hear the cue';return}
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(active||practicing)return;
     previewing=null;resetPlayBtns();
@@ -2520,7 +2561,7 @@ button:disabled{opacity:.5;cursor:default}
     var steps=c2!==c1?[[vq,c1,'Quietest'],[vq,c2,'Quietest (rare cue)'],[vl,c1,'Loudest'],[vl,c2,'Loudest (rare cue)']]:[[vq,c1,'Quietest'],[vl,c1,'Loudest']];
     (function next(k){
       if(k>=steps.length||active||practicing){cueTestT=null;btn.textContent='Hear the cue';return}
-      var s=steps[k];btn.textContent=s[2]+': '+Math.round(s[0])+'%';
+      var s=steps[k];btn.textContent=s[2]+': '+Math.round(s[0])+'% (tap to stop)';
       prevPlay(buildCue(s[0]/100,s[1]));
       cueTestT=setTimeout(function(){next(k+1)},cueLen(s[1])*1000+1200);
     })(0);

@@ -124,6 +124,24 @@ class NativeBridge(private val act: Activity) {
         } catch (e: Exception) { "bad" }
     }
 
+    @JavascriptInterface
+    fun stopTestFile() {
+        act.runOnUiThread {
+            try { testPlayer?.release() } catch (e: Exception) { }
+            testPlayer = null
+            try { MediaVol.restore(act) } catch (e: Exception) { }
+        }
+    }
+
+    // opens a web page in the phone's browser (the page asks first; only https links)
+    @JavascriptInterface
+    fun openUrl(url: String) {
+        if (!url.startsWith("https://")) return
+        act.runOnUiThread {
+            try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
+        }
+    }
+
     // "Hear it" tests: play the sound the way a real alarm does (alarm volume to max, then the old volume back)
     private var alarmTest: android.media.MediaPlayer? = null
     private fun endAlarmTest() {
