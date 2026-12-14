@@ -51,6 +51,9 @@ button.star[aria-pressed=true]{color:#ffd166}
 .signItem textarea{resize:none;overflow:hidden;line-height:1.35;align-self:stretch}
 .signItem input,.signItem textarea,.signNew{flex:1;min-width:0;width:auto;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit}
 .signAddRow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.intList{display:flex;flex-direction:column;gap:8px}.intItem{display:flex;gap:8px;align-items:center}
+.intItem textarea{flex:1;min-width:0;width:auto;resize:none;overflow:hidden;line-height:1.35;align-self:stretch;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit}
+.intPick{white-space:nowrap;min-width:88px;text-align:center}.intPick.on{border-color:#7ee08a;color:#7ee08a}
 #howTo>summary::after,#howTo2>summary::after{content:' \1F4D6'}
 #signBox>summary::after,#runSign>summary::after{content:' \1F4AD'}
 #noteLog>summary::after{content:' \1F4DD'}
@@ -207,7 +210,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 40%,transparent)}
 #nvRange,input.seek{--tw:20px}
 .defStat{margin:0 0 -12px;font-size:13px}
-#signCard{margin-top:-8px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:16px}
+#signCard{margin-top:-8px}#intCard{margin-top:-12px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:16px}
 #natRow{flex-wrap:nowrap;gap:6px;white-space:nowrap}#natRow input{width:52px;min-width:0;flex:none;text-align:center;padding:8px 2px}#natRow button{flex:1;min-width:0}
 .natChk{display:flex;align-items:center;justify-content:space-between;gap:8px}.natChk .ok{color:#7fe08a}.natChk .bad{color:#ffb86b}
 #lagRow{flex-wrap:nowrap;gap:5px;white-space:nowrap}#lagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#lagRow .stepB{width:34px;min-width:34px;padding:6px 0}
@@ -347,7 +350,7 @@ main>p,main>h1{color:var(--textB)}
           <ol>
             <li>Get up and stay up for the time you set.</li>
             <li>Write the dream in Notes. Read your Dream signs.</li>
-            <li>Pick ONE method. <b>MILD:</b> recall the dream, lie down, and repeat "Next time I'm dreaming, I will remember I'm dreaming" while picturing yourself back in it. <b>SSILD:</b> cycle your attention: what you see behind your eyelids, what you hear, what you feel in your body. Do 4 fast rounds (2 to 3 seconds per step), then 4 to 6 slow rounds (about 20 seconds per step).</li>
+            <li>Pick ONE method. <b>MILD:</b> recall the dream and picture yourself back in it. In your head, repeat your intention (see Intentions) while you notice something odd in the picture and think "I'm dreaming!" Keep going until you fall asleep. <b>SSILD:</b> cycle your attention: what you see behind your eyelids, what you hear, what you feel in your body. Do 4 fast rounds (2 to 3 seconds per step), then 4 to 6 slow rounds (about 20 seconds per step).</li>
             <li>Fall asleep soon after. Sooner worked better.</li>
           </ol>
           <h3>Good to know</h3>
@@ -363,6 +366,17 @@ main>p,main>h1{color:var(--textB)}
         <p class="note" style="margin-top:10px">Things that usually or only happen in your dreams. Read them before you sleep.</p>
         <div class="signList" style="margin-top:10px"></div>
         <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
+      </details>
+    </section>
+    <section class="card" id="intCard">
+      <details id="intBox">
+        <summary id="intSum">Intentions</summary>
+        <p class="note" style="margin-top:10px">The sentence you repeat in your head, while picturing a dream, as you fall asleep (the MILD method). Tap a circle to choose tonight&rsquo;s. The WBTB screen uses it.</p>
+        <div id="intList" class="intList" style="margin-top:10px"></div>
+        <div class="signAddRow"><input type="text" id="intNew" class="signNew" maxlength="120" placeholder="Add an intention" aria-label="New intention"><button class="small" id="intAdd">Add</button></div>
+        <p class="note defStat" id="stInt"></p>
+        <div class="row defRow"><button class="ghost small" id="intSaveDef">Save as default</button><button class="ghost small" id="intResetDef">Load default</button><button class="ghost small" id="intRev">Revert</button></div>
+        <details class="src"><summary>Source</summary><p>MILD (Mnemonic Induction of Lucid Dreams) was created by Stephen LaBerge. Erlacher and Stumbrys 2020 (Frontiers in Psychology) describe it as rehearsing the dream and picturing yourself becoming lucid in it while setting the intention to remember you are dreaming. Aspy 2020 (Frontiers in Psychology, 355 adults): MILD and SSILD were similarly effective, and falling asleep within 10 minutes of finishing the technique predicted success. The studies used the sentence &ldquo;next time I&rsquo;m dreaming, I will remember I&rsquo;m dreaming&rdquo; or a close variation.</p></details>
       </details>
     </section>
     <section class="card" id="noteCard">
@@ -612,6 +626,7 @@ main>p,main>h1{color:var(--textB)}
       <div class="signList" style="margin-top:10px"></div>
       <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
     </details>
+    <p class="note" id="runInt" style="margin:8px 2px 0"></p>
     <div id="editGrp">
       <div id="asleepBlk"><div id="nbBig">0:00</div><div id="nbSub">asleep</div></div>
       <div id="cantSleep">
@@ -1013,7 +1028,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -2735,11 +2750,75 @@ main>p,main>h1{color:var(--textB)}
     SIGNS[i]=v;saveSigns();drawSigns(t.closest('.signList'));
   });
   drawSigns();
-  ['signBox','runSign','regBox'].forEach(function(id){
+  ['signBox','runSign','regBox','intBox'].forEach(function(id){
     var d=$(id);if(!d)return;
     try{if(localStorage.getItem('deild_sec_'+id)==='1')d.open=true}catch(e){}
     d.addEventListener('toggle',function(){try{localStorage.setItem('deild_sec_'+id,d.open?'1':'0')}catch(e){}});
   });
+
+  // ---------- intentions (the sentence repeated in your head while falling asleep) ----------
+  var DEFINT="Next time I'm dreaming, I will remember I'm dreaming.",intDel=-1;
+  function intClean(){
+    var l=Array.isArray(S.intList)?S.intList.filter(function(x){return typeof x==='string'&&x.trim()}).map(function(x){return x.trim().slice(0,120)}).slice(0,20):[];
+    S.intList=l;S.intSel=l.length?Math.max(0,Math.min(l.length-1,Math.round(+S.intSel)||0)):0;
+  }
+  function intText(){intClean();return S.intList.length?S.intList[S.intSel]:DEFINT}
+  function mildText(){return '1. In bed, eyes closed. Recall the dream you just had (or any recent dream).\n2. Pick the oddest thing in it and picture yourself back in that dream.\n3. In your head, slowly say your intention: “'+intText()+'”\n4. In the picture, notice the odd thing and think "I’m dreaming!" Feel that it is true.\n5. Repeat 3 and 4 until you fall asleep. Make the intention your last thought. No need to say it out loud.\n6. Fall asleep as soon as you can. Falling asleep within about 10 minutes of finishing worked best.'}
+  function intFit(t){if(!t||t.offsetParent===null)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+  function drawInt(keep){
+    intClean();
+    var l=$('intList');
+    if(l&&!keep){
+      l.innerHTML='';
+      if(!S.intList.length){var e0=document.createElement('p');e0.className='note';e0.textContent='No intentions yet. MILD will use: “'+DEFINT+'”';l.appendChild(e0)}
+      S.intList.forEach(function(t,i){
+        var d=document.createElement('div');d.className='intItem';
+        var pk=document.createElement('button');pk.className='ghost small intPick'+(i===S.intSel?' on':'');pk.setAttribute('data-ii',String(i));pk.textContent=i===S.intSel?'● Tonight':'○';pk.setAttribute('aria-label','Use intention '+(i+1)+' tonight');
+        var inp=document.createElement('textarea');inp.rows=1;inp.className='intEdit';inp.maxLength=120;inp.value=t;inp.setAttribute('data-ii',String(i));inp.setAttribute('aria-label','Intention '+(i+1));
+        var b=document.createElement('button');b.className='ghost small intDel';b.setAttribute('data-ii',String(i));b.textContent=intDel===i?'Sure?':'Delete';
+        d.appendChild(pk);d.appendChild(inp);d.appendChild(b);l.appendChild(d);
+      });
+      setTimeout(function(){document.querySelectorAll('.intEdit').forEach(intFit)},0);
+    }
+    var r=$('runInt');if(r)r.textContent='Tonight’s intention: “'+intText()+'”';
+  }
+  function intSave(keep){
+    intClean();touched=true;save();drawInt(keep);
+    if(typeof techPaint==='function')techPaint();
+    if(window.dmPaint)dmPaint('int');
+  }
+  function intAddFrom(){
+    var inp=$('intNew'),v=(inp.value||'').trim().slice(0,120);if(!v)return;
+    intClean();if(S.intList.length>=20){inp.placeholder='The list is full (20)';return}
+    S.intList.push(v);inp.value='';intSave();
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    if(t.closest('#intAdd')){intAddFrom();return}
+    var pk=t.closest('.intPick');
+    if(pk){S.intSel=+pk.getAttribute('data-ii');intSave();return}
+    var del=t.closest('.intDel');
+    if(del){
+      var i=+del.getAttribute('data-ii');
+      if(intDel!==i){intDel=i;drawInt();setTimeout(function(){if(intDel===i){intDel=-1;drawInt()}},3000);return}
+      intDel=-1;S.intList.splice(i,1);if(S.intSel>i)S.intSel--;intSave();
+    }
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'||!e.target||!e.target.id&&!e.target.classList)return;
+    if(e.target.id==='intNew'){e.preventDefault();intAddFrom()}
+    else if(e.target.classList&&e.target.classList.contains('intEdit')){e.preventDefault();e.target.blur()}
+  });
+  document.addEventListener('input',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('intEdit'))intFit(e.target)});
+  document.addEventListener('toggle',function(e){if(e.target&&e.target.querySelectorAll)e.target.querySelectorAll('.intEdit').forEach(intFit)},true);
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.classList||!t.classList.contains('intEdit'))return;
+    var i=+t.getAttribute('data-ii'),v=(t.value||'').trim().slice(0,120);
+    if(!v){t.value=S.intList[i]||'';return}
+    if(S.intList[i]===v)return;
+    S.intList[i]=v;intSave(true);
+  });
+  drawInt();
 
   // ---------- can't sleep: add time to the fall-asleep time ----------
   var csArmed=0;
@@ -2875,7 +2954,7 @@ main>p,main>h1{color:var(--textB)}
     {id:'mild',t:'MILD',s:'Replay the dream, repeat a phrase, picture becoming lucid.',d:'1. Lie down and recall the dream you just had.\n2. Repeat in your head: "Next time I\u2019m dreaming, I will remember I\u2019m dreaming."\n3. Picture yourself back in that dream, noticing something odd and realizing it is a dream.\n4. Repeat 2 and 3 until you fall asleep.'},
     {id:'ssild',t:'SSILD',s:'Shift attention: eyes, ears, body. Fast rounds, then slow.',d:'1. Lie down, eyes closed.\n2. One round: notice the dark behind your eyelids, then sounds, then feelings in your body.\n3. Do 4 fast rounds (2 to 3 s on each).\n4. Then 4 to 6 slow rounds (about 20 s on each).\n5. Then fall asleep normally.'}];
   var techSel=null;
-  function techAll(){var del=Array.isArray(S.techDel)?S.techDel:[],m=Array.isArray(S.techMine)?S.techMine:[];return TECH.filter(function(x){return del.indexOf(x.id)<0}).concat(m.map(function(x){return {id:x.id,t:x.t,s:x.d,d:x.d,mine:true}}))}
+  function techAll(){var del=Array.isArray(S.techDel)?S.techDel:[],m=Array.isArray(S.techMine)?S.techMine:[];return TECH.filter(function(x){return del.indexOf(x.id)<0}).map(function(x){return x.id==='mild'?{id:x.id,t:x.t,s:x.s,d:mildText()}:x}).concat(m.map(function(x){return {id:x.id,t:x.t,s:x.d,d:x.d,mine:true}}))}
   function techSave(){touched=true;save();try{localStorage.setItem('lucid_tech_sel',JSON.stringify({from:awakePh?awakePh.from:0,id:techSel}))}catch(e){}}
   function techLoadSel(){techSel=null;try{var o=JSON.parse(localStorage.getItem('lucid_tech_sel')||'null');if(o&&awakePh&&o.from===awakePh.from)techSel=o.id}catch(e){}}
   function techPaint(){
@@ -3058,7 +3137,7 @@ main>p,main>h1{color:var(--textB)}
     var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,tune:S.cueTune,mixMain:S.cueMixMain,mixRare:S.cueMixRare,fade:!!S.cueFade,only:S.cueOnlyGap}};
     o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
     o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});
-    o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};
+    o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};o.int={list:(S.intList||[]).slice(),sel:S.intSel||0};
     return o;
   }
   function loSame(a,b){var wc=!!(a.cue&&b.cue&&a.d&&b.d),ws=!!(a.sh&&b.sh),wr=!!(a.rnd&&b.rnd);return loSig(a,wc)===loSig(b,wc)&&(!wr||JSON.stringify(a.rnd)===JSON.stringify(b.rnd))&&(!ws||JSON.stringify([a.sh.sil,a.sh.sens])===JSON.stringify([b.sh.sil,b.sh.sens]))}
@@ -3131,6 +3210,7 @@ main>p,main>h1{color:var(--textB)}
       if(c.tune==='mix'||okCue(c.tune))S.cueTune=c.tune;if(okCue(c.mixMain))S.cueMixMain=c.mixMain;if(okCue(c.mixRare))S.cueMixRare=c.mixRare;S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens();if(window.dmPaint)dmPaint('shake')}
+    if(lo.int&&Array.isArray(lo.int.list)){S.intList=lo.int.list.filter(function(x){return typeof x==='string'}).slice(0,20);S.intSel=+lo.int.sel||0;intClean();drawInt();if(typeof techPaint==='function')techPaint()}
     S.regOn=S.regList.length>0;
     saveQ();LOCUR=lo.id;regSave();if(c)paintCue();loPersist();
   }
@@ -3614,6 +3694,11 @@ main>p,main>h1{color:var(--textB)}
         def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_shdef'))}catch(e){}return{shakeSil:d&&typeof d.shakeSil==='number'?d.shakeSil:15,moveSens:d&&typeof d.moveSens==='number'?d.moveSens:6}},
         apply:function(o){touched=true;S.shakeSil=o.shakeSil;S.moveSens=o.moveSens;save();paintShake();paintSens();natPlan(false)},
         store:function(o){try{localStorage.setItem('lucid_shdef',JSON.stringify(o))}catch(e){}}},
+      int:{save:'intSaveDef',load:'intResetDef',rev:'intRev',st:'stInt',
+        cur:function(){intClean();return{intList:S.intList.slice(),intSel:S.intSel}},
+        def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_intdef'))}catch(e){}return d&&Array.isArray(d.intList)?{intList:d.intList.slice(),intSel:+d.intSel||0}:{intList:[DEFINT],intSel:0}},
+        apply:function(o){S.intList=o.intList.slice();S.intSel=o.intSel;intSave()},
+        store:function(o){try{localStorage.setItem('lucid_intdef',JSON.stringify(o))}catch(e){}}},
       cue:{save:'cueSaveDef',load:'cueResetDef',rev:'revCue',st:'stCue',
         cur:function(){var o={};CUEKEYS.forEach(function(k){o[k]=S[k]});return o},
         def:function(){var src=CDEF||CUESTART,o={};CUEKEYS.forEach(function(k){o[k]=src[k]!==undefined?src[k]:(CUESTART[k]!==undefined?CUESTART[k]:S[k])});return o},
