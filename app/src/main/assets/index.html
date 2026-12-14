@@ -84,6 +84,9 @@ a.ext{color:inherit;text-decoration:underline dotted}
 #endNotes #enPre{justify-content:center}
 #endNotes #enTimer{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px}
 #endNotes #enTimer button{min-width:130px}
+#enRing{position:relative;width:84px;height:84px;flex:0 0 84px}#enRing svg{width:84px;height:84px;transform:rotate(-90deg);display:block}
+#enRing circle{fill:none;stroke-width:8}#enRing .rb{stroke:rgba(127,127,127,.25)}#enRing #enArc{stroke:#3b8cff;stroke-linecap:round}
+#enRingT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 #enText{flex:1 1 auto;min-height:0;width:100%;resize:none;text-align:left;font:inherit;font-size:16px;line-height:1.5;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
 #enText:focus{outline:none;border-color:var(--accent)}
 #endNotes .enBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -676,7 +679,7 @@ main>p,main>h1{color:var(--textB)}
     <p class="enLine">Spend the next <input id="enMin" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="Minutes to spend noting dreams"> minutes remembering and noting your dreams.</p>
     <div class="row" id="enPre"><span class="note">Quick:</span><input class="enP" data-i="0" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 1"><input class="enP" data-i="1" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 2"><input class="enP" data-i="2" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 3"><span class="note">min</span></div>
     <p class="note" style="margin:0;font-size:12px;text-align:center">Tap a time to use it. Double tap a time to edit it.</p>
-    <div id="enTimer"><button id="enStart">Start timer</button><button id="enStop" class="hidden">Stop</button><span class="note" id="enClock"></span></div>
+    <div id="enTimer"><button id="enStart">Start timer</button><div id="enRing" class="hidden" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="rb" cx="50" cy="50" r="44"/><circle id="enArc" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><span id="enRingT"></span></div><button id="enStop" class="hidden">Stop</button><span class="note" id="enClock"></span></div>
     <textarea id="enText" rows="8" maxlength="20000" placeholder="Write every dream you remember." aria-label="Dream notes"></textarea>
     <div class="enBtns"><button id="enSend">Send</button><button id="enClear" class="ghost">Clear</button></div>
     <button id="enClose">All finished</button>
@@ -3488,7 +3491,14 @@ main>p,main>h1{color:var(--textB)}
     logRun();resetAll();openEndNotes();
   };
   // ---------- reopen lock (the phone side does the reopening) and the dream notes screen ----------
-  var endCueVol=30,endTimerT=null,endCueT=null,endTarget=0;
+  var endCueVol=30,endTimerT=null,endCueT=null,endTarget=0,endDur=1,endRaf=0;
+  // blue ring: full at start, shrinks steadily, empty when the timer ends
+  function endRingDraw(){
+    endRaf=0;var r=$('enRing');if(!r||r.classList.contains('hidden'))return;
+    var f=Math.max(0,Math.min(1,(endTarget-Date.now())/endDur));
+    $('enArc').setAttribute('stroke-dashoffset',String(276.46*(1-f)));$('enArc').style.opacity=f>0?'1':'0';
+    if(f>0)endRaf=requestAnimationFrame(endRingDraw);
+  }
   function lockOn(){try{return localStorage.getItem('lucid_lock')==='1'}catch(e){return false}}
   function lockSync(){var on=lockOn();$('lockStop').classList.toggle('hidden',!on);if(NAT&&NAT.setLock){try{NAT.setLock(on,+S.reopenSec||50)}catch(e){}}}
   function lockSet(on){try{localStorage.setItem('lucid_lock',on?'1':'0')}catch(e){}lockSync()}
@@ -3552,15 +3562,18 @@ main>p,main>h1{color:var(--textB)}
     clearInterval(endTimerT);endTimerT=null;clearInterval(endCueT);endCueT=null;
     try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}
     $('enStart').classList.remove('hidden');$('enStop').classList.add('hidden');$('enClock').textContent='';
+    if(endRaf){cancelAnimationFrame(endRaf);endRaf=0}$('enRing').classList.add('hidden');$('enClock').classList.remove('hidden');
   }
   function endCuePlay(){try{prevPlay(buildCue(endCueVol/100,cueMain()))}catch(e){}}
   function endTimerStart(){
     var m=parseInt($('enMin').value);if(!(m>=1))return;m=Math.min(180,m);endTimerStop();
-    endTarget=Date.now()+m*60000;$('enStart').classList.add('hidden');$('enStop').classList.remove('hidden');
+    endDur=m*60000;endTarget=Date.now()+endDur;$('enStart').classList.add('hidden');$('enStop').classList.remove('hidden');
+    $('enRing').classList.remove('hidden');$('enClock').classList.add('hidden');endRingDraw();
     function tickE(){
       var left=Math.ceil((endTarget-Date.now())/1000);
-      if(left>0){$('enClock').textContent=Math.floor(left/60)+':'+pad(left%60)+' left';return}
-      clearInterval(endTimerT);endTimerT=null;$('enClock').textContent='Time is up. The cue repeats every 10 s until you tap Stop.';
+      if(left>0){$('enRingT').textContent=Math.floor(left/60)+':'+pad(left%60);if(!endRaf)endRingDraw();return}
+      clearInterval(endTimerT);endTimerT=null;$('enRingT').textContent='0:00';$('enArc').style.opacity='0';
+      $('enRing').classList.add('hidden');$('enClock').classList.remove('hidden');$('enClock').textContent='Time is up. The cue repeats every 10 s until you tap Stop.';
       endCuePlay();endCueT=setInterval(endCuePlay,10000);
     }
     tickE();endTimerT=setInterval(tickE,500);
