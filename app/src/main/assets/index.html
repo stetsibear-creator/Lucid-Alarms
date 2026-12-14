@@ -268,6 +268,9 @@ textarea#notes{width:100%;min-height:110px;padding:12px;border-radius:12px;borde
 .snd .ds{line-height:1.3}
 .snd button.small{padding:8px 10px;min-width:54px}
 .snd .acts{display:flex;gap:18px}
+.lvPan{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.lvPan .row{justify-content:space-between}.lvPan input[type=range]{width:100%}
+.lvOpts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .snd button.lnk{background:none;border:0;color:var(--accT);padding:4px 0;font-size:14px;min-width:0;border-radius:6px}
 .snd .seekrow{flex-basis:100%;width:100%;display:flex;align-items:center;gap:10px;padding-top:2px}
 .snd input.seek{width:auto;height:auto;flex:1;min-width:0}
@@ -989,28 +992,94 @@ main>p,main>h1{color:var(--textB)}
   var RC=null;
   // fade shape: the same number of decibels every second (how ears judge loudness), over a 45 dB range, starting exactly from silence
   function dbRamp(u){var f=0.005623;return (Math.pow(10,-45*(1-u)/20)-f)/(1-f)}
+  // the song exactly as it is played (before volume): used by build and by the loudness meter
+  function songY(sd,L){
+    var b=new Float32Array(Math.floor(L*SR)),i;
+    NZ=rng(12345);
+    sd.make(b,L);
+    var lc,en=0,lp=0,y=reverb(b,sd.wet);lc=sd.lp||.7;
+    for(i=0;i<y.length;i++){lp+=lc*(y[i]-lp);y[i]=lp}
+    if(!sd.custom)highpass(y,90);
+    for(i=0;i<y.length;i++)en+=y[i]*y[i];
+    var rms=Math.sqrt(en/Math.max(1,y.length));
+    return {y:y,norm:rms>0?.22/rms:1};
+  }
+  // ---------- song levels: 50% = as recorded, 100% = twice as loud, 0% = silent ----------
+  var LVREF=null;try{var lr0=JSON.parse(localStorage.getItem('lucid_lvref')||'null');if(lr0&&lr0.v===1&&typeof lr0.ref==='number')LVREF=lr0}catch(e){}
+  function lvOf(id){var l=S.sndLvl&&S.sndLvl[id];return typeof l==='number'&&isFinite(l)?Math.max(0,Math.min(100,l)):50}
+  function lvAutoDb(id){
+    if(!LVREF||typeof id!=='string')return null;
+    var sd=null;for(var i=0;i<SOUNDS.length;i++)if(SOUNDS[i].id===id)sd=SOUNDS[i];if(!sd)return null;
+    var m=sd.custom?(S.sndAuto&&S.sndAuto[id]):(LVREF.b&&LVREF.b[id]);
+    if(typeof m!=='number')return null;
+    return Math.max(-12,Math.min(12,LVREF.ref-m));
+  }
+  function lvAutoOn(id){var sd=null;for(var i=0;i<SOUNDS.length;i++)if(SOUNDS[i].id===id)sd=SOUNDS[i];return !!sd&&(sd.custom?S.lvMine!==false:!!S.lvBuilt)}
+  function songGain(id){
+    if(typeof id!=='string')return 1;
+    var g=lvOf(id)/50,a=lvAutoOn(id)?lvAutoDb(id):null;
+    if(a!=null)g*=Math.pow(10,a/20);
+    return g;
+  }
+  // loudness as people hear it: K-weighting (ITU-R BS.1770), 3 s windows every 1 s, the level the loudest 10% reach
+  function loud90(x){
+    var fs=SR,n=x.length,K,Vh,Vb,a0,Q,f0,i;
+    f0=1681.974450955533;Q=0.7071752369554196;K=Math.tan(Math.PI*f0/fs);Vh=Math.pow(10,3.999843853973347/20);Vb=Math.pow(Vh,0.4996667741545416);a0=1+K/Q+K*K;
+    var b0=(Vh+Vb*K/Q+K*K)/a0,b1=2*(K*K-Vh)/a0,b2=(Vh-Vb*K/Q+K*K)/a0,a1=2*(K*K-1)/a0,a2=(1-K/Q+K*K)/a0;
+    f0=38.13547087602444;Q=0.5003270373238773;K=Math.tan(Math.PI*f0/fs);a0=1+K/Q+K*K;
+    var c1=2*(K*K-1)/a0,c2=(1-K/Q+K*K)/a0;
+    var x1=0,x2=0,y1=0,y2=0,u1=0,u2=0,w1=0,w2=0,cs=new Float64Array(n+1);
+    for(i=0;i<n;i++){
+      var v=x[i],yv=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=yv;
+      var wv=yv-2*u1+u2-c1*w1-c2*w2;u2=u1;u1=yv;w2=w1;w1=wv;
+      cs[i+1]=cs[i]+wv*wv;
+    }
+    var W=Math.min(n,3*fs),H=fs,L=[];
+    for(var s0=0;s0+W<=n;s0+=H){var ms=(cs[s0+W]-cs[s0])/W;if(ms>0){var lu=-0.691+10*Math.log10(ms);if(lu>-70)L.push(lu)}}
+    if(!L.length)return null;
+    L.sort(function(p,q){return p-q});return L[Math.floor(0.9*(L.length-1))];
+  }
+  function measureSong(sd){
+    var L=sd.custom?Math.max(6,Math.min(90,(CUSTOM[sd.id]&&CUSTOM[sd.id].dur)||60)):60;
+    var r=songY(sd,L),x=new Float32Array(r.y.length);
+    for(var i=0;i<x.length;i++)x[i]=Math.tanh(r.y[i]*r.norm);
+    return loud90(x);
+  }
+  var lvBusy=false,lvKickT=null;
+  function lvKick(){clearTimeout(lvKickT);lvKickT=setTimeout(lvRun,400)}
+  function lvRun(){
+    if(lvBusy||!READY)return;
+    var job=null;
+    if(!LVREF){var done=(window.__lvTmp=window.__lvTmp||{});for(var i=0;i<ALL_BUILTIN.length;i++)if(!(ALL_BUILTIN[i].id in done)){job={b:ALL_BUILTIN[i]};break}
+      if(!job){var vals=Object.keys(done).map(function(k){return done[k]}).filter(function(v){return typeof v==='number'});
+        if(vals.length){LVREF={v:1,ref:vals.reduce(function(a,b){return a+b},0)/vals.length,b:done};try{localStorage.setItem('lucid_lvref',JSON.stringify(LVREF))}catch(e){}lvPaint()}
+        window.__lvTmp=null}}
+    if(!job){S.sndAuto=S.sndAuto||{};for(var j=0;j<SOUNDS.length;j++){var sd=SOUNDS[j];if(sd.custom&&typeof S.sndAuto[sd.id]!=='number'&&!(lvFail[sd.id])){job={c:sd};break}}}
+    if(!job)return;
+    lvBusy=true;
+    setTimeout(function(){
+      try{
+        if(job.b){var m=measureSong(job.b);window.__lvTmp[job.b.id]=m}
+        else{var m2=measureSong(job.c);if(typeof m2==='number'){S.sndAuto[job.c.id]=m2;save();lvPaint()}else lvFail[job.c.id]=1}
+      }catch(e){if(job.c)lvFail[job.c.id]=1;else window.__lvTmp[job.b.id]=null}
+      lvBusy=false;setTimeout(lvRun,60);
+    },30);
+  }
+  var lvFail={};
   function build(id,L,fade,vol,tl,keep,extras,raw){
     if(isRnd(id))id=pickRnd(id);
     var key=(keep&&typeof id==='string')?id+'|'+L:null,y,norm,i;
     if(key&&RC&&RC.key===key){y=RC.y;norm=RC.norm}
     else{
-      var b=new Float32Array(Math.floor(L*SR));
-      NZ=rng(12345);
-      var sd=(id&&typeof id==='object')?id:byId(id);
-      sd.make(b,L);
-      var lc,en=0,lp=0;
-      y=reverb(b,sd.wet);lc=sd.lp||.7;
-      for(i=0;i<y.length;i++){lp+=lc*(y[i]-lp);y[i]=lp}
-      if(!sd.custom)highpass(y,90);
-      for(i=0;i<y.length;i++)en+=y[i]*y[i];
-      var rms=Math.sqrt(en/Math.max(1,y.length));
-      norm=rms>0?.22/rms:1;
+      var r0=songY((id&&typeof id==='object')?id:byId(id),L);y=r0.y;norm=r0.norm;
       RC=key?{key:key,y:y,norm:norm}:null;
     }
     var tail=(typeof tl==='number')?tl:Math.min(2,L/4);
     fade=Math.min(fade,L);
     if(tail>0&&fade+tail>L){var sc=L/(fade+tail);fade*=sc;tail*=sc}
     var n=y.length,vt=(id&&typeof id==='object'&&id.id==='cue')?1:.5,out=raw?new Float32Array(n):null,add=null,buf=null,v=null;
+    var sgn=songGain(id);
+    if(sgn>1){var pk=0;for(i=0;i<n;i++){var av=Math.abs(Math.tanh(y[i]*norm));if(av>pk)pk=av}var gm=vol*vol*vt*pk;if(gm>0)sgn=Math.min(sgn,Math.max(1,0.99/gm))}
     if(extras&&extras.length){add=new Float32Array(n);extras.forEach(function(x){var s0=Math.floor(x.at*SR);for(var j=0;j<x.pcm.length&&s0+j<n;j++)if(s0+j>=0)add[s0+j]+=x.pcm[j]})}
     if(!raw){
       buf=new ArrayBuffer(44+n*2);v=new DataView(buf);
@@ -1023,7 +1092,7 @@ main>p,main>h1{color:var(--textB)}
       var t=i/SR,g=vol*vol*vt;
       if(fade>0&&t<fade)g*=(fade>=3?dbRamp(t/fade):Math.pow(t/fade,1.6));
       if(tail>0&&L-t<tail)g*=(tail>3?dbRamp((L-t)/tail):(L-t)/tail);
-      var val=Math.tanh(y[i]*norm)*g;if(add)val+=add[i];
+      var val=Math.tanh(y[i]*norm)*g*sgn;if(add)val+=add[i];
       val=Math.max(-1,Math.min(1,val));
       if(raw)out[i]=val;else v.setInt16(44+i*2,val*32767,true);
     }
@@ -1031,7 +1100,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -1182,17 +1251,51 @@ main>p,main>h1{color:var(--textB)}
     orderedSounds().forEach(function(s){
       var isF=FAV.indexOf(s.id)>=0;
       var d=document.createElement('div');d.className='snd';d.setAttribute('data-id',s.id);d.setAttribute('data-kind',kind);d.setAttribute('data-group',isF?'fav':'other');
-      d.innerHTML='<span class="grip" role="button" tabindex="0" aria-label="Drag to move '+esc(dispName(s))+'. Or press the up and down arrow keys.">\u283F</span><button class="star" data-fav="'+s.id+'" aria-pressed="'+isF+'" aria-label="'+(isF?'Remove favorite: ':'Favorite: ')+esc(dispName(s))+'">'+(isF?'\u2605':'\u2606')+'</button><input type="radio" name="'+(kind==='r'?'rsnd':'snd')+'" id="'+px+s.id+'"><div class="mid"><label for="'+px+s.id+'"><span class="nm">'+esc(dispName(s))+'</span><span class="ds">'+esc(s.desc)+'</span></label><div class="acts"><button class="lnk" data-ren="'+s.id+'">Rename</button><button class="lnk" data-del="'+s.id+'">Delete</button></div></div><button class="ghost small" data-play="'+s.id+'">'+(previewing===s.id&&previewKind===kind?'Stop':'Play')+'</button>';
+      d.innerHTML='<span class="grip" role="button" tabindex="0" aria-label="Drag to move '+esc(dispName(s))+'. Or press the up and down arrow keys.">\u283F</span><button class="star" data-fav="'+s.id+'" aria-pressed="'+isF+'" aria-label="'+(isF?'Remove favorite: ':'Favorite: ')+esc(dispName(s))+'">'+(isF?'\u2605':'\u2606')+'</button><input type="radio" name="'+(kind==='r'?'rsnd':'snd')+'" id="'+px+s.id+'"><div class="mid"><label for="'+px+s.id+'"><span class="nm">'+esc(dispName(s))+'</span><span class="ds">'+esc(s.desc)+'</span></label><div class="acts"><button class="lnk" data-ren="'+s.id+'">Rename</button><button class="lnk" data-del="'+s.id+'">Delete</button><button class="lnk" data-lvl="'+s.id+'" aria-label="Level settings for '+esc(dispName(s))+'">\u2699 '+lvOf(s.id)+'%</button></div></div><button class="ghost small" data-play="'+s.id+'">'+(previewing===s.id&&previewKind===kind?'Stop':'Play')+'</button>';
       L.appendChild(d);
       d.querySelector('input').onchange=function(){if(kind==='r'){S.regSound=s.id;regSave()}else{touched=true;S.sound=s.id;S.sameReg=false;save();paint();pushPrefs();if(typeof renderQ==='function')renderQ()}};
       if(previewing===s.id&&previewKind===kind)addSeek(d);
+      if(lvOpen===kind+'|'+s.id)d.appendChild(lvPanel(s));
     });
+    var op=document.createElement('div');op.className='lvOpts';
+    op.innerHTML='<label class="chk"><input type="checkbox" class="lvMineC"><span>Even out the loudness of songs I add</span></label><label class="chk"><input type="checkbox" class="lvBuiltC"><span>Also even out the built-in songs</span></label>';
+    op.querySelector('.lvMineC').checked=S.lvMine!==false;op.querySelector('.lvBuiltC').checked=!!S.lvBuilt;
+    L.appendChild(op);
   }
+  var lvOpen='';
+  function lvAutoTxt(id){
+    var sd=byId(id);if(!lvAutoOn(id))return sd.custom?'Auto loudness: off':'Auto loudness: off for built-in songs (they play as they always have)';
+    var a=lvAutoDb(id);if(a==null)return LVREF?'Auto loudness: measuring...':'Auto loudness: measuring the built-in songs first...';
+    return 'Auto loudness: '+(a>=0?'+':'')+a.toFixed(1)+' dB, to match the built-in songs';
+  }
+  function lvTxt(v){return 'Song level: '+v+'%'+(v===50?' (as recorded)':v===100?' (twice as loud)':v===0?' (silent)':'')}
+  function lvPanel(s){
+    var p=document.createElement('div');p.className='lvPan';p.setAttribute('data-lvp',s.id);
+    var v=lvOf(s.id);
+    p.innerHTML='<div class="row"><b class="lvT"></b><button class="ghost small" data-lvreset="'+s.id+'">Back to 50%</button></div><input type="range" class="lvR" min="0" max="100" step="1" aria-label="Song level"><p class="note lvA" style="margin:0"></p><p class="note" style="margin:0">Changes this song everywhere, saved right away. Above 50%, the app stops at the loudest level that won&rsquo;t distort.</p>';
+    p.querySelector('.lvT').textContent=lvTxt(v);p.querySelector('.lvR').value=v;p.querySelector('.lvA').textContent=lvAutoTxt(s.id);
+    return p;
+  }
+  function lvPaint(){
+    document.querySelectorAll('.lvPan').forEach(function(p){var id=p.getAttribute('data-lvp'),a=p.querySelector('.lvA');if(a)a.textContent=lvAutoTxt(id)});
+  }
+  function lvSet(id,v){
+    S.sndLvl=S.sndLvl||{};if(v===50)delete S.sndLvl[id];else S.sndLvl[id]=v;touched=true;save();
+    document.querySelectorAll('[data-lvl="'+id+'"]').forEach(function(b){b.textContent='\u2699 '+v+'%'});
+    document.querySelectorAll('.lvPan[data-lvp="'+id+'"]').forEach(function(p){p.querySelector('.lvT').textContent=lvTxt(v);var r=p.querySelector('.lvR');if(document.activeElement!==r)r.value=v});
+  }
+  document.addEventListener('input',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('lvR')){var p=t.closest('.lvPan');if(p)lvSet(p.getAttribute('data-lvp'),+t.value)}});
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.classList)return;
+    if(t.classList.contains('lvMineC')){S.lvMine=t.checked;touched=true;save();document.querySelectorAll('.lvMineC').forEach(function(x){x.checked=t.checked});lvPaint()}
+    if(t.classList.contains('lvBuiltC')){S.lvBuilt=t.checked;touched=true;save();document.querySelectorAll('.lvBuiltC').forEach(function(x){x.checked=t.checked});lvPaint()}
+  });
   function renderList(){
     renderOne($('list'),'d');renderOne($('regList'),'r');
     var rb=$('restoreSnd');if(rb)rb.classList.toggle('hidden',!REMOVED.length);
     if(typeof paintSnd==='function')paintSnd();
     paintRegList();
+    if(typeof lvKick==='function')lvKick();
   }
   function paintRegList(){
     var rcur=(S.regSound&&hasSound(S.regSound))?S.regSound:'',rrs=document.querySelectorAll('#regList .snd');
@@ -1604,6 +1707,10 @@ main>p,main>h1{color:var(--textB)}
     var kind=(e.currentTarget&&e.currentTarget.id==='regList')?'r':'d';
     var rid=e.target.getAttribute&&e.target.getAttribute('data-ren');
     if(rid){startRename(rid,kind);return}
+    var lid=e.target.getAttribute&&e.target.getAttribute('data-lvl');
+    if(lid){lvOpen=lvOpen===kind+'|'+lid?'':kind+'|'+lid;renderList();paint();return}
+    var lrs=e.target.getAttribute&&e.target.getAttribute('data-lvreset');
+    if(lrs){lvSet(lrs,50);return}
     var sid=e.target.getAttribute&&e.target.getAttribute('data-rensave');
     if(sid){var ri=document.querySelector('.snd[data-id="'+sid+'"] .rn');finishRename(sid,ri?ri.value:'');return}
     if(e.target.getAttribute&&e.target.getAttribute('data-rencancel')){renderList();paint();return}
@@ -3633,7 +3740,7 @@ main>p,main>h1{color:var(--textB)}
   paint();
   loadInstruments(function(){
     loadCustoms(function(){
-      READY=true;
+      READY=true;lvKick();
       $('loadNote').textContent=HAVE?'':'Could not load the instrument recordings on this device, so only simple backup tones will play.';
     });
   });
