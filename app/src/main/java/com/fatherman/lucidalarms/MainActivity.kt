@@ -18,6 +18,8 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val chooserCode = 4101
+    private var pageReady = false
+    private var wantNotes = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +39,10 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(
                 view: WebView, request: WebResourceRequest
             ): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
+            override fun onPageFinished(view: WebView, url: String) {
+                pageReady = true
+                if (wantNotes) { wantNotes = false; view.postDelayed({ openNotes() }, 1200) }
+            }
         }
         // Without this, tapping a file input in the page does nothing.
         web.webChromeClient = object : WebChromeClient() {
@@ -71,6 +77,19 @@ class MainActivity : Activity() {
             web.restoreState(savedInstanceState)
         }
         turnOffFrom(intent)
+        notesFrom(intent)
+    }
+
+    // the notes reminder notification opens the app on Notes
+    private fun notesFrom(i: Intent?) {
+        if (i?.getBooleanExtra("notes", false) == true) {
+            i.removeExtra("notes")
+            if (pageReady) openNotes() else wantNotes = true
+        }
+    }
+
+    private fun openNotes() {
+        try { web.evaluateJavascript("window.lucidOpenNotes&&window.lucidOpenNotes()", null) } catch (e: Exception) { }
     }
 
     // the WBTB notification's "Turn off alarm" opens the app with this flag
@@ -87,6 +106,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         turnOffFrom(intent)
+        notesFrom(intent)
     }
 
     @Deprecated("Deprecated in Java")

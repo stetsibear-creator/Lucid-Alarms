@@ -19,6 +19,9 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.lang.ref.WeakReference
@@ -72,6 +75,10 @@ class NightService : Service(), SensorEventListener {
     private var cuePlayer: MediaPlayer? = null
     private var cfg = JSONObject()
     @Volatile private var thr = 1.0
+    // notes reminder: its own movement size, at most once every 5 min
+    @Volatile private var rThr = 0.0
+    private var lastRemind = 0L
+    private var remPlayer: MediaPlayer? = null
     // silence after a shake: no alarm or cue begins before silentUntil
     private var silentUntil = 0L
     private var ignoreUntil = 0L
@@ -130,7 +137,7 @@ class NightService : Service(), SensorEventListener {
     // ---- the plan from the page ----
     private fun applyPlan() {
         val p = plan(this)
-        cfg = p; thr = p.optDouble("thr", 1.0)
+        cfg = p; thr = p.optDouble("thr", 1.0); rThr = p.optDouble("rThr", 0.0)
         // the slider on the night screen was moved by hand: use its value, and ignore shakes for 15 s
         // movement is ignored for a while after Start (1 min) and after I drag the slider (30 s)
         ignoreUntil = maxOf(ignoreUntil, p.optLong("ign", 0L))
@@ -255,7 +262,7 @@ class NightService : Service(), SensorEventListener {
         // nothing left to do tonight: stop to save battery
         val trainLeft = (0 until tr.length()).any { tr.getLong(it) > now }
         val sessLeft = sessions.any { it.end > now }
-        if (!ring && !awake && !trainLeft && !sessLeft && Store.nightCount(this) == 0) end()
+        if (!ring && !awake && !trainLeft && !sessLeft && Store.nightCount(this) == 0 && !p.optBoolean("remind", false)) end()
     }
 
     // the cue file is made by the page at full strength; volume here matches the page (strength x strength)
@@ -291,7 +298,9 @@ class NightService : Service(), SensorEventListener {
         readings++
         val m = sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble())
         if (lastAcc >= 0) {
-            if (abs(m - lastAcc) > thr) onMove(System.currentTimeMillis())
+            val d = abs(m - lastAcc)
+            if (d > thr) onMove(System.currentTimeMillis())
+            if (rThr > 0 && d > rThr && cfg.optBoolean("remind", false)) onRemind(System.currentTimeMillis())
         }
         lastAcc = m
     }
@@ -316,6 +325,56 @@ class NightService : Service(), SensorEventListener {
         }
     }
 
+    // ---- notes reminder: soft chime, gentle buzz, a notification that opens Notes ----
+    private fun onRemind(now: Long) {
+        if (now < ignoreUntil || now - lastRemind < 5 * 60000L || AlarmService.ringing) return
+        lastRemind = now
+        h.post {
+            try { remindNow() } catch (e: Exception) { err(this, "remind", e) }
+        }
+    }
+
+    private fun remindNow() {
+        val f = Store.fileOf(this, "remind")
+        if (f.exists()) {
+            try { remPlayer?.release() } catch (e: Exception) { }
+            remPlayer = try {
+                MediaPlayer().apply {
+                    setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    setDataSource(f.absolutePath)
+                    prepare()
+                    val v = cfg.optDouble("rVol", 0.4); val g = (v * v).toFloat().coerceIn(0f, 1f)
+                    setVolume(g, g)
+                    setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (remPlayer === mp) remPlayer = null; MediaVol.restore(this@NightService) }
+                    MediaVol.max(this@NightService)
+                    start()
+                }
+            } catch (e: Exception) { err(this, "remindSound", e); null }
+        }
+        try {
+            val vib = if (Build.VERSION.SDK_INT >= 31) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                else @Suppress("DEPRECATION") (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+            vib.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 160, 90), intArrayOf(0, 90, 0, 90), -1))
+        } catch (e: Exception) { }
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (nm.getNotificationChannel("remind") == null) {
+            val ch = NotificationChannel("remind", "Notes reminder", NotificationManager.IMPORTANCE_HIGH)
+            ch.setSound(null, null); ch.enableVibration(false); ch.setShowBadge(false)
+            ch.description = "Reminds you to write your dreams when you move"
+            nm.createNotificationChannel(ch)
+        }
+        val open = PendingIntent.getActivity(this, 9, Intent(this, MainActivity::class.java).putExtra("notes", true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, "remind")
+            .setSmallIcon(R.drawable.ic_fg)
+            .setContentTitle("Write down your dream")
+            .setContentText("Tap to open Notes")
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        try { nm.notify(9, n) } catch (e: Exception) { err(this, "remindNote", e) }
+        Store.event(this, "remind", "remind", System.currentTimeMillis())
+    }
+
     fun end() {
         if (!running) return
         running = false
@@ -323,6 +382,8 @@ class NightService : Service(), SensorEventListener {
         try { sm?.unregisterListener(this) } catch (e: Exception) { }
         try { cuePlayer?.release() } catch (e: Exception) { }
         cuePlayer = null
+        try { remPlayer?.release() } catch (e: Exception) { }
+        remPlayer = null
         MediaVol.restore(this)
         try { if (wake?.isHeld == true) wake?.release() } catch (e: Exception) { }
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
