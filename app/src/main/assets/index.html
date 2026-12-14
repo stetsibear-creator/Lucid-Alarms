@@ -226,6 +226,9 @@ input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in s
 #cueOnlyT{font-size:12px;color:#6fa8a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qS{min-width:0!important;padding:6px 9px!important}
 .qPanel{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(190,198,230,.3);border-radius:12px;padding:10px;margin-top:-4px}
+.qHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.qHead b{font-size:15px}
+.qVol{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px}.qVol input[type=range]{width:100%}
+.qDiff{display:block;color:#ff5a5a;font-size:10px;line-height:11px;font-weight:700;letter-spacing:.3px;margin-bottom:2px}
 .qPanel select{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px}
 .qCue{opacity:.85}
 button:disabled{opacity:.4}
@@ -1100,7 +1103,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -1800,9 +1803,12 @@ main>p,main>h1{color:var(--textB)}
   var QSOPEN='';
   function short2(n){var w=String(n||'').trim().split(/\s+/);return w.length>2?w.slice(0,2).join(' ')+'...':w.join(' ')}
   function sndNm(id){var o=byId(id);return o?short2(dispName(o)):'missing song'}
-  function qRow(q,key,text,warn,rmAttr,rmVal,kind,cur){
+  var QGOPEN='';
+  function qRow(q,key,text,warn,rmAttr,rmVal,kind,cur,vol,base){
     var d=document.createElement('div');d.className='q'+(warn?' warn':'');
-    var sp=document.createElement('span');sp.textContent=text;d.appendChild(sp);
+    var sp=document.createElement('span');
+    if(vol!==base){var df=document.createElement('small');df.className='qDiff';df.textContent='Volume Differs';sp.appendChild(df)}
+    sp.appendChild(document.createTextNode(text));d.appendChild(sp);
     var sb=document.createElement('button');sb.className='ghost small qS';sb.textContent='♫';sb.setAttribute('data-qs',key);sb.setAttribute('aria-label','Change the song for this alarm');sb.setAttribute('aria-expanded',QSOPEN===key?'true':'false');d.appendChild(sb);
     var bt=document.createElement('button');bt.className='ghost small';bt.textContent='Remove';bt.setAttribute(rmAttr,rmVal);d.appendChild(bt);
     q.appendChild(d);
@@ -1813,21 +1819,34 @@ main>p,main>h1{color:var(--textB)}
     orderedSounds().forEach(function(x){var op=document.createElement('option');op.value=x.id;op.textContent=dispName(x);sel.appendChild(op)});
     sel.value=cur;
     var lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox" data-qall="'+key+'"><span>Also change all '+(kind==='d'?'DEILD':'WBTB')+' alarms</span>';
+    var hd=document.createElement('div');hd.className='qHead';
+    var ht=document.createElement('b');ht.textContent='Song for this alarm';hd.appendChild(ht);
+    var gb=document.createElement('button');gb.className='ghost small qS';gb.textContent='\u2699';gb.setAttribute('data-qg',key);gb.setAttribute('aria-label','Volume for this alarm');gb.setAttribute('aria-expanded',QGOPEN===key?'true':'false');hd.appendChild(gb);
+    pn.appendChild(hd);
+    if(QGOPEN===key){
+      var vb=document.createElement('div');vb.className='qVol';
+      var mx=kind==='r'?125:100,src=kind==='r'?'WBTB alarm':'DEILD alarm';
+      vb.innerHTML='<div class="row" style="justify-content:space-between"><b class="qVT"></b></div><input type="range" min="1" max="'+mx+'" step="1" data-qv="'+key+'" aria-label="Volume for this alarm"><button class="ghost small" data-qm="'+key+'"></button><p class="note" style="margin:0">Only this alarm. The song&rsquo;s own level (\u2699 in the song list) still applies on top.</p>';
+      vb.querySelector('.qVT').textContent='This alarm\u2019s volume: '+vol+'%';vb.querySelector('[data-qv]').value=vol;
+      var mb=vb.querySelector('[data-qm]');mb.textContent='Match the others ('+base+'%, from the '+src+' toggle)';mb.disabled=vol===base;
+      pn.appendChild(vb);
+    }
     pn.appendChild(sel);pn.appendChild(lb);q.appendChild(pn);
   }
   function renderQ(){
     var q=$('queue');q.innerHTML='';
+    if(S.regVolT&&typeof S.regVolT==='object')for(var rvk in S.regVolT)if(S.regList.indexOf(+rvk)<0)delete S.regVolT[rvk];
     $('qEmpty').classList.toggle('hidden',!!(Q.length||S.regOn));
     Q.forEach(function(a,i){
       var t='DEILD '+(a.mode==='timer'?fmtA(a.h*60+a.m):fmt12(a.clock))+' - '+sndNm(a.sound)+' - '+a.vol+'%',w=false;
       if(S.regOn&&typeof MINGAP==='number'&&typeof nearReg==='function'){var tt=aAsleep(a);if(tt!=null&&nearReg(tt)){t+=' ⚠ too close to the WBTB alarm';w=true}}
-      qRow(q,'d:'+i,t,w,'data-rm',String(i),'d',a.sound);
+      qRow(q,'d:'+i,t,w,'data-rm',String(i),'d',a.sound,a.vol,S.vol);
     });
     S.regList.forEach(function(tm0,ri){
-      var t='WBTB '+fmtA(tm0)+' - '+sndNm(regSndFor(tm0))+' - '+S.regVol+'%';
+      var t='WBTB '+fmtA(tm0)+' - '+sndNm(regSndFor(tm0))+' - '+regVolFor(tm0)+'%';
       var wd=(typeof conflictingQueue==='function'&&typeof MINGAP==='number'&&conflictingQueue(tm0).length>0),ww=S.regList.some(function(o,oi){return oi!==ri&&typeof MINGAP==='number'&&Math.abs(o-tm0)<MINGAP});
       if(wd||ww)t+=' ⚠ too close to '+(wd&&ww?'other alarms':ww?'another WBTB alarm':'a DEILD alarm');
-      qRow(q,'r:'+tm0,t,wd||ww,'data-rmreg',String(ri),'r',regSndFor(tm0));
+      qRow(q,'r:'+tm0,t,wd||ww,'data-rmreg',String(ri),'r',regSndFor(tm0),regVolFor(tm0),S.regVol);
     });
     if(S.cueOn){var c=document.createElement('div');c.className='q qCue';var cs=document.createElement('span');cs.textContent='Cue '+S.cueDur+' min - '+S.cueGap+' s gap - '+S.cueVol+'%';c.appendChild(cs);q.appendChild(c)}
     $('start').disabled=!Q.length&&!S.regOn;
@@ -1836,8 +1855,21 @@ main>p,main>h1{color:var(--textB)}
   }
   $('queue').addEventListener('click',function(e){
     var k=e.target.getAttribute&&e.target.getAttribute('data-qs');
-    if(k){QSOPEN=QSOPEN===k?'':k;renderQ()}
+    if(k){QSOPEN=QSOPEN===k?'':k;renderQ();return}
+    var g=e.target.getAttribute&&e.target.getAttribute('data-qg');
+    if(g){QGOPEN=QGOPEN===g?'':g;renderQ();return}
+    var m=e.target.getAttribute&&e.target.getAttribute('data-qm');
+    if(m){qVolSet(m,m.charAt(0)==='d'?S.vol:S.regVol,true)}
   });
+  function qVolSet(key,v,redraw){
+    v=Math.round(+v);
+    if(key.charAt(0)==='d'){var a=Q[+key.slice(2)];if(!a)return;a.vol=Math.max(1,Math.min(100,v));saveQ()}
+    else{var tm=+key.slice(2);if(!S.regVolT||typeof S.regVolT!=='object')S.regVolT={};if(v===S.regVol)delete S.regVolT[tm];else S.regVolT[tm]=Math.max(1,Math.min(125,v));touched=true;save()}
+    if(redraw){renderQ();return}
+    var t=$('queue').querySelector('.qVT');if(t)t.textContent='This alarm\u2019s volume: '+v+'%';
+  }
+  $('queue').addEventListener('input',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-qv');if(k)qVolSet(k,e.target.value,false)});
+  $('queue').addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-qv');if(k)qVolSet(k,e.target.value,true)});
   $('queue').addEventListener('change',function(e){
     var k=e.target.getAttribute&&e.target.getAttribute('data-qsel');if(!k)return;
     var id=e.target.value,all=$('queue').querySelector('[data-qall="'+k+'"]'),every=!!(all&&all.checked);
@@ -2990,6 +3022,7 @@ main>p,main>h1{color:var(--textB)}
 
   // ---------- regular alarm (settings on the home screen) ----------
   function deildSoundId(){return (S.sameReg&&S.regSound&&hasSound(S.regSound))?S.regSound:S.sound}
+  function regVolFor(t){var v=S.regVolT&&S.regVolT[t];return typeof v==='number'&&isFinite(v)?Math.max(1,Math.min(125,v)):S.regVol}
   function regSndFor(t){var id=S.regSnd&&S.regSnd[t];return (id&&hasSound(id)&&!(/^u_/.test(id)&&!CUSTOM[id]))?id:regSoundId()}
   function regSoundId(){var id=S.regSound;if(id&&hasSound(id)&&!(/^u_/.test(id)&&!CUSTOM[id]))return id;return S.sound}
   var SUN_LAT=30.6333,SUN_LON=-97.677;
@@ -3246,14 +3279,14 @@ main>p,main>h1{color:var(--textB)}
   function loNow(){
     var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,tune:S.cueTune,mixMain:S.cueMixMain,mixRare:S.cueMixRare,fade:!!S.cueFade,only:S.cueOnlyGap}};
     o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
-    o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});
+    o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});o.reg.vols={};rl.forEach(function(t){if(S.regVolT&&typeof S.regVolT[t]==='number')o.reg.vols[t]=S.regVolT[t]});
     o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};o.int={list:(S.intList||[]).slice(),sel:S.intSel||0};
     return o;
   }
   function loSame(a,b){var wc=!!(a.cue&&b.cue&&a.d&&b.d),ws=!!(a.sh&&b.sh),wr=!!(a.rnd&&b.rnd);return loSig(a,wc)===loSig(b,wc)&&(!wr||JSON.stringify(a.rnd)===JSON.stringify(b.rnd))&&(!ws||JSON.stringify([a.sh.sil,a.sh.sens])===JSON.stringify([b.sh.sil,b.sh.sens]))}
   function loSig(o,wc){
     var r=o.reg||{},l=Array.isArray(r.list)?r.list:[],c=(wc&&o.cue)?o.cue:0;
-    return JSON.stringify([c,(o.q||[]).map(function(a){return [a.mode,a.h||0,a.m||0,a.clock||'',a.sound,a.vol,a.fade,a.out,a.len]}),l,l.length?[r.sound||'',r.vol,r.fade,r.stay]:0,(wc&&o.d)?o.d:0,(wc&&'h' in r)?[r.h,r.m,r.awake,r.snd||{},r.move]:0]);
+    return JSON.stringify([c,(o.q||[]).map(function(a){return [a.mode,a.h||0,a.m||0,a.clock||'',a.sound,a.vol,a.fade,a.out,a.len]}),l,l.length?[r.sound||'',r.vol,r.fade,r.stay]:0,(wc&&o.d)?o.d:0,(wc&&'h' in r)?[r.h,r.m,r.awake,r.snd||{},r.move,r.vols||{}]:0]);
   }
   function loPersist(){touched=true;try{localStorage.setItem('deild_lo',JSON.stringify(LO));localStorage.setItem('deild_lo_cur',LOCUR)}catch(e){}save();pushPrefs()}
   function loMsg(t){var m=$('loMsg');m.textContent=t;clearTimeout(loMsgT);loMsgT=setTimeout(function(){m.textContent=''},4000)}
@@ -3304,6 +3337,7 @@ main>p,main>h1{color:var(--textB)}
     if(typeof r.h==='number')S.regH=Math.max(0,Math.min(12,r.h));if(typeof r.m==='number')S.regM=Math.max(0,Math.min(59,r.m));
     if(typeof r.awake==='number')S.regAwake=Math.max(0,Math.min(180,r.awake));if(typeof r.move==='number')S.regMove=Math.max(0,Math.min(30,r.move));
     S.regSnd={};if(r.snd&&typeof r.snd==='object')for(var sk in r.snd)if(typeof r.snd[sk]==='string')S.regSnd[sk]=r.snd[sk];
+    S.regVolT={};if(r.vols&&typeof r.vols==='object')for(var vk in r.vols)if(typeof r.vols[vk]==='number')S.regVolT[vk]=Math.max(1,Math.min(125,r.vols[vk]));
     if(lo.rnd&&typeof lo.rnd==='object'){if(Array.isArray(lo.rnd.d))S.rndD=lo.rnd.d.filter(function(x){return typeof x==='string'});if(Array.isArray(lo.rnd.r))S.rndR=lo.rnd.r.filter(function(x){return typeof x==='string'})}
     var dd=lo.d;
     if(dd&&typeof dd==='object'){
@@ -3541,7 +3575,7 @@ main>p,main>h1{color:var(--textB)}
     var now=Date.now(),btn=$('start'),label=btn.textContent,list=Q.slice(),made=[];
     S.regList.forEach(function(rt0){
       var rtot=Math.max(0.5,rt0)+S.lag,rsd=regSndFor(rt0);
-      list.push({mode:'timer',h:Math.floor(rtot/60),m:rtot%60,clock:'',sound:rsd,vol:S.regVol,fade:S.regFade,out:0,len:S.regFade+301,reg:true,v2:1});
+      list.push({mode:'timer',h:Math.floor(rtot/60),m:rtot%60,clock:'',sound:rsd,vol:regVolFor(rt0),fade:S.regFade,out:0,len:S.regFade+301,reg:true,v2:1});
     });
     runStartAt=now;nightT0=now+S.lag*60000;extraCues=[];cueOv=null;cueSet=S.cueVol;paintNightVol();
     var cpcm=null;
