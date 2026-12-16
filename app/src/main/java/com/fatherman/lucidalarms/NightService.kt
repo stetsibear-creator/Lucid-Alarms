@@ -199,7 +199,11 @@ class NightService : Service(), SensorEventListener {
         var nextT = Long.MAX_VALUE
         val a = Store.list(this)
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val at = o.getLong("at"); if (o.optString("kind") != "test" && at > t && at < nextT) nextT = at }
-        val end = minOf(start + (p.optDouble("dur", 60.0) * 60000).toLong(), if (nextT == Long.MAX_VALUE) Long.MAX_VALUE else nextT - 30000L)
+        val d0 = p.optDouble("dur", 60.0)
+        val lo = p.optDouble("durLo", d0); val hi = p.optDouble("durHi", d0)
+        val asleepMin = (p.optDouble("base", 0.0) + (t - p.optLong("t0", t)).toDouble()) / 60000.0
+        val dur = lo + (hi - lo) * ((asleepMin - 90.0) / 360.0).coerceIn(0.0, 1.0)
+        val end = minOf(start + (dur * 60000).toLong(), if (nextT == Long.MAX_VALUE) Long.MAX_VALUE else nextT - 30000L)
         if (end > start + 30000L) { sessions.add(Sess(start, end, start, false)); saveSessions() }
     }
 

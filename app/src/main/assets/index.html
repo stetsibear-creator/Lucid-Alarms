@@ -211,7 +211,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;background:transparent
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) 0,var(--accent) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),color-mix(in srgb,var(--accent) 30%,transparent) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),color-mix(in srgb,var(--accent) 30%,transparent) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) 100%)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:var(--tw);height:var(--tw);border-radius:50%;background:var(--accent);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--accent);margin-top:calc((8px - var(--tw))/2)}
 input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 40%,transparent)}
-#nvRange,input.seek{--tw:20px}
+#nvRange,input.seek{--tw:20px}.dual{position:relative;height:32px}.dual input[type=range]{position:absolute;left:0;right:0;top:0;width:100%;margin:0}.dual input[type=range]::-webkit-slider-runnable-track{background:transparent!important}.dual .dTrack{position:absolute;left:14px;right:14px;top:12px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--accent) 30%,transparent)}.dual .dFill{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--accent)}
 .defStat{margin:0 0 -12px;font-size:13px}
 #signCard{margin-top:-8px}#intCard{margin-top:-12px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:16px}
 #natRow{flex-wrap:nowrap;gap:6px;white-space:nowrap}#natRow input{width:52px;min-width:0;flex:none;text-align:center;padding:8px 2px}#natRow button{flex:1;min-width:0}
@@ -543,7 +543,9 @@ main>p,main>h1{color:var(--textB)}
       </div>
       <div class="cset">
         <div class="row"><span class="val" id="cueDurT"></span></div>
-        <input id="cueDur" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Minutes of cueing after it starts">
+        <input id="cueDur" class="hidden" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Minutes of cueing after it starts">
+        <div class="dual" id="cueDurDual"><div class="dTrack"><div class="dFill" id="cueDurFill"></div></div><input id="cueDurLo" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Cue length early in the night"><input id="cueDurHi" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Cue length late in the night"></div>
+        <p class="note" style="margin:0">Left end: early in the night (1 h 30 asleep). Right end: late (7 h 30 asleep). In between it grows evenly. Used for every cue window: after DEILD alarms, after WBTB, and timed cues.</p>
         <div class="chips"><button class="chip" data-set="cueDur" data-v="60">Best: 60 min</button><button class="chip" data-set="cueDur" data-v="40">40 min</button><button class="chip" data-set="cueDur" data-v="90">90 min</button></div>
       </div>
       <div class="cset">
@@ -576,6 +578,15 @@ main>p,main>h1{color:var(--textB)}
       </div>
       <p class="note defStat" id="stCue"></p>
       <div class="row defRow"><button class="ghost small" id="cueSaveDef">Save as default</button><button class="ghost small" id="cueResetDef">Load default</button><button class="ghost small" id="revCue">Revert</button></div>
+      </div></details>
+      <details class="sec" id="tcBox"><summary id="tcSum">Timed cues</summary><div class="secin">
+      <p class="note" style="margin:0">Cues at set times after you fall asleep, with or without alarms. Tick any. Each window is centered on its time; its length comes from "Cue for" above (short early in the night, long late).</p>
+      <div id="tcList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <b class="note">Your own times</b>
+      <div id="tcCusList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><input id="tcH" type="number" min="0" max="12" step="1" inputmode="numeric" value="5" aria-label="Hours after falling asleep" style="width:60px"><span>h</span><input id="tcM" type="number" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minutes after falling asleep" style="width:60px"><span>min after I fall asleep</span><button class="small" id="tcAdd" style="min-width:0">Add</button></div>
+      <p class="note warnLine" id="tcMsg" style="margin:0"></p>
+      <details class="why"><summary>Source</summary><p>Only one study played cues at home without measuring sleep (Konkoly and others 2024, Northwestern, Consciousness and Cognition): the app started cues 6 hours after the bedtime training ended and kept going until the morning, pausing when the phone moved; lucid dreams rose from 0.74 to 2.11 per week (19 people, 1 week). That is the "Study plan" choice. The 5 windows are my guess: they sit on the DEILD times, where dreaming sleep is most likely; no study compared cue times at home. Dreaming sleep (REM) comes about every 96 minutes (median, 6,064 recorded cycles, Cajochen and others 2024) and gets longer later in the night, which is why later windows are longer.</p></details>
       </div></details>
       <button id="cuePractice" class="cueOnlyBtn">Cue only session</button>
       <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="100" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
@@ -1145,7 +1156,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -1890,7 +1901,8 @@ main>p,main>h1{color:var(--textB)}
       if(wd||ww)t+=' ⚠ too close to '+(wd&&ww?'other alarms':ww?'another WBTB alarm':'a DEILD alarm');
       qRow(q,'r:'+tm0,t,wd||ww,'data-rmreg',String(ri),'r',regSndFor(tm0),regVolFor(tm0),S.regVol);
     });
-    if(S.cueOn){var c=document.createElement('div');c.className='q qCue';var cs=document.createElement('span');cs.textContent='Cue '+S.cueDur+' min - '+S.cueGap+' s gap - '+S.cueVol+'%';c.appendChild(cs);q.appendChild(c)}
+    if(S.cueOn){var c=document.createElement('div');c.className='q qCue';var cs=document.createElement('span');cs.textContent='Cue '+(S.cueDurLo!==S.cueDurHi?S.cueDurLo+'-'+S.cueDurHi:S.cueDur)+' min - '+S.cueGap+' s gap - '+S.cueVol+'%';c.appendChild(cs);q.appendChild(c)}
+    if(S.cueOn&&typeof tcWindows==='function')tcWindows().forEach(function(w){var c=document.createElement('div'),wn=tcWarn(w);c.className='q qCue'+(wn?' warn':'');var cs=document.createElement('span');cs.textContent='Timed cue: '+tcLabel(w)+(wn?' \u26a0 '+wn:'');c.appendChild(cs);q.appendChild(c)});
     $('start').disabled=false;if(!starting)$('start').textContent=(Q.length||S.regOn)?'Start all alarms':'Start with no alarms';
     if(typeof remPaint==='function')remPaint();
     if(typeof paintConf==='function')paintConf();
@@ -2715,8 +2727,17 @@ main>p,main>h1{color:var(--textB)}
     if(tr.i>=tr.events.length&&now>=tr.end)tr.done=true;
   }
   // after each alarm: wait, then cue softly every 20 to 40 seconds until the next alarm or the time is up
+  function asleepMin(t){return ((sleptBank||0)+Math.max(0,t-nightT0))/60000}
+  var tcKey='';
+  function planTimed(now){
+    if(awakePh||testing||practicing)return;
+    var ws=tcWindows(),key=nightT0+'|'+(sleptBank||0)+'|'+JSON.stringify(ws);if(key===tcKey)return;tcKey=key;
+    sessions=sessions.filter(function(s){return !s.tc});
+    ws.forEach(function(w){var st=nightT0+(w.a*60000-(sleptBank||0)),en=nightT0+(w.b*60000-(sleptBank||0));if(en>now+30000)sessions.push({start:st,end:en,nextAt:Math.max(st,now),n:0,lastCue:0,tc:true})});
+  }
   function planSessions(now){
     if(!S.cueOn)return;
+    planTimed(now);
     runs.forEach(function(r){
       if(r.cuePlanned)return;
       if(r.a&&r.a.reg){r.cuePlanned=true;return}
@@ -2725,7 +2746,7 @@ main>p,main>h1{color:var(--textB)}
         if(r.cut)return;
         var nextT=Infinity;
         runs.forEach(function(o){if(o.state==='wait'&&o.target>r.target&&o.target<nextT)nextT=o.target});
-        var start=now+S.cueDelay*60000,end=Math.min(start+S.cueDur*60000,nextT-30000);
+        var start=now+S.cueDelay*60000,end=Math.min(start+durAt(asleepMin(r.target))*60000,nextT-30000);
         if(end>start+30000)sessions.push({start:start,end:end,nextAt:start,n:0,lastCue:0});
       }else if(r.state==='missed'||r.state==='skipped'||r.state==='skipped2'||r.state==='removed')r.cuePlanned=true;
     });
@@ -2834,13 +2855,13 @@ main>p,main>h1{color:var(--textB)}
       $('runLabel').textContent='Next alarm rings in';
       var s=Math.max(0,Math.ceil((next.target-now)/1000));
       $('count').textContent=Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
-    }else if(cueBusy(now)){
+    }else if(cueBusy(now)&&!silentNight){
       show('running');
       $('runLabel').textContent='All alarms are done. The dream cue is still going.';
       var up=null;sessions.forEach(function(x){if(now<x.end&&(!up||x.end<up.end))up=x});
       var left=up?Math.ceil(((now<up.start?up.start:up.end)-now)/1000):0;
       $('count').textContent=Math.floor(left/3600)+':'+pad(Math.floor(left%3600/60))+':'+pad(left%60);
-    }else if(silentNight){show('running');$('runLabel').classList.remove('hidden');$('runLabel').textContent='No alarms tonight'+(S.remOn&&natRemOk?'. The notes reminder is on':'')+'. Tap End sleep session when you wake up.';$('count').classList.add('hidden')}
+    }else if(silentNight){show('running');$('runLabel').classList.remove('hidden');$('runLabel').textContent='No alarms tonight'+(S.cueOn&&!cueOffTonight&&tcWindows().length?'. Timed cues are set':'')+(S.remOn&&natRemOk?'. The notes reminder is on':'')+'. Tap End sleep session when you wake up.';$('count').classList.add('hidden')}
     else{show('running');if(!runLogged&&!awakePh)logRun()}
     drawRun();
   }
@@ -2857,7 +2878,10 @@ main>p,main>h1{color:var(--textB)}
     $('cuePracT').textContent=pm>0?'Practice while falling asleep: '+pm+' min':'Practice while falling asleep: none';
     $('cueDelay').value=S.cueDelay;$('cueDelayT').textContent='After each DEILD alarm: start '+S.cueDelay+' min later';
     $('cueWb').value=S.cueWbtb;$('cueWbT').textContent='After the WBTB alarm: start '+S.cueWbtb+' min after I fall asleep again';
-    $('cueDur').value=S.cueDur;$('cueDurT').textContent='Cue for '+S.cueDur+' min (about '+Math.round(S.cueDur*60/S.cueGap)+' cues)';
+    durFix();$('cueDur').value=S.cueDur;
+    if(!$('cueDurDual').querySelector('input.drag')){$('cueDurLo').value=S.cueDurLo;$('cueDurHi').value=S.cueDurHi}
+    durPaintT();
+    if(typeof tcPaint==='function')tcPaint();
     $('cueGap').value=posFromGap(S.cueGap);$('cueGapT').innerHTML='Gap between cues: <b>Avg '+S.cueGap+'s</b> (random, '+Math.round(S.cueGap*GAPLO)+'s to '+Math.round(S.cueGap*GAPHI)+'s)'+(S.cueGap>40?' (longer than the studies used)':'');
     $('cueMove').value=S.cueMovePause;$('cueMoveT').textContent='Pause after the phone moves: '+S.cueMovePause+' min';
     $('cueAwk').value=S.cueAwakePause;$('cueAwkT').textContent='Pause after I\u2019m awake: '+S.cueAwakePause+' min';
@@ -2866,15 +2890,19 @@ main>p,main>h1{color:var(--textB)}
     var fa=document.querySelector('.chip[data-set="cuePrac"][data-v="0"]');if(fa)fa.textContent='Fall-asleep: '+S.lag+' min';
     if(typeof dmPaint==='function')dmPaint('cue');
     var ch=document.querySelectorAll('#cueCard .chip');
-    for(var i=0;i<ch.length;i++)ch[i].setAttribute('aria-pressed',String(S[ch[i].getAttribute('data-set')]===+ch[i].getAttribute('data-v')));
+    for(var i=0;i<ch.length;i++){var cks=ch[i].getAttribute('data-set'),ckv=+ch[i].getAttribute('data-v');ch[i].setAttribute('aria-pressed',String(cks==='cueDur'?(S.cueDurLo===ckv&&S.cueDurHi===ckv):S[cks]===ckv))}
   }
   function cueSave(){touched=true;save();paintCue();pushPrefs();if(typeof renderQ==='function')renderQ()}
+  function durFix(){var d=+S.cueDur||60;if(typeof S.cueDurLo!=='number')S.cueDurLo=d;if(typeof S.cueDurHi!=='number')S.cueDurHi=d;S.cueDurLo=Math.max(1,Math.min(120,S.cueDurLo));S.cueDurHi=Math.max(S.cueDurLo,Math.min(120,S.cueDurHi));S.cueDur=S.cueDurHi}
+  // cue length for a window that starts m minutes after falling asleep
+  function durAt(m){durFix();var f=Math.max(0,Math.min(1,(m-90)/360));return S.cueDurLo+(S.cueDurHi-S.cueDurLo)*f}
+  function durPaintT(){var lo=S.cueDurLo,hi=S.cueDurHi;$('cueDurT').textContent=lo===hi?'Cue for '+hi+' min (about '+Math.round(hi*60/S.cueGap)+' cues)':'Cue for '+lo+' to '+hi+' min (short early in the night, long late)';var f=$('cueDurFill');if(f){f.style.left=((lo-1)/119*100)+'%';f.style.width=(Math.max(0,hi-lo)/119*100)+'%'}}
   function gapFromPos(p){return p<=50?Math.round(10+20*p/50):Math.round((30+90*(p-50)/50)/5)*5}
   function posFromGap(g){return g<=30?Math.round((g-10)*50/20):Math.round(50+(g-30)*50/90)}
-  var CUEKEYS=['cueOn','cueVol','cuePrac','cueDelay','cueDur','cueGap','cueMovePause','cueAwakePause','cueSlots','cueRnd','cueFade','cueWbtb'];
-  var CUESTART={cueOn:true,cueVol:30,cuePrac:0,cueDelay:10,cueDur:60,cueGap:30,cueMovePause:5,cueAwakePause:45,cueSlots:[{id:'A',p:100}],cueRnd:['A','B','bm'],cueWbtb:25};
+  var CUEKEYS=['cueOn','cueVol','cuePrac','cueDelay','cueDurLo','cueDurHi','cueGap','cueMovePause','cueAwakePause','cueSlots','cueRnd','cueFade','cueWbtb'];
+  var CUESTART={cueOn:true,cueVol:30,cuePrac:0,cueDelay:10,cueDur:60,cueDurLo:60,cueDurHi:60,cueGap:30,cueMovePause:5,cueAwakePause:45,cueSlots:[{id:'A',p:100}],cueRnd:['A','B','bm'],cueWbtb:25};
   var CDEF=null;
-  try{var cd=JSON.parse(localStorage.getItem('deild_cuedef'));if(cd&&typeof cd==='object'){CDEF=cd;if(!Array.isArray(CDEF.cueSlots))CDEF.cueSlots=slotsFrom(CDEF.cueTune||'A',CDEF.cueMixMain,CDEF.cueMixRare);if(!Array.isArray(CDEF.cueRnd))CDEF.cueRnd=RNDDEF.slice()}}catch(e){}
+  try{var cd=JSON.parse(localStorage.getItem('deild_cuedef'));if(cd&&typeof cd==='object'){CDEF=cd;if(!Array.isArray(CDEF.cueSlots))CDEF.cueSlots=slotsFrom(CDEF.cueTune||'A',CDEF.cueMixMain,CDEF.cueMixRare);if(!Array.isArray(CDEF.cueRnd))CDEF.cueRnd=RNDDEF.slice();if(typeof CDEF.cueDurLo!=='number')CDEF.cueDurLo=typeof CDEF.cueDur==='number'?CDEF.cueDur:60;if(typeof CDEF.cueDurHi!=='number')CDEF.cueDurHi=typeof CDEF.cueDur==='number'?CDEF.cueDur:60}}catch(e){}
   $('cueOn').onchange=function(){S.cueOn=this.checked;cueSave()};
   $('cueVol').oninput=function(){S.cueVol=+this.value;cueSave()};
   $('nvRange').oninput=function(){cueOv=+this.value;paintNightVol()};
@@ -2883,6 +2911,62 @@ main>p,main>h1{color:var(--textB)}
   $('cueDelay').oninput=function(){S.cueDelay=+this.value;cueSave()};
   $('cueWb').oninput=function(){S.cueWbtb=+this.value;cueSave()};
   $('cueDur').oninput=function(){S.cueDur=+this.value;cueSave()};
+  // one slider, two ends: pushing one end past the other moves both
+  $('cueDurLo').addEventListener('input',function(){var v=+this.value;S.cueDurLo=v;if(S.cueDurHi<v){S.cueDurHi=v;$('cueDurHi').value=v}durFix();save();durPaintT()});
+  $('cueDurHi').addEventListener('input',function(){var v=+this.value;S.cueDurHi=v;if(S.cueDurLo>v){S.cueDurLo=v;$('cueDurLo').value=v}durFix();save();durPaintT()});
+  ['cueDurLo','cueDurHi'].forEach(function(id){$(id).addEventListener('change',function(){cueSave()})});
+
+  // ---------- timed cues: windows at set times after falling asleep ----------
+  var TCP={p740:460,p610:370,p430:270,p255:175,p125:85,study:-1},TCORD=['p740','p610','p430','p255','p125','study'];
+  function tcHm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+r:'')):r+' min'}
+  function tcWindows(){
+    if(!TCORD)return [];
+    var w=[];
+    TCORD.forEach(function(k){if((S.tcSel||[]).indexOf(k)<0)return;if(k==='study'){w.push({k:k,c:-1,a:360,b:840});return}var c=TCP[k],L=durAt(c);w.push({k:k,c:c,a:Math.max(0,c-L/2),b:c+L/2})});
+    (S.tcCus||[]).forEach(function(c){var L=durAt(c);w.push({k:'c'+c,c:c,a:Math.max(0,c-L/2),b:c+L/2})});
+    return w;
+  }
+  function tcLabel(w){return w.k==='study'?'from 6 h until you wake up':tcHm(w.c)+' ('+tcHm(w.a)+' to '+tcHm(w.b)+')'}
+  // orange warning: within 30 min of an alarm, or overlapping another timed window
+  function tcWarn(w){
+    var out=[],all=tcWindows();
+    Q.forEach(function(a){var t=aAsleep(a);if(t!=null&&t>=w.a-30&&t<=w.b+30&&out.indexOf('a DEILD alarm')<0)out.push('a DEILD alarm')});
+    (S.regList||[]).forEach(function(t){if(t>=w.a-30&&t<=w.b+30&&out.indexOf('a WBTB alarm')<0)out.push('a WBTB alarm')});
+    var ov=all.some(function(o){return o.k!==w.k&&o.a<w.b&&w.a<o.b});
+    var t=out.length?'within 30 min of '+out.join(' and '):'';
+    if(ov)t+=(t?'; ':'')+'overlaps another timed cue';
+    return t;
+  }
+  function tcPaint(){
+    var l=$('tcList');if(!l||!TCORD)return;l.innerHTML='';
+    var names={p740:'1st: 7 h 40',p610:'2nd: 6 h 10',p430:'3rd: 4 h 30',p255:'4th: 2 h 55',p125:'5th: 1 h 25',study:'Study plan'};
+    TCORD.forEach(function(k){
+      var on=(S.tcSel||[]).indexOf(k)>=0,w=k==='study'?{k:k,c:-1,a:360,b:840}:{k:k,c:TCP[k],a:Math.max(0,TCP[k]-durAt(TCP[k])/2),b:TCP[k]+durAt(TCP[k])/2};
+      var lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox"><span></span>';
+      var ip=lb.querySelector('input');ip.setAttribute('data-tc',k);ip.checked=on;
+      lb.querySelector('span').textContent=names[k]+(k==='study'?' (cues from 6 h after you fall asleep until you wake up)':' (cues '+tcHm(w.a)+' to '+tcHm(w.b)+')');
+      l.appendChild(lb);
+      if(on){var wn=tcWarn(w);if(wn){var p=document.createElement('p');p.className='note warnLine';p.style.margin='0 0 0 30px';p.textContent='⚠ '+wn;l.appendChild(p)}}
+    });
+    var cl=$('tcCusList');cl.innerHTML='';
+    (S.tcCus||[]).forEach(function(c,i){
+      var L=durAt(c),w={k:'c'+c,c:c,a:Math.max(0,c-L/2),b:c+L/2},wn=tcWarn(w);
+      var r=document.createElement('div');r.className='q'+(wn?' warn':'');
+      var sp=document.createElement('span');sp.textContent=tcLabel(w)+(wn?' ⚠ '+wn:'');r.appendChild(sp);
+      var b=document.createElement('button');b.className='ghost small';b.textContent='Remove';b.setAttribute('data-tcx',String(i));r.appendChild(b);cl.appendChild(r);
+    });
+    if(!(S.tcCus||[]).length){var p0=document.createElement('p');p0.className='note';p0.style.margin='0';p0.textContent='None yet.';cl.appendChild(p0)}
+    var n=tcWindows().length;$('tcSum').textContent='Timed cues ('+(n?n+' set':'off')+')';
+  }
+  $('tcList').addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-tc');if(!k)return;var s=(S.tcSel||[]).filter(function(x){return x!==k});if(e.target.checked)s.push(k);S.tcSel=s;cueSave()});
+  $('tcCusList').addEventListener('click',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-tcx');if(i===null||i===undefined)return;var s=(S.tcCus||[]).slice();s.splice(+i,1);S.tcCus=s;cueSave()});
+  $('tcAdd').onclick=function(){
+    var h=Math.max(0,Math.min(12,parseInt($('tcH').value)||0)),m=Math.max(0,Math.min(59,parseInt($('tcM').value)||0)),t=h*60+m;
+    if(t<10){$('tcMsg').textContent='Pick a time at least 10 min after you fall asleep.';return}
+    var s=(S.tcCus||[]).slice();if(s.indexOf(t)>=0){$('tcMsg').textContent='That time is already in the list.';return}
+    if(s.length>=10){$('tcMsg').textContent='10 times is the most.';return}
+    s.push(t);s.sort(function(a,b){return a-b});S.tcCus=s;$('tcMsg').textContent='';cueSave();
+  };
   $('cueGap').oninput=function(){S.cueGap=gapFromPos(+this.value);cueSave()};
   $('cueMove').oninput=function(){S.cueMovePause=+this.value;cueSave()};
   $('cueAwk').oninput=function(){S.cueAwakePause=+this.value;cueSave()};
@@ -3035,7 +3119,7 @@ main>p,main>h1{color:var(--textB)}
   ownLoad();
   $('cueCard').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.chip');if(!b)return;
-    S[b.getAttribute('data-set')]=+b.getAttribute('data-v');cueSave();
+    var ks=b.getAttribute('data-set'),kv=+b.getAttribute('data-v');S[ks]=kv;if(ks==='cueDur'){S.cueDurLo=kv;S.cueDurHi=kv}cueSave();
   });
   function prevPlay(u){setUrl(u);if(NAT&&NAT.testFile){natSend('hear',u).then(function(n){if(n>44)NAT.testFile('hear',1)})}else{snd.currentTime=0;snd.play().catch(function(){})}}
   $('cueTest').onclick=function(){
@@ -3422,7 +3506,7 @@ main>p,main>h1{color:var(--textB)}
     awakePh=null;cuePausedUntil=0;
     if(S.cueOn){
       TR=planTraining(now,S.cuePrac>0?S.cuePrac:mn);
-      var wst=nightT0+S.cueWbtb*60000,wnx=nextWaiting(),wen=Math.min(wst+S.cueDur*60000,wnx?wnx.target-30000:1e15);
+      var wst=nightT0+S.cueWbtb*60000,wnx=nextWaiting(),wen=Math.min(wst+durAt(asleepMin(wst))*60000,wnx?wnx.target-30000:1e15);
       if(wen>wst+30000)sessions.push({start:wst,end:wen,nextAt:wst,n:0,lastCue:0,wb:true});
     }
     adjLog.push({t:now,d:X,awakeEnd:true,stayed:stayed,mins:mn});
@@ -3520,7 +3604,7 @@ main>p,main>h1{color:var(--textB)}
   }
   function loById(id){if(id===TESTID)return TESTLO();for(var i=0;i<LO.length;i++)if(LO[i].id===id)return LO[i];return null}
   function loNow(){
-    var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,slots:cueSlotsNow(),rnd:(S.cueRnd||[]).slice(),fade:!!S.cueFade,only:S.cueOnlyGap}};
+    var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,slots:cueSlotsNow(),rnd:(S.cueRnd||[]).slice(),fade:!!S.cueFade,only:S.cueOnlyGap,durLo:S.cueDurLo,durHi:S.cueDurHi,tc:{sel:(S.tcSel||[]).slice(),cus:(S.tcCus||[]).slice()}}};
     o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
     o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});o.reg.vols={};rl.forEach(function(t){if(S.regVolT&&typeof S.regVolT[t]==='number')o.reg.vols[t]=S.regVolT[t]});
     o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};o.int={list:(S.intList||[]).slice(),sel:S.intSel||0};
@@ -3529,7 +3613,7 @@ main>p,main>h1{color:var(--textB)}
   function loSame(a,b){var wc=!!(a.cue&&b.cue&&a.d&&b.d),ws=!!(a.sh&&b.sh),wr=!!(a.rnd&&b.rnd);return loSig(a,wc)===loSig(b,wc)&&(!wr||JSON.stringify(a.rnd)===JSON.stringify(b.rnd))&&(!ws||JSON.stringify([a.sh.sil,a.sh.sens])===JSON.stringify([b.sh.sil,b.sh.sens]))}
   function loSig(o,wc){
     var r=o.reg||{},l=Array.isArray(r.list)?r.list:[],c=(wc&&o.cue)?o.cue:0;
-    if(c){var c0=c;c={};for(var ck in c0)if(ck!=='tune'&&ck!=='mixMain'&&ck!=='mixRare')c[ck]=c0[ck];c.slots=cleanSlots(Array.isArray(c0.slots)?c0.slots:slotsFrom(c0.tune||'A',c0.mixMain,c0.mixRare));c.rnd=Array.isArray(c0.rnd)?c0.rnd:RNDDEF.slice();var ks=Object.keys(c).sort(),cs={};ks.forEach(function(k){cs[k]=c[k]});c=cs}
+    if(c){var c0=c;c={};for(var ck in c0)if(ck!=='tune'&&ck!=='mixMain'&&ck!=='mixRare')c[ck]=c0[ck];c.slots=cleanSlots(Array.isArray(c0.slots)?c0.slots:slotsFrom(c0.tune||'A',c0.mixMain,c0.mixRare));if(typeof c.durLo!=='number')c.durLo=c0.dur;if(typeof c.durHi!=='number')c.durHi=c0.dur;if(!c.tc)c.tc={sel:[],cus:[]};c.rnd=Array.isArray(c0.rnd)?c0.rnd:RNDDEF.slice();var ks=Object.keys(c).sort(),cs={};ks.forEach(function(k){cs[k]=c[k]});c=cs}
     return JSON.stringify([c,(o.q||[]).map(function(a){return [a.mode,a.h||0,a.m||0,a.clock||'',a.sound,a.vol,a.fade,a.out,a.len]}),l,l.length?[r.sound||'',r.vol,r.fade,r.stay]:0,(wc&&o.d)?o.d:0,(wc&&'h' in r)?[r.h,r.m,r.awake,r.snd||{},r.move,r.vols||{}]:0]);
   }
   function loPersist(){touched=true;try{localStorage.setItem('deild_lo',JSON.stringify(LO));localStorage.setItem('deild_lo_cur',LOCUR)}catch(e){}save();pushPrefs()}
@@ -3594,7 +3678,7 @@ main>p,main>h1{color:var(--textB)}
     if(c&&typeof c==='object'){
       var nb=function(v,a,b,d){return typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d};
       S.cueOn=!!c.on;S.cueVol=nb(c.vol,1,100,S.cueVol);S.cuePrac=nb(c.prac,0,45,S.cuePrac);S.cueDelay=nb(c.delay,0.5,120,S.cueDelay);S.cueWbtb=nb(c.wbtb,0.5,90,S.cueWbtb);
-      S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
+      S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueDurLo=nb(c.durLo,1,120,S.cueDur);S.cueDurHi=nb(c.durHi,1,120,S.cueDur);if(c.tc&&typeof c.tc==='object'){S.tcSel=Array.isArray(c.tc.sel)?c.tc.sel.filter(function(k){return TCP.hasOwnProperty(k)}):[];S.tcCus=Array.isArray(c.tc.cus)?c.tc.cus.filter(function(x){return typeof x==='number'}).slice(0,10):[]}else{S.tcSel=[];S.tcCus=[]}S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
       if(Array.isArray(c.slots))S.cueSlots=cleanSlots(c.slots);else if(c.tune)S.cueSlots=slotsFrom(c.tune,c.mixMain,c.mixRare);if(Array.isArray(c.rnd))S.cueRnd=c.rnd.filter(function(x){return typeof x==='string'}).slice(0,30);S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens();if(window.dmPaint)dmPaint('shake')}
@@ -3765,10 +3849,10 @@ main>p,main>h1{color:var(--textB)}
   // the night plan: cue times and settings, move settings, awake, pauses (sent whenever any of it changes)
   function natPlan(force){
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
-    var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:RAMP0,gap:+S.cueGap||30,lo:GAPLO,hi:GAPHI,delay:+S.cueDelay||10,dur:+S.cueDur||60,
+    var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:RAMP0,gap:+S.cueGap||30,lo:GAPLO,hi:GAPHI,delay:+S.cueDelay||10,dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
       cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
       train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
-      sess:sessions.filter(function(s){return s.wb}).map(function(s){return [s.start,s.end]}),
+      sess:sessions.filter(function(s){return s.wb||s.tc}).map(function(s){return [s.start,s.end]}),
       cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix,cw:natCw,
       remind:!!S.remOn&&natRemOk&&silentNight&&!practicing,rThr:MVTHR[Math.max(1,Math.min(10,Math.round(+S.remSens||4)))-1],rVol:Math.max(.01,Math.min(1,(+S.remVol||40)/100)),rGap:Math.max(1,Math.min(60,+S.remGap||5))};
     var j=JSON.stringify(p);if(!force&&j===natPlanSig)return;natPlanSig=j;
@@ -3818,7 +3902,7 @@ main>p,main>h1{color:var(--textB)}
     if(starting)return;
     var noAl=!Q.length&&!S.regOn;
     if(noAl&&!remShown){showRemCard();return}
-    if(noAl&&S.cueOn&&!startMode){$('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,5000);return}
+    if(noAl&&S.cueOn&&!startMode&&!tcWindows().length){$('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,5000);return}
     var noCue=noAl&&startMode==='nocue';startMode='';
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(AUD.pending>0){$('audioNote').textContent='Still getting your audio from your other devices. Try again in a moment.';return}
