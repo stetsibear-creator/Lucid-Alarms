@@ -1856,7 +1856,7 @@ main>p,main>h1{color:var(--textB)}
   var QSOPEN='';
   function short2(n){var w=String(n||'').trim().split(/\s+/);return w.length>2?w.slice(0,2).join(' ')+'...':w.join(' ')}
   function sndNm(id){var o=byId(id);return o?short2(dispName(o)):'missing song'}
-  var QGOPEN='';
+  var QGOPEN='',QSIG='';
   function qRow(q,key,text,warn,rmAttr,rmVal,kind,cur,vol,base){
     var d=document.createElement('div');d.className='q'+(warn?' warn':'');
     var sp=document.createElement('span');
@@ -1888,6 +1888,7 @@ main>p,main>h1{color:var(--textB)}
   }
   function renderQ(){
     var q=$('queue');q.innerHTML='';
+    var qsg=Q.length+'|'+S.regList.join(',');if(qsg!==QSIG){QSIG=qsg;QSOPEN='';QGOPEN=''}
     if(S.regVolT&&typeof S.regVolT==='object')for(var rvk in S.regVolT)if(S.regList.indexOf(+rvk)<0)delete S.regVolT[rvk];
     $('qEmpty').classList.toggle('hidden',!!(Q.length||S.regOn));
     Q.forEach(function(a,i){
@@ -2620,11 +2621,11 @@ main>p,main>h1{color:var(--textB)}
   S.cueSlots=cleanSlots(S.cueSlots);
   if(!Array.isArray(S.cueRnd))S.cueRnd=RNDDEF.slice();
   function cueSlotsNow(){return cleanSlots(S.cueSlots)}
-  function rndList(){var l=(S.cueRnd||[]).filter(okCue);return l.length?l:RNDDEF.slice()}
-  function slotId(id){return id==='rnd'?rndList()[Math.floor(Math.random()*rndList().length)]:(okCue(id)?id:'A')}
+  function cueRndIds(){var l=(S.cueRnd||[]).filter(okCue);return l.length?l:RNDDEF.slice()}
+  function slotId(id){return id==='rnd'?cueRndIds()[Math.floor(Math.random()*cueRndIds().length)]:(okCue(id)?id:'A')}
   function cueFlat(){
     var out=[],m={};
-    cueSlotsNow().forEach(function(s){if(s.p<=0)return;if(s.id==='rnd'){var l=rndList();l.forEach(function(id){out.push([id,s.p/l.length])})}else out.push([okCue(s.id)?s.id:'A',s.p])});
+    cueSlotsNow().forEach(function(s){if(s.p<=0)return;if(s.id==='rnd'){var l=cueRndIds();l.forEach(function(id){out.push([id,s.p/l.length])})}else out.push([okCue(s.id)?s.id:'A',s.p])});
     var r=[];out.forEach(function(x){if(m[x[0]])m[x[0]].w+=x[1];else{m[x[0]]={id:x[0],w:x[1]};r.push(m[x[0]])}});
     return r.length?r:[{id:'A',w:100}];
   }
@@ -2994,7 +2995,7 @@ main>p,main>h1{color:var(--textB)}
     });
     $('cueSlotAdd').disabled=sl.length>=4;$('cueSlotAdd').textContent=sl.length>=4?'4 sounds is the most':'Add a sound';
     var anyR=sl.some(function(s){return s.id==='rnd'});$('cueRndBox').classList.toggle('hidden',!anyR);
-    if(anyR){var rl=$('cueRndList'),cur=rndList();rl.innerHTML='';opts.forEach(function(o){var lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox"><span></span>';lb.querySelector('input').setAttribute('data-cr',o[0]);lb.querySelector('input').checked=cur.indexOf(o[0])>=0;lb.querySelector('span').textContent=o[1];rl.appendChild(lb)})}
+    if(anyR){var rl=$('cueRndList'),cur=cueRndIds();rl.innerHTML='';opts.forEach(function(o){var lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox"><span></span>';lb.querySelector('input').setAttribute('data-cr',o[0]);lb.querySelector('input').checked=cur.indexOf(o[0])>=0;lb.querySelector('span').textContent=o[1];rl.appendChild(lb)})}
     var ids=Object.keys(OWN);$('ownCueBox').classList.toggle('hidden',!ids.length);
     var ol=$('ownCueList');ol.innerHTML='';ids.forEach(function(id){var r=document.createElement('div');r.className='ownRow';var sp=document.createElement('span');sp.textContent=OWN[id].name+' ('+(OWN[id].pcm.length/SR).toFixed(1)+' s)';r.appendChild(sp);
       var h=document.createElement('button');h.className='ghost small';h.textContent='Hear';h.setAttribute('data-oh',id);r.appendChild(h);
@@ -3031,7 +3032,7 @@ main>p,main>h1{color:var(--textB)}
   };
   $('cueRndList').addEventListener('change',function(e){
     var id=e.target.getAttribute&&e.target.getAttribute('data-cr');if(!id)return;
-    var l=rndList().slice();if(e.target.checked){if(l.indexOf(id)<0)l.push(id)}else{l=l.filter(function(x){return x!==id});if(!l.length){e.target.checked=true;$('ownCueNote').textContent='Keep at least one sound in the random list.';return}}
+    var l=cueRndIds().slice();if(e.target.checked){if(l.indexOf(id)<0)l.push(id)}else{l=l.filter(function(x){return x!==id});if(!l.length){e.target.checked=true;$('ownCueNote').textContent='Keep at least one sound in the random list.';return}}
     S.cueRnd=l;cueSave();
   });
   $('ownCueList').addEventListener('click',function(e){
@@ -3654,6 +3655,7 @@ main>p,main>h1{color:var(--textB)}
     L.appendChild(td);
   }
   function loApply(lo){
+    QSOPEN='';QGOPEN='';
     Q.length=0;lo.q.slice(0,MAXQ).forEach(function(a){Q.push(JSON.parse(JSON.stringify(a)))});
     var r=lo.reg||{};S.regList=normRegList(Array.isArray(r.list)?r.list.slice():[]);
     if(S.regList.length||'h' in r){
@@ -3700,10 +3702,10 @@ main>p,main>h1{color:var(--textB)}
   $('loName').onkeydown=function(e){if(e.key==='Enter')loSaveNew()};
   $('loList').addEventListener('keydown',function(e){
     var t=e.target;if(!t.classList||!t.classList.contains('loRn'))return;
-    if(e.key==='Enter')loRename(t.getAttribute('data-id'),t.value);else if(e.key==='Escape'){loEdit=null;renderLO()}
+    if(e.key==='Enter')loRename(t.getAttribute('data-id'),t.value);else if(e.key==='Escape'){loEdit=null;try{t.blur()}catch(x){}renderLO()}
   });
   function loRename(id,val){
-    var lo=loById(id);loEdit=null;if(!lo){renderLO();return}
+    var lo=loById(id);loEdit=null;try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}if(!lo){renderLO();return}
     val=String(val||'').replace(/\s+/g,' ').trim().slice(0,30);
     if(!val){renderLO();return}
     if(LO.some(function(x){return x.id!==id&&x.name.toLowerCase()===val.toLowerCase()})){loMsg('That name is used.');renderLO();return}
