@@ -307,7 +307,7 @@ button:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion:reduce){#wbtbGuide .gArrows{animation:none}}
 #thBtn{color:var(--textB);border-color:var(--textB);padding:6px 12px;font-size:22px;line-height:1;min-width:0;border-radius:12px}
 #trimOv{position:fixed;inset:0;z-index:265;background:var(--bg);color:var(--textB);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 28px}#trimOv .in{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}#trimWave{width:100%;height:110px;border-radius:12px;background:var(--surface);touch-action:pan-y}#trimOv .trimN{min-width:0;padding:6px 10px}
-.cueSnd{display:flex;flex-direction:column;gap:10px}.cueSlot.rc{border-color:#2bb8a6}.cueSlot.rc select{color:#5fe0cf;border-color:#2bb8a6}.cueSlot option.rc,#cueRndList label.rc span,.ownRow.rc span{color:#5fe0cf}button.rcBtn{color:#5fe0cf;border-color:#2bb8a6}#cueSlots{display:flex;flex-direction:column;gap:10px}.cueSlot{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px}.cueSlot select{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px;min-width:0;flex:1}.cueSlot .csX{min-width:0}#cueRndList,#ownCueList{display:flex;flex-direction:column;gap:6px;margin-top:6px}.ownRow{display:flex;gap:8px;align-items:center}.ownRow span{flex:1;min-width:0;overflow-wrap:anywhere}
+button.dcD{min-width:0;flex:1 1 0;padding:9px 0;font-size:14px}.dcD[aria-pressed=true]{background:var(--accent);color:var(--ink)}.dcQr{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px}#dayCard input[type=time]{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px;min-width:0;flex:1}.cueSnd{display:flex;flex-direction:column;gap:10px}.cueSlot.rc{border-color:#2bb8a6}.cueSlot.rc select{color:#5fe0cf;border-color:#2bb8a6}.cueSlot option.rc,#cueRndList label.rc span,.ownRow.rc span{color:#5fe0cf}button.rcBtn{color:#5fe0cf;border-color:#2bb8a6}#cueSlots{display:flex;flex-direction:column;gap:10px}.cueSlot{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px}.cueSlot select{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px;min-width:0;flex:1}.cueSlot .csX{min-width:0}#cueRndList,#ownCueList{display:flex;flex-direction:column;gap:6px;margin-top:6px}.ownRow{display:flex;gap:8px;align-items:center}.ownRow span{flex:1;min-width:0;overflow-wrap:anywhere}
 #thOv{position:fixed;inset:0;z-index:260;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 28px}
 #thOv{color:var(--textB)}
 #thOv .in>p{color:var(--mutedB)}
@@ -591,6 +591,17 @@ main>p,main>h1{color:var(--textB)}
       <button id="cuePractice" class="cueOnlyBtn">Cue only session</button>
       <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="100" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
+      </div></details>
+    </section>
+    <section class="card" id="dayCard">
+      <details class="sec" id="secDay"><summary id="daySum">Daytime reality checks (off)</summary><div class="secin">
+      <label class="chk"><input type="checkbox" id="dcOn"><span>Play a reality check cue during the day</span></label>
+      <p class="note">Every time you hear it, do a reality check. The same teal sounds can play in your dream cues at night, so the habit carries into dreams. It uses the teal sounds in the Dream cue sound list (all 4 built-in ones if you picked none), in the shares you set there. Phone app only.</p>
+      <div class="cset"><b class="note">Active hours, every day</b><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">From</span><input type="time" id="dcStart" aria-label="Daytime cues start at"></div><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">Until</span><input type="time" id="dcEnd" aria-label="Daytime cues stop at"></div></div>
+      <div class="cset"><div class="row"><span class="val" id="dcGapT"></span></div><div class="note">Shortest gap</div><input id="dcLo" type="range" min="1" max="240" step="1" aria-label="Shortest minutes between daytime cues"><div class="note">Longest gap</div><input id="dcHi" type="range" min="1" max="240" step="1" aria-label="Longest minutes between daytime cues"></div>
+      <div class="cset"><div class="row"><span class="val" id="dcVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="dcHear" style="flex:none">Hear it</button><input id="dcVol" type="range" min="1" max="100" step="1" aria-label="Daytime cue volume" style="flex:1;min-width:0;width:auto"></div></div>
+      <div class="cset"><b class="note">Quiet times: no cue on these days and hours</b><div id="dcQ" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div><button class="ghost small" id="dcQAdd" style="margin-top:6px">Add a quiet time</button><p class="note" style="margin:6px 0 0">Same start and end = the whole day. Ends after midnight (like 22:00 to 06:00) works too.</p></div>
+      <p class="note" id="dcStat"></p>
       </div></details>
     </section>
     <section class="card hidden" id="remCard">
@@ -1156,7 +1167,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -2625,7 +2636,7 @@ main>p,main>h1{color:var(--textB)}
   // ---------- up to 4 cue sounds, a random slot, and my own cues ----------
   var OWN={},ownDel='',ownLoaded=false,OWNMAX=10,ownRcNext=false;
   function ownDB(cb){try{var rq=indexedDB.open('lucid_cues',1);rq.onupgradeneeded=function(){rq.result.createObjectStore('c',{keyPath:'id'})};rq.onsuccess=function(){cb(rq.result)};rq.onerror=function(){cb(null)}}catch(e){cb(null)}}
-  function ownLoad(){ownDB(function(db){if(!db){ownLoaded=true;return}try{var r=db.transaction('c','readonly').objectStore('c').getAll();r.onsuccess=function(){(r.result||[]).forEach(function(x){if(x&&x.id&&x.pcm)OWN[x.id]={name:String(x.name||'My cue'),rc:!!x.rc,pcm:x.pcm instanceof Float32Array?x.pcm:new Float32Array(x.pcm)}});ownLoaded=true;cueSlotsPaint()};r.onerror=function(){ownLoaded=true}}catch(e){ownLoaded=true}})}
+  function ownLoad(){ownDB(function(db){if(!db){ownLoaded=true;return}try{var r=db.transaction('c','readonly').objectStore('c').getAll();r.onsuccess=function(){(r.result||[]).forEach(function(x){if(x&&x.id&&x.pcm)OWN[x.id]={name:String(x.name||'My cue'),rc:!!x.rc,pcm:x.pcm instanceof Float32Array?x.pcm:new Float32Array(x.pcm)}});ownLoaded=true;cueSlotsPaint();if(typeof dcSyncSoon==='function')dcSyncSoon()};r.onerror=function(){ownLoaded=true}}catch(e){ownLoaded=true}})}
   function ownPut(id,rec,cb){ownDB(function(db){if(!db)return cb(false);try{var tx=db.transaction('c','readwrite');tx.objectStore('c').put(rec);tx.oncomplete=function(){cb(true)};tx.onerror=function(){cb(false)};tx.onabort=function(){cb(false)}}catch(e){cb(false)}})}
   function ownRm(id){ownDB(function(db){if(!db)return;try{db.transaction('c','readwrite').objectStore('c').delete(id)}catch(e){}})}
   function cueOpts(){return CUE_OPTS.concat(Object.keys(RCNAME).map(function(id){return [id,'Reality check: '+RCNAME[id],true]})).concat(Object.keys(OWN).map(function(id){return [id,(OWN[id].rc?'My reality check cue: ':'My cue: ')+OWN[id].name,!!OWN[id].rc]}))}
@@ -2909,7 +2920,7 @@ main>p,main>h1{color:var(--textB)}
     var ch=document.querySelectorAll('#cueCard .chip');
     for(var i=0;i<ch.length;i++){var cks=ch[i].getAttribute('data-set'),ckv=+ch[i].getAttribute('data-v');ch[i].setAttribute('aria-pressed',String(cks==='cueDur'?(S.cueDurLo===ckv&&S.cueDurHi===ckv):S[cks]===ckv))}
   }
-  function cueSave(){touched=true;save();paintCue();pushPrefs();if(typeof renderQ==='function')renderQ()}
+  function cueSave(){touched=true;save();paintCue();pushPrefs();if(typeof renderQ==='function')renderQ();if(typeof dcSyncSoon==='function')dcSyncSoon()}
   function durFix(){var d=+S.cueDur||60;if(typeof S.cueDurLo!=='number')S.cueDurLo=d;if(typeof S.cueDurHi!=='number')S.cueDurHi=d;S.cueDurLo=Math.max(1,Math.min(120,S.cueDurLo));S.cueDurHi=Math.max(S.cueDurLo,Math.min(120,S.cueDurHi));S.cueDur=S.cueDurHi}
   // cue length for a window that starts m minutes after falling asleep
   function durAt(m){durFix();var f=Math.max(0,Math.min(1,(m-90)/360));return S.cueDurLo+(S.cueDurHi-S.cueDurLo)*f}
@@ -4323,6 +4334,102 @@ main>p,main>h1{color:var(--textB)}
       d.classList.remove('hlMain','hlSub');void d.offsetWidth;d.classList.add('hlMain');setTimeout(function(){d.classList.remove('hlMain')},2600);
     },450);
   }
+
+  // ---------- daytime reality check cues (phone app plays them; the page only keeps the settings) ----------
+  var DCD=['Su','Mo','Tu','We','Th','Fr','Sa'],DCN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dcT=null,dcSig='',dcBusy=false,dcMsg='';
+  function dcI(v,a,b,d){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):d}
+  function dcTm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  function dcMin(t){var a=/^(\d\d?):(\d\d)/.exec(t||'');return a?Math.min(1439,(+a[1])*60+(+a[2])):0}
+  function dcFix(){
+    S.dcOn=!!S.dcOn;S.dcStart=dcI(S.dcStart,0,1439,540);S.dcEnd=dcI(S.dcEnd,0,1439,1260);S.dcLo=dcI(S.dcLo,1,240,25);S.dcHi=Math.max(S.dcLo,dcI(S.dcHi,1,240,35));S.dcVol=dcI(S.dcVol,1,100,40);
+    if(!Array.isArray(S.dcQuiet))S.dcQuiet=[];
+    S.dcQuiet=S.dcQuiet.slice(0,10).filter(function(r){return r&&typeof r==='object'}).map(function(r){return {days:(Array.isArray(r.days)?r.days:[]).map(Number).filter(function(d,i,a){return d>=0&&d<=6&&a.indexOf(d)===i}),from:dcI(r.from,0,1439,480),to:dcI(r.to,0,1439,960)}});
+  }
+  dcFix();
+  function dcSounds(){var f=cueFlat().filter(function(x){return isRc(x.id)&&cuePcm(x.id)});if(!f.length)f=Object.keys(RCNAME).map(function(id){return {id:id,w:25}});return f.slice(0,8)}
+  function dcPick(){var f=dcSounds(),t=0;f.forEach(function(x){t+=x.w});var r=Math.random()*t;for(var i=0;i<f.length;i++){r-=f[i].w;if(r<=0)return f[i].id}return f[f.length-1].id}
+  function dcRows(){
+    var box=$('dcQ');box.innerHTML='';
+    S.dcQuiet.forEach(function(r,i){
+      var d=document.createElement('div');d.className='dcQr';
+      var ds=document.createElement('div');ds.className='row';ds.style.cssText='gap:4px;flex-wrap:nowrap';
+      DCD.forEach(function(n,k){var b=document.createElement('button');b.className='ghost small dcD';b.textContent=n;b.setAttribute('aria-label',DCN[k]);b.setAttribute('aria-pressed',r.days.indexOf(k)>=0?'true':'false');b.setAttribute('data-qi',String(i));b.setAttribute('data-dk',String(k));ds.appendChild(b)});
+      d.appendChild(ds);
+      function trow(lbl,inp){var q=document.createElement('div');q.className='row';q.style.cssText='gap:8px;align-items:center';var l=document.createElement('span');l.className='note';l.style.cssText='width:52px;flex:none';l.textContent=lbl;q.appendChild(l);q.appendChild(inp);return q}
+      var a=document.createElement('input');a.type='time';a.value=dcTm(r.from);a.setAttribute('data-qf',String(i));a.setAttribute('aria-label','Quiet time starts');
+      var c=document.createElement('input');c.type='time';c.value=dcTm(r.to);c.setAttribute('data-qt',String(i));c.setAttribute('aria-label','Quiet time ends');
+      var x=document.createElement('button');x.className='ghost small';x.textContent='Remove this quiet time';x.setAttribute('data-qx',String(i));
+      d.appendChild(trow('From',a));d.appendChild(trow('Until',c));d.appendChild(x);
+      if(!r.days.length){var w=document.createElement('p');w.className='note warnLine';w.style.margin='0';w.textContent='Pick at least one day, or this quiet time does nothing.';d.appendChild(w)}
+      box.appendChild(d);
+    });
+    $('dcQAdd').disabled=S.dcQuiet.length>=10;$('dcQAdd').textContent=S.dcQuiet.length>=10?'10 quiet times is the most':'Add a quiet time';
+  }
+  function dcPaint(rows){
+    dcFix();$('dcOn').checked=S.dcOn;$('dcStart').value=dcTm(S.dcStart);$('dcEnd').value=dcTm(S.dcEnd);$('dcLo').value=S.dcLo;$('dcHi').value=S.dcHi;$('dcVol').value=S.dcVol;
+    $('dcGapT').textContent='Gap: '+(S.dcLo===S.dcHi?S.dcLo+' min':S.dcLo+' to '+S.dcHi+' min (random)');$('dcVolT').textContent='Daytime cue volume: '+S.dcVol+'%';
+    $('daySum').textContent='Daytime reality checks ('+(S.dcOn?'on':'off')+')';
+    if(rows!==false)dcRows();
+    dcStat();
+  }
+  function dcStat(){
+    var el=$('dcStat');if(!el)return;var t='';
+    if(!NAT||typeof NAT.setDay!=='function')t='Plays on the phone app only.';
+    else if(!S.dcOn)t='Off.';
+    else if(dcMsg==='need-exact')t='Exact alarms are not allowed: tap Fix in the red box at the top.';
+    else if(dcMsg==='bad'||dcMsg==='nofile')t='Could not save this to the phone. Change a setting to try again.';
+    else{
+      var st={};try{st=JSON.parse(NAT.status())}catch(e){}
+      if(st.dayHold)t='Paused while a night is running. It starts again after you end the sleep session.';
+      else if(st.dayNext>Date.now()){var d=new Date(st.dayNext),td=new Date(),same=d.toDateString()===td.toDateString();t='Next cue about '+(same?'':d.toLocaleDateString([],{weekday:'short'})+' ')+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'}
+      else t='No cue is planned: the active hours and quiet times leave no time.';
+    }
+    el.textContent=t;
+  }
+  function dcSyncSoon(){clearTimeout(dcT);dcT=setTimeout(dcSync,900)}
+  async function dcSync(){
+    if(!NAT||typeof NAT.setDay!=='function'){dcStat();return}
+    if(dcBusy){dcSyncSoon();return}
+    dcBusy=true;
+    try{
+      var snd=dcSounds(),sig=snd.map(function(x){return x.id}).join(',');
+      var ok=true;
+      if(S.dcOn&&sig!==dcSig){
+        for(var i=0;i<snd.length;i++){var u=buildCue(1,snd[i].id),n=await natSend('dc'+i,u);try{URL.revokeObjectURL(u)}catch(e){}if(n<=44){ok=false;break}}
+        if(ok)dcSig=sig;
+      }
+      if(!ok)dcMsg='nofile';
+      else{
+        dcMsg=NAT.setDay(JSON.stringify({on:!!S.dcOn,start:S.dcStart,end:S.dcEnd,lo:S.dcLo,hi:S.dcHi,vol:S.dcVol,quiet:S.dcQuiet,cw:snd.map(function(x){return Math.round(x.w*100)/100}),n:snd.length}));
+      }
+    }catch(e){dcMsg='bad'}
+    dcBusy=false;dcStat();
+  }
+  function dcChanged(rows){dcFix();touched=true;save();dcPaint(rows);dcSyncSoon()}
+  $('dcOn').onchange=function(){S.dcOn=this.checked;dcChanged(false)};
+  $('dcStart').onchange=function(){S.dcStart=dcMin(this.value);dcChanged(false)};
+  $('dcEnd').onchange=function(){S.dcEnd=dcMin(this.value);dcChanged(false)};
+  $('dcLo').oninput=function(){S.dcLo=+this.value;if(S.dcHi<S.dcLo)S.dcHi=S.dcLo;dcChanged(false)};
+  $('dcHi').oninput=function(){S.dcHi=+this.value;if(S.dcLo>S.dcHi)S.dcLo=S.dcHi;dcChanged(false)};
+  $('dcVol').oninput=function(){S.dcVol=+this.value;dcChanged(false)};
+  $('dcHear').onclick=function(){try{prevPlay(buildCue(Math.max(.01,S.dcVol/100),dcPick()))}catch(e){}};
+  $('dcQAdd').onclick=function(){if(S.dcQuiet.length>=10)return;S.dcQuiet.push({days:[1,2,3,4,5],from:480,to:960});dcChanged(true)};
+  $('dcQ').addEventListener('click',function(e){
+    var t=e.target,g=function(k){return t.getAttribute&&t.getAttribute(k)};
+    var x=g('data-qx');if(x!==null){S.dcQuiet.splice(+x,1);dcChanged(true);return}
+    var k=g('data-dk');if(k!==null){var r=S.dcQuiet[+g('data-qi')];if(!r)return;var n=+k,ix=r.days.indexOf(n);if(ix>=0)r.days.splice(ix,1);else r.days.push(n);dcChanged(true)}
+  });
+  $('dcQ').addEventListener('change',function(e){
+    var t=e.target,f=t.getAttribute('data-qf'),to=t.getAttribute('data-qt');
+    if(f!==null&&S.dcQuiet[+f])S.dcQuiet[+f].from=dcMin(t.value);
+    if(to!==null&&S.dcQuiet[+to])S.dcQuiet[+to].to=dcMin(t.value);
+    dcChanged(false);
+  });
+  try{if(localStorage.getItem('deild_sec_secDay')==='1')$('secDay').open=true}catch(e){}
+  $('secDay').addEventListener('toggle',function(){try{localStorage.setItem('deild_sec_secDay',$('secDay').open?'1':'0')}catch(e){}if($('secDay').open)dcStat()});
+  setInterval(function(){if($('secDay').open)dcStat()},20000);
+  dcPaint();
+  setTimeout(dcSync,3500);
   try{if(localStorage.getItem('deild_sec_secRem')==='1')$('secRem').open=true}catch(e){}
   $('secRem').addEventListener('toggle',function(){try{localStorage.setItem('deild_sec_secRem',$('secRem').open?'1':'0')}catch(e){}});
   remPaint();

@@ -94,7 +94,7 @@ object Store {
         AlarmService.curId?.let { used.add(safe(it) + ".wav") }
         used.add("cue.wav"); used.add("cue2.wav")
         dir(c).listFiles()?.forEach { f ->
-            if (f.name !in used && !f.name.endsWith(".part") && System.currentTimeMillis() - f.lastModified() > 10 * 60 * 1000L) f.delete()
+            if (f.name !in used && !f.name.startsWith("dc") && !f.name.endsWith(".part") && System.currentTimeMillis() - f.lastModified() > 10 * 60 * 1000L) f.delete()
         }
     }
 

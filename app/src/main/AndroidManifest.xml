@@ -42,6 +42,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
         <receiver android:name=".AlarmReceiver" android:exported="false" android:directBootAware="true" />
+        <receiver android:name=".DayCueReceiver" android:exported="false" android:directBootAware="true" />
         <receiver android:name=".BootReceiver" android:exported="true" android:directBootAware="true">
             <intent-filter>
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
@@ -52,6 +53,11 @@
         </receiver>
         <service
             android:name=".NightService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".DayCueService"
             android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />

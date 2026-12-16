@@ -32,6 +32,8 @@ class NativeBridge(private val act: Activity) {
             put("ver", try { act.packageManager.getPackageInfo(act.packageName, 0).versionName } catch (e: Exception) { "" })
             put("batt", (act.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))
             put("nextAt", Store.prefs(act).getLong("nextAt", 0L))
+            put("dayNext", Store.prefs(act).getLong("dayNext", 0L))
+            put("dayHold", DayCue.held(act))
             put("ringing", AlarmService.ringing)
             put("ringId", AlarmService.curId ?: "")
             put("count", Store.nightCount(act))
@@ -86,12 +88,18 @@ class NativeBridge(private val act: Activity) {
         return try { Store.setNight(act, JSONArray(json)) } catch (e: Exception) { "bad" }
     }
 
+    // daytime reality check cues: settings {on, start, end, lo, hi, vol, quiet:[{days,from,to}], cw, n}
+    @JavascriptInterface
+    fun setDay(json: String): String {
+        return try { DayCue.set(act, json) } catch (e: Exception) { NightService.err(act, "setDay", e); "bad" }
+    }
+
     // the night plan (cues, move settings, awake, pauses): starts or updates the night service
     @JavascriptInterface
     fun nightPlan(json: String): String {
         return try {
             JSONObject(json)
-            Store.prefs(act).edit().putString("nightPlan", json).apply()
+            Store.prefs(act).edit().putString("nightPlan", json).putLong("nightPlanAt", System.currentTimeMillis()).apply()
             val i = Intent(act, NightService::class.java).setAction(NightService.ACTION_PLAN)
             if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i) else act.startService(i)
             "ok"
