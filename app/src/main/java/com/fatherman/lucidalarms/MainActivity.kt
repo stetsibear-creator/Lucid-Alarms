@@ -54,13 +54,14 @@ class MainActivity : Activity() {
                 chooser?.onReceiveValue(null)
                 chooser = callback
                 return try {
+                    val vid = params.acceptTypes.any { it.contains("video") }
                     val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "audio/*"
-                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                        if (vid) { type = "*/*"; putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*")) } else type = "audio/*"
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
                     }
                     Reopen.grace()
-                    startActivityForResult(Intent.createChooser(intent, "Choose audio"), chooserCode)
+                    startActivityForResult(Intent.createChooser(intent, if (vid) "Choose audio or video" else "Choose audio"), chooserCode)
                     true
                 } catch (e: Exception) {
                     chooser = null

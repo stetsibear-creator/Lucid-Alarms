@@ -304,7 +304,18 @@ class NightService : Service(), SensorEventListener {
         // a mix plays the rare cue about 15% of the time
         val mix = cfg.optDouble("mix", 0.0)
         val f2 = Store.fileOf(this, "cue2")
-        val f = if (mix > 0 && f2.exists() && Math.random() < mix) f2 else Store.fileOf(this, "cue")
+        var f = if (mix > 0 && f2.exists() && Math.random() < mix) f2 else Store.fileOf(this, "cue")
+        // up to 4 cue sounds, each with its own share (a random slot is split evenly over its list)
+        val cw = cfg.optJSONArray("cw")
+        if (cw != null && cw.length() > 0) {
+            var tot = 0.0
+            for (i in 0 until cw.length()) tot += cw.optDouble(i, 0.0)
+            var r = Math.random() * tot
+            var pick = cw.length() - 1
+            for (i in 0 until cw.length()) { r -= cw.optDouble(i, 0.0); if (r <= 0) { pick = i; break } }
+            val fc = Store.fileOf(this, "cf$pick")
+            if (fc.exists()) f = fc
+        }
         if (!f.exists()) return
         try { cuePlayer?.release() } catch (e: Exception) { }
         cuePlayer = try {
