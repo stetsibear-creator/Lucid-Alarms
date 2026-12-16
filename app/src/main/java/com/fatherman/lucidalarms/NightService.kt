@@ -357,7 +357,7 @@ class NightService : Service(), SensorEventListener {
 
     // ---- notes reminder: soft chime, gentle buzz, a notification that opens Notes ----
     private fun onRemind(now: Long) {
-        if (now < ignoreUntil || now - lastRemind < 5 * 60000L || AlarmService.ringing) return
+        if (now < ignoreUntil || now - lastRemind < (cfg.optDouble("rGap", 5.0).coerceIn(1.0, 60.0) * 60000).toLong() || AlarmService.ringing) return
         lastRemind = now
         h.post {
             try { remindNow() } catch (e: Exception) { err(this, "remind", e) }

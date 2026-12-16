@@ -561,11 +561,14 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
       </div></details>
     </section>
-    <section class="card" id="remCard">
+    <section class="card hidden" id="remCard">
       <details class="sec" id="secRem"><summary id="remSum">Notes reminder</summary><div class="secin">
       <label class="chk"><input type="checkbox" id="remOn"><span>Remind me to write my dreams when I move</span></label>
       <div class="cset"><div class="row"><span class="val" id="remSensT"></span></div><input id="remSens" type="range" min="1" max="10" step="1" aria-label="What counts as movement for the notes reminder"></div>
-      <p class="note">When the phone senses you move during a sleep session, it plays a soft chime and a gentle buzz, and shows a notification. Tap it to open Notes. At most once every 5 minutes, and never in the first minute after Start. Works with the screen locked (phone app only).</p>
+      <div class="cset"><div class="row"><span class="val" id="remVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="remHear" style="flex:none">Hear it</button><input id="remVol" type="range" min="1" max="100" step="1" aria-label="Notes reminder volume" style="flex:1;min-width:0;width:auto"></div></div>
+      <div class="cset"><div class="row"><span class="val" id="remLenT"></span></div><input id="remLen" type="range" min="1" max="8" step="1" aria-label="Notes reminder chime length in seconds"></div>
+      <div class="cset"><div class="row"><span class="val" id="remGapT0"></span></div><input id="remGap" type="range" min="1" max="60" step="1" aria-label="Minutes between notes reminders"></div>
+      <p class="note">When the phone senses you move during a night with no alarms, it plays a soft chime and a gentle buzz, and shows a notification. Tap it to open Notes. Never in the first minute after Start. Works with the screen locked (phone app only).</p>
       <p class="note warnLine hidden" id="remWarn"></p>
       </div></details>
     </section>
@@ -667,6 +670,11 @@ main>p,main>h1{color:var(--textB)}
         <div class="row" style="justify-content:space-between"><b id="silT" class="csTitle">Not silent</b><span class="note" id="silMax"></span></div>
         <input id="silRange" type="range" min="0" max="900" step="1" value="0" aria-label="Silence left after movement">
         <button id="silOff" class="ghost small" style="align-self:flex-start;margin-top:6px">Movement silence: on</button>
+      </div>
+      <div id="remBox" class="hidden">
+        <b class="csTitle" id="remGapT">Reminder cooldown</b>
+        <input id="remGapNight" type="range" min="1" max="60" step="1" aria-label="Minutes between notes reminders">
+        <p class="note" style="margin-top:6px">Least time between two reminders after you move.</p>
       </div>
       <div id="notesHome"></div><div id="notesBlk" style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
         <label for="notes" class="note">Notes</label>
@@ -1116,7 +1124,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={remOn:false,remSens:4,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
+  var S={remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -2464,6 +2472,7 @@ main>p,main>h1{color:var(--textB)}
     $('cueAwake').classList.add('hidden');
     updAwake(now);csHint();
     paintHow2();
+    $('remBox').classList.toggle('hidden',!(silentNight&&S.remOn&&natRemOk));
     $('runSum').textContent=silentNight?'Cue for tonight':'Alarms are set for:';
     $('runAlarms').classList.toggle('hidden',silentNight&&(!S.cueOn||cueOffTonight));
     drawNight(now);
@@ -3556,7 +3565,7 @@ main>p,main>h1{color:var(--textB)}
   }
   var natCueOk=false,natPlanSig='',natMix=0,natRemOk=false;
   // the reminder chime: two soft high piano notes
-  function buildRem(){return build({id:'rem',name:'rem',wet:.35,make:function(b,L){nt(b,'piano',.05,84,1.4,.55);nt(b,'piano',.5,79,1.3,.45)}},2.2,.02,1,.4,false)}
+  function buildRem(v){var L=Math.max(1,Math.min(8,+S.remLen||2));return build({id:'rem',name:'rem',wet:.35,make:function(b,L){nt(b,'piano',.05,84,Math.min(1.4,L*.7),.55);nt(b,'piano',.5,79,Math.min(1.3,L*.65),.45)}},L+.2,.02,v==null?1:v,.4,false)}
   // the cue sound at full strength; the phone sets each cue's volume
   async function natSendCue(){var u=buildCue(1,cueMain()),n=await natSend('cue',u);try{URL.revokeObjectURL(u)}catch(e){}natCueOk=n>44;
     var r=cueRare();if(r&&natCueOk){var u2=buildCue(1,r),n2=await natSend('cue2',u2);try{URL.revokeObjectURL(u2)}catch(e){}natMix=n2>44?.15:0}else natMix=0;
@@ -3569,7 +3578,7 @@ main>p,main>h1{color:var(--textB)}
       train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb}).map(function(s){return [s.start,s.end]}),
       cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix,
-      remind:!!S.remOn&&natRemOk&&!practicing,rThr:MVTHR[Math.max(1,Math.min(10,Math.round(+S.remSens||4)))-1],rVol:.4};
+      remind:!!S.remOn&&natRemOk&&silentNight&&!practicing,rThr:MVTHR[Math.max(1,Math.min(10,Math.round(+S.remSens||4)))-1],rVol:Math.max(.01,Math.min(1,(+S.remVol||40)/100)),rGap:Math.max(1,Math.min(60,+S.remGap||5))};
     var j=JSON.stringify(p);if(!force&&j===natPlanSig)return;natPlanSig=j;
     var rs='';try{rs=NAT.nightPlan(j)}catch(e){rs='bridge'}if(rs!=='ok')natWarn('night:'+rs);
   }
@@ -3616,13 +3625,14 @@ main>p,main>h1{color:var(--textB)}
   $('start').onclick=async function(){
     if(starting)return;
     var noAl=!Q.length&&!S.regOn;
+    if(noAl&&!remShown){showRemCard();return}
     if(noAl&&S.cueOn&&!startMode){$('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,5000);return}
     var noCue=noAl&&startMode==='nocue';startMode='';
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(AUD.pending>0){$('audioNote').textContent='Still getting your audio from your other devices. Try again in a moment.';return}
     for(var qi=0;qi<Q.length;qi++)if(/^u_/.test(Q[qi].sound)&&!CUSTOM[Q[qi].sound]){$('audioNote').textContent='One of your alarms uses an audio file that is not on this device yet. Wait a moment, or pick another sound.';return}
     starting=true;
-    resetAll();silentNight=noAl;
+    resetAll();silentNight=noAl;remShown=false;remPaint();
     setupAudio();enableMotion();
     var isTest=(typeof TESTID!=='undefined')&&LOCUR===TESTID&&loSame(loNow(),TESTLO());
     var now=Date.now(),btn=$('start'),label=btn.textContent,list=Q.slice(),made=[];
@@ -3653,7 +3663,7 @@ main>p,main>h1{color:var(--textB)}
       }
       battStart=natBatt();
       if(natOn){btn.textContent='Saving the dream cue to the phone...';await natSendCue();
-        if(S.remOn){var ru=buildRem();natRemOk=(await natSend('remind',ru))>44;try{URL.revokeObjectURL(ru)}catch(e){}}
+        if(S.remOn&&silentNight){var ru=buildRem();natRemOk=(await natSend('remind',ru))>44;try{URL.revokeObjectURL(ru)}catch(e){}}
       }
     }
     btn.textContent=label;btn.disabled=false;starting=false;
@@ -3982,17 +3992,36 @@ main>p,main>h1{color:var(--textB)}
   })});
   paintSens();
   // ---------- notes reminder ----------
+  var remShown=false;
   function remPaint(){
     var k=Math.max(1,Math.min(10,Math.round(+S.remSens||4)));
     $('remOn').checked=!!S.remOn;if(document.activeElement!==$('remSens'))$('remSens').value=k;
     $('remSensT').textContent='What counts as movement: '+k+' of 10 ('+(k<=3?'only big moves':k<=7?'rolling over':'tiny moves')+')';
     $('remSum').textContent='Notes reminder ('+(S.remOn?'on':'off')+')';
+    if(Q.length||S.regOn)remShown=false;
+    $('remCard').classList.toggle('hidden',!remShown);
+    var rv=Math.max(1,Math.min(100,+S.remVol||40)),rl=Math.max(1,Math.min(8,+S.remLen||2)),rg=Math.max(1,Math.min(60,+S.remGap||5));
+    if(document.activeElement!==$('remVol'))$('remVol').value=rv;if(document.activeElement!==$('remLen'))$('remLen').value=rl;if(document.activeElement!==$('remGap'))$('remGap').value=rg;
+    $('remVolT').textContent='Reminder volume: '+rv+'%';$('remLenT').textContent='Chime length: '+rl+' s';$('remGapT0').textContent='Wait between reminders: '+rg+' min';
+    var nb=$('remGapNight');if(nb){if(document.activeElement!==nb)nb.value=rg;$('remGapT').textContent='Reminder cooldown: '+rg+' min'}
     var what=[];if(Q.length)what.push('DEILD alarms');if(S.regOn)what.push('a WBTB alarm');if(S.cueOn)what.push('dream cues');
-    var w=S.remOn&&what.length?'Warning: the notes reminder is on while '+what.join(', ').replace(/, ([^,]*)$/,' and $1')+(what.length===1&&what[0]==='a WBTB alarm'?' is':' are')+' set. Its chime and buzz could wake you fully after an alarm or cue.':'';
+    var w=remShown&&S.remOn&&what.length?'Warning: the notes reminder is on while '+what.join(', ').replace(/, ([^,]*)$/,' and $1')+(what.length===1&&what[0]==='a WBTB alarm'?' is':' are')+' set. Its chime and buzz could wake you fully after an alarm or cue.':'';
     ['remWarn','remStartWarn'].forEach(function(id){var e=$(id);e.textContent=w;e.classList.toggle('hidden',!w)});
   }
   $('remOn').onchange=function(){S.remOn=this.checked;touched=true;save();remPaint()};
   $('remSens').oninput=function(){S.remSens=+this.value;touched=true;save();remPaint()};
+  $('remVol').oninput=function(){S.remVol=+this.value;touched=true;save();remPaint()};
+  $('remLen').oninput=function(){S.remLen=+this.value;touched=true;save();remPaint()};
+  $('remGap').oninput=function(){S.remGap=+this.value;touched=true;save();remPaint()};
+  $('remGapNight').oninput=function(){S.remGap=+this.value;touched=true;save();remPaint();if(typeof natPlan==='function')natPlan(false)};
+  $('remHear').onclick=function(){try{prevPlay(buildRem(Math.max(.01,Math.min(1,(+S.remVol||40)/100))))}catch(e){}};
+  function showRemCard(){
+    remShown=true;remPaint();var d=$('secRem');d.open=true;
+    setTimeout(function(){
+      try{d.scrollIntoView({block:'center'})}catch(e){}
+      d.classList.remove('hlMain','hlSub');void d.offsetWidth;d.classList.add('hlMain');setTimeout(function(){d.classList.remove('hlMain')},2600);
+    },450);
+  }
   try{if(localStorage.getItem('deild_sec_secRem')==='1')$('secRem').open=true}catch(e){}
   $('secRem').addEventListener('toggle',function(){try{localStorage.setItem('deild_sec_secRem',$('secRem').open?'1':'0')}catch(e){}});
   remPaint();
