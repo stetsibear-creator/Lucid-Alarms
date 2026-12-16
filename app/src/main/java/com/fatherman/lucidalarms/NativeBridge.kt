@@ -196,7 +196,22 @@ class NativeBridge(private val act: Activity) {
     @JavascriptInterface
     fun nightEnd() {
         Store.prefs(act).edit().putString("natSess", "[]").putLong("silUntil", 0L).putBoolean("nAwake", false).putString("nightPlan", "{}").apply()
+        if (Store.prefs(act).getBoolean("keepOn", false)) { keepService(NightService.ACTION_RESET); return }
         if (NightService.running) try { act.stopService(Intent(act, NightService::class.java)) } catch (e: Exception) { }
+    }
+
+    // the whole sleep session (Start until All finished): the service and its notification stay on
+    @JavascriptInterface
+    fun setKeep(on: Boolean) {
+        Store.prefs(act).edit().putBoolean("keepOn", on).apply()
+        if (on || NightService.running) keepService(NightService.ACTION_KEEP)
+    }
+
+    private fun keepService(action: String) {
+        try {
+            val i = Intent(act, NightService::class.java).setAction(action)
+            if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i) else act.startService(i)
+        } catch (e: Exception) { NightService.err(act, "keep", e) }
     }
 
     // what rang / ended / was skipped since the last call

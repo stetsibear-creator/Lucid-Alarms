@@ -35,6 +35,8 @@ import kotlin.math.sqrt
 class NightService : Service(), SensorEventListener {
     companion object {
         const val ACTION_PLAN = "com.fatherman.lucidalarms.PLAN"
+        const val ACTION_RESET = "com.fatherman.lucidalarms.RESET"
+        const val ACTION_KEEP = "com.fatherman.lucidalarms.KEEP"
         const val CH = "night"
         const val NID = 8
         @Volatile var running = false
@@ -90,6 +92,10 @@ class NightService : Service(), SensorEventListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         try { goForeground() } catch (e: Exception) { err(this, "start", e) }
         try { init() } catch (e: Exception) { err(this, "init", e) }
+        // the night was ended but the dream notes screen is still open: forget the night, keep running
+        if (intent?.action == ACTION_RESET) { sessions.clear(); saveSessions(); silentUntil = 0L; coGap = 0 }
+        // the phone restarted this service after the app was closed: keep reopening the app if that is on
+        if (intent == null) try { if (Store.prefs(this).getBoolean("lockOn", false)) Reopen.hidden(applicationContext) } catch (e: Exception) { err(this, "sticky", e) }
         try { applyPlan() } catch (e: Exception) { err(this, "plan", e) }
         return START_STICKY
     }
@@ -114,22 +120,45 @@ class NightService : Service(), SensorEventListener {
         }
     }
 
+    // swiping the app away in the recent apps screen: the night keeps running and the app comes back
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        try { if (Store.prefs(this).getBoolean("lockOn", false)) Reopen.hidden(applicationContext) } catch (e: Exception) { err(this, "taskRemoved", e) }
+    }
+
+    private fun keepOn() = Store.prefs(this).getBoolean("keepOn", false)
+
+    private fun note(): Notification {
+        val open = PendingIntent.getActivity(this, 6, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        return Notification.Builder(this, CH)
+            .setSmallIcon(R.drawable.ic_fg)
+            .setContentTitle("Lucid Alarms is on")
+            .setContentText("Your sleep session is still running. Tap to go back to it.")
+            .setOngoing(true)
+            .setContentIntent(open)
+            .build()
+    }
+
+    // newer Android lets you swipe this notification away: put it back
+    private var lastNoteCheck = 0L
+    private fun noteBack(now: Long) {
+        if (now - lastNoteCheck < 15000) return
+        lastNoteCheck = now
+        try {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.activeNotifications.none { it.id == NID }) nm.notify(NID, note())
+        } catch (e: Exception) { }
+    }
+
     private fun goForeground() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(CH) == null) {
             val ch = NotificationChannel(CH, "Night running", NotificationManager.IMPORTANCE_LOW)
             ch.setSound(null, null); ch.setShowBadge(false)
-            ch.description = "Shows while alarms or dream cues are set"
+            ch.description = "Shows while a sleep session is running"
             nm.createNotificationChannel(ch)
         }
-        val open = PendingIntent.getActivity(this, 6, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = Notification.Builder(this, CH)
-            .setSmallIcon(R.drawable.ic_fg)
-            .setContentTitle("Lucid Alarms")
-            .setContentText("Alarms and dream cues are set")
-            .setOngoing(true)
-            .setContentIntent(open)
-            .build()
+        val n = note()
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(NID, n)
     }
@@ -192,6 +221,7 @@ class NightService : Service(), SensorEventListener {
     private val tick = object : Runnable {
         override fun run() {
             try { step(System.currentTimeMillis()) } catch (e: Exception) { err(this@NightService, "tick", e) }
+            if (running) noteBack(System.currentTimeMillis())
             if (running) h.postDelayed(this, 1000)
         }
     }
@@ -262,7 +292,7 @@ class NightService : Service(), SensorEventListener {
         // nothing left to do tonight: stop to save battery
         val trainLeft = (0 until tr.length()).any { tr.getLong(it) > now }
         val sessLeft = sessions.any { it.end > now }
-        if (!ring && !awake && !trainLeft && !sessLeft && Store.nightCount(this) == 0 && !p.optBoolean("remind", false)) end()
+        if (!ring && !awake && !trainLeft && !sessLeft && Store.nightCount(this) == 0 && !p.optBoolean("remind", false) && !keepOn()) end()
     }
 
     // the cue file is made by the page at full strength; volume here matches the page (strength x strength)

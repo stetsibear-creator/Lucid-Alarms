@@ -91,7 +91,7 @@ a.ext{color:inherit;text-decoration:underline dotted}
 #enText:focus{outline:none;border-color:var(--accent)}
 #endNotes .enBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #endNotes .enBtns button{width:100%}
-#endNotes #enClose{width:100%;padding:20px;font-size:20px;margin-top:20px;background:#34c77b;color:#06210f}
+#endNotes #enClose{width:100%;padding:20px;font-size:20px;margin-top:20px;background:#34c77b;color:#06210f}#endNotes #enClose.enSure{background:#e0354a;color:#fff}
 #endNotes #enNote{min-height:1.2em;margin:0;font-size:13px}
 #extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 #extAsk .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
@@ -3664,7 +3664,7 @@ main>p,main>h1{color:var(--textB)}
     if(noCue){cueOffTonight=true;$('cueOffTonight').checked=true;paintNightVol()}
     if(isTest&&TR){var tt0=Date.now();TR.events=[5,15,25,35,45].map(function(x,n){return {at:tt0+x*1000,kind:'cue',n:n+1}});TR.total=5;TR.end=tt0+55000}
     shakeIgnoreUntil=Date.now()+60000;testRun=isTest;
-    active=true;lastTick=Date.now();pauses=[];hides=[];keepAwake();upd();saveLive();tick=setInterval(upd,250);lockSet(true);
+    active=true;lastTick=Date.now();pauses=[];hides=[];keepAwake();upd();saveLive();tick=setInterval(upd,250);keepSet(true);lockSet(true);
   };
   [['add','add'],['addSug','sug'],['start','start'],['regAdd','reg']].forEach(function(pr){
     var el=$(pr[0]),orig=el.onclick;
@@ -3696,9 +3696,11 @@ main>p,main>h1{color:var(--textB)}
     if(f>0)endRaf=requestAnimationFrame(endRingDraw);
   }
   function lockOn(){try{return localStorage.getItem('lucid_lock')==='1'}catch(e){return false}}
-  function lockSync(){var on=lockOn();$('lockStop').classList.toggle('hidden',!on);if(NAT&&NAT.setLock){try{NAT.setLock(on,+S.reopenSec||50)}catch(e){}}}
+  function keepOnS(){try{return localStorage.getItem('lucid_keep')==='1'}catch(e){return false}}
+  function keepSet(on){try{localStorage.setItem('lucid_keep',on?'1':'0')}catch(e){}if(NAT&&NAT.setKeep){try{NAT.setKeep(!!on)}catch(e){}}lockSync()}
+  function lockSync(){var on=lockOn(),b=$('lockStop');b.classList.toggle('hidden',!(on||keepOnS()));b.textContent=on?'Stop reopening the app':'Turn reopening back on';if(NAT&&NAT.setLock){try{NAT.setLock(on,+S.reopenSec||50)}catch(e){}}}
   function lockSet(on){try{localStorage.setItem('lucid_lock',on?'1':'0')}catch(e){}lockSync()}
-  $('lockStop').onclick=function(){lockSet(false)};
+  $('lockStop').onclick=function(){lockSet(!lockOn())};
   var RSV=[1];for(var rv=5;rv<=180;rv+=5)RSV.push(rv);
 
   /* ---- color settings (step 6) ---- */
@@ -3777,16 +3779,24 @@ main>p,main>h1{color:var(--textB)}
   $('enStart').onclick=endTimerStart;$('enStop').onclick=endTimerStop;
   function openEndNotes(){
     try{localStorage.setItem('lucid_endnotes','1');$('enText').value=localStorage.getItem('lucid_endtext')||''}catch(e){}
-    endTimerStop();$('enNote').textContent='';paintEnPre();
+    endTimerStop();$('enNote').textContent='';paintEnPre();enSureOff();
+    if(keepOnS()&&!lockOn())lockSet(true);
     $('endNotes').classList.remove('hidden');document.body.style.overflow='hidden';
   }
   function closeEndNotes(){
     endTimerStop();var t=$('enText').value.trim();if(t)addNoteText(t);
     $('enText').value='';try{localStorage.removeItem('lucid_endtext');localStorage.removeItem('lucid_endnotes')}catch(e){}
     $('endNotes').classList.add('hidden');document.body.style.overflow='';window.scrollTo(0,0);
-    lockSet(false);
+    lockSet(false);keepSet(false);
   }
-  $('enClose').onclick=closeEndNotes;
+  // All finished: the first tap asks, the second tap ends
+  var enSureT=0;
+  function enSureOff(){clearTimeout(enSureT);enSureT=0;var b=$('enClose');b.classList.remove('enSure');b.textContent='All finished'}
+  $('enClose').onclick=function(){
+    var b=$('enClose');
+    if(!enSureT){b.classList.add('enSure');b.textContent='Done recollecting dreams?';enSureT=setTimeout(enSureOff,5000);return}
+    enSureOff();closeEndNotes();
+  };
   var clrT=0;$('enClear').onclick=function(){var b=this;if(!$('enText').value){$('enNote').textContent='Nothing to clear.';return}
     if(!clrT){b.textContent='Tap again to clear';clrT=setTimeout(function(){clrT=0;b.textContent='Clear'},3000);return}
     clearTimeout(clrT);clrT=0;b.textContent='Clear';$('enText').value='';try{localStorage.removeItem('lucid_endtext')}catch(e){}$('enNote').textContent='Cleared.'};
@@ -3806,7 +3816,7 @@ main>p,main>h1{color:var(--textB)}
     inp.addEventListener('change',function(){var v=parseInt(inp.value);if(isNaN(v)||v<1){inp.value=S.enPre[k];return}v=Math.min(180,v);S.enPre[k]=v;inp.value=v;save();$('enMin').value=v;paintEnPre()});
   })(enPs[ei],ei);
   $('enMin').addEventListener('input',paintEnPre);
-  paintEnPre();lockSync();
+  paintEnPre();if(keepOnS()&&NAT&&NAT.setKeep){try{NAT.setKeep(true)}catch(e){}}lockSync();
   try{if(localStorage.getItem('lucid_endnotes')==='1')openEndNotes()}catch(e){}
   $('stop').onclick=function(){
     if(testing){resetAll();return}
