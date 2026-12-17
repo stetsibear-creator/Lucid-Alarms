@@ -96,6 +96,7 @@ a.ext{color:inherit;text-decoration:underline dotted}
 #extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 #extAsk .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
 #noteLog>summary,#signBox>summary{font-size:16px}
+#noteLog:not([open])+#hnTog{margin-top:-11px}
 #cantSleep>summary{font-weight:800}
 .stayWrap{position:relative;padding-bottom:30px}
 .stayMk{position:absolute;top:30px;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translateX(-50%);font-size:11px;color:var(--muted);line-height:1;pointer-events:none}
@@ -398,7 +399,7 @@ main>p,main>h1{color:var(--textB)}
         <summary id="noteSum">Notes</summary>
         <div id="noteList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
       </details>
-      <button class="ghost small" id="hnTog" aria-expanded="false" style="margin-top:10px">Write a note</button>
+      <button class="ghost small" id="hnTog" aria-expanded="false" style="padding:7px 13px;font-size:13.5px;min-width:0">Write a note</button>
       <div id="hnBox" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
         <textarea id="hnText" rows="3" maxlength="20000" placeholder="Write anything here, like a dream you remember." aria-label="New note"></textarea>
         <div class="row" style="flex-wrap:wrap"><button id="hnSend">Send</button><button id="hnClose" class="ghost">Close</button></div>
