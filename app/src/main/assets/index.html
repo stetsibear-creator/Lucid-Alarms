@@ -290,7 +290,7 @@ button:disabled{opacity:.5;cursor:default}
 .rk{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-weight:400;padding:10px;border-radius:12px;font-size:15px;text-align:left}
 .rk b{width:18px;font-weight:600}
 .rk .hr{min-width:86px;font-weight:600}
-.ckset{border:1px solid rgba(190,198,230,.18);border-radius:12px;padding:12px;gap:10px}.ckT{font-weight:600}.ckT span{font-size:16px}.ckset.off>*:not(.ckT){opacity:.4}.cueTop{display:flex;gap:22px;flex-wrap:wrap}.cuegrp{display:flex;flex-direction:column;gap:24px}#tcBox{gap:14px}#cueCommon .cset{margin:0}.rkRange{display:flex;flex-direction:column;gap:4px;margin-top:12px}.rkGo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff!important;box-shadow:none!important;padding:10px 12px;font-size:16px;margin-top:2px}.rkRestore{align-self:center;font-size:12px!important;padding:2px 10px!important;min-height:0!important;min-width:0!important;opacity:.85}#tcTimeRow{flex-wrap:nowrap!important;gap:6px;white-space:nowrap}#tcTimeRow input{width:50px;min-width:0;padding:10px 2px;text-align:center;flex:none}#tcTimeRow span{font-size:15px}.rkRow{display:flex;gap:6px;align-items:stretch}.rkRow .rk{flex:1;min-width:0}.rkRow>button.small{min-width:0;padding:6px 10px;font-size:14px}
+#cueSnds .cList{gap:8px!important}.cueRow{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);position:relative;background:var(--bg2,transparent)}.cueRow.rc{border-color:rgba(95,224,207,.45)}.cueRow.rc .nm{color:#5fe0cf}.cueRow.on{background:rgba(127,140,255,.09)}.cueRow .cTop{display:flex;align-items:center;gap:6px}.cueRow .cUse{flex:1;min-width:0;font-size:15px;gap:8px}.cueRow .cUse .nm{overflow-wrap:anywhere}.cueRow .cRenIn{flex:1;min-width:0}.cLen{font-size:13px;color:var(--muted);flex:none;align-self:center}.cLen.warn{color:#ffd166}.cLen.bad{color:#ff7b7b}.cueRow .acts{display:flex;gap:4px 14px;flex-wrap:wrap;padding-left:58px}.cueRow button.lnk{background:none;border:0;color:var(--accT);padding:4px 0;font-size:14px;min-width:0;border-radius:6px}.cueRow .cShare{gap:10px;align-items:center;padding-left:58px}.cueRow .cShare input{flex:1;min-width:0;width:auto}.cueRow.dragging{opacity:.85;z-index:5}.cueRow.drop-before{box-shadow:0 -4px 0 var(--accent)}.cueRow.drop-after{box-shadow:0 4px 0 var(--accent)}.cueRow button.star{background:transparent;border:0;padding:0 2px;min-width:0;font-size:22px;line-height:1;color:var(--muted)}.cHear{flex:none;padding:6px 10px!important}.ckset{border:1px solid rgba(190,198,230,.18);border-radius:12px;padding:12px;gap:10px}.ckT{font-weight:600}.ckT span{font-size:16px}.ckset.off>*:not(.ckT){opacity:.4}.cueTop{display:flex;gap:22px;flex-wrap:wrap}.cuegrp{display:flex;flex-direction:column;gap:24px}#tcBox{gap:14px}#cueCommon .cset{margin:0}.rkRange{display:flex;flex-direction:column;gap:4px;margin-top:12px}.rkGo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff!important;box-shadow:none!important;padding:10px 12px;font-size:16px;margin-top:2px}.rkRestore{align-self:center;font-size:12px!important;padding:2px 10px!important;min-height:0!important;min-width:0!important;opacity:.85}#tcTimeRow{flex-wrap:nowrap!important;gap:6px;white-space:nowrap}#tcTimeRow input{width:50px;min-width:0;padding:10px 2px;text-align:center;flex:none}#tcTimeRow span{font-size:15px}.rkRow{display:flex;gap:6px;align-items:stretch}.rkRow .rk{flex:1;min-width:0}.rkRow>button.small{min-width:0;padding:6px 10px;font-size:14px}
 .rkEd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border:1px dashed var(--line);border-radius:12px}.rkEd input{width:64px;font-size:18px;padding:6px 8px}.rkEd button.small{min-width:0;padding:6px 10px;font-size:14px}
 .rk .bar{flex:1;height:12px;background:#222a4d;border-radius:6px;overflow:hidden}
 .rk .bar i{display:block;height:100%;border-radius:6px}
@@ -340,6 +340,8 @@ main>p,main>h1{color:var(--textB)}
     <div class="cset"><div class="row" style="justify-content:space-between;align-items:center"><span class="val" id="trimST"></span><span><button class="ghost small trimN" data-tn="s,-0.1" aria-label="Start 0.1 s earlier">&#9664;</button> <button class="ghost small trimN" data-tn="s,0.1" aria-label="Start 0.1 s later">&#9654;</button></span></div><input id="trimS" type="range" min="0" max="10" step="0.1" aria-label="Where the cue starts"></div>
     <div class="cset"><div class="row" style="justify-content:space-between;align-items:center"><span class="val" id="trimET"></span><span><button class="ghost small trimN" data-tn="e,-0.1" aria-label="End 0.1 s earlier">&#9664;</button> <button class="ghost small trimN" data-tn="e,0.1" aria-label="End 0.1 s later">&#9654;</button></span></div><input id="trimE" type="range" min="0" max="10" step="0.1" aria-label="Where the cue ends"></div>
     <p class="val" id="trimLen" style="margin:0"></p>
+    <p class="note warnLine" id="trimWarn" style="margin:0"></p>
+    <button id="trimExt" class="ghost small">Allow longer than 7 s</button>
     <div class="row" style="gap:10px;align-items:center"><label class="note" for="trimName" style="flex:none">Name</label><input type="text" id="trimName" class="signNew" maxlength="30" aria-label="Cue name"></div>
     <button id="trimPlay" class="ghost">Play this part</button>
     <div class="row" style="gap:10px"><button id="trimSave">Save cue</button><button id="trimCancel" class="ghost">Cancel</button></div>
@@ -408,6 +410,7 @@ main>p,main>h1{color:var(--textB)}
       <p class="note">Every time you hear it, do a reality check. The same teal sounds can play in your dream cues at night, so the habit carries into dreams. It uses the teal sounds in the Dream cue sound list (all 4 built-in ones if you picked none), in the shares you set there. Phone app only.</p>
       <div class="cset"><b class="note">Active hours, every day</b><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">From</span><input type="time" id="dcStart" aria-label="Daytime cues start at"></div><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">Until</span><input type="time" id="dcEnd" aria-label="Daytime cues stop at"></div></div>
       <div class="cset"><div class="row"><span class="val" id="dcGapT"></span></div><div class="note">Shortest gap</div><input id="dcLo" type="range" min="1" max="240" step="1" aria-label="Shortest minutes between daytime cues"><div class="note">Longest gap</div><input id="dcHi" type="range" min="1" max="240" step="1" aria-label="Longest minutes between daytime cues"></div>
+      <p class="note" id="dcSndT" style="margin:0"></p>
       <div class="cset"><div class="row"><span class="val" id="dcVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="dcHear" style="flex:none">Hear it</button><input id="dcVol" type="range" min="1" max="100" step="1" aria-label="Daytime cue volume" style="flex:1;min-width:0;width:auto"></div></div>
       <div class="cset"><b class="note">Quiet times: no cue on these days and hours</b><div id="dcQ" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div><button class="ghost small" id="dcQAdd" style="margin-top:6px">Add a quiet time</button><p class="note" style="margin:6px 0 0">Same start and end = the whole day. Ends after midnight (like 22:00 to 06:00) works too.</p></div>
       <p class="note" id="dcStat"></p>
@@ -573,7 +576,7 @@ main>p,main>h1{color:var(--textB)}
       </div>
       <div class="cset">
         <div class="row"><span class="val" id="cueVolT"></span></div>
-        <div class="row" style="gap:12px"><button class="ghost small" id="cueTest" style="flex:none">Hear the cue</button><input id="cueVol" type="range" min="1" max="100" step="1" aria-label="Cue volume" style="flex:1;min-width:0;width:auto"></div>
+        <div class="row" style="gap:12px"><input id="cueVol" type="range" min="1" max="100" step="1" aria-label="Cue volume" style="flex:1;min-width:0;width:auto"></div>
       </div>
       </div>
       <div class="cset hidden">
@@ -586,13 +589,12 @@ main>p,main>h1{color:var(--textB)}
       </div>
       <div class="hidden"><select id="cueTune" aria-label="Cue sound"></select></div>
       <details class="sec" id="secCueSnd"><summary>Cue sounds</summary><div class="secin">
-      <div class="cueSnd">
-        <p class="note" style="margin:4px 0 0">Up to 8. Each one has its own share of the cues; the shares always add up to 100%. Moving one evens out the rest. <span style="color:#5fe0cf">Teal = reality check sounds</span> (the same sounds the daytime reality check cue will use).</p>
-        <div id="cueSlots"></div>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="ghost small" id="cueSlotAdd">Add a sound</button><button class="ghost small rcBtn" id="cueSlotAddRc">Add a reality check sound</button><button class="ghost small" id="ownCueAdd">Add my own cue</button><button class="ghost small rcBtn" id="ownCueAddRc">Add my own reality check cue</button><input id="ownCueFile" type="file" accept="audio/*,video/*" style="display:none"></div>
+      <div class="cueSnd" id="cueSnds">
+        <p class="note" style="margin:4px 0 0">Tick up to 8. Each ticked sound gets a share of the cues (the shares add up to 100%; moving one evens out the rest). <span style="color:#5fe0cf">Teal = reality check sounds</span>: ticked ones also play at night, and the daytime reality check card uses them. Recommended length: under 4 s (limit 7 s).</p>
+        <details class="sec" id="cueRegBox"><summary id="cueRegSum">Regular cue sounds</summary><div class="secin cList" id="cueRegList"></div></details>
+        <details class="sec" id="cueRcBox"><summary id="cueRcSum">Reality check sounds</summary><div class="secin cList" id="cueRcList"></div></details>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="ghost small" id="ownCueAdd">Add my own cue</button><button class="ghost small rcBtn" id="ownCueAddRc">Add my own reality check cue</button><input id="ownCueFile" type="file" accept="audio/*,video/*" style="display:none"></div>
         <p class="note" id="ownCueNote" style="margin:0"></p>
-        <div id="cueRndBox" class="hidden"><b class="note">Random picks one of these each time:</b><div id="cueRndList"></div></div>
-        <div id="ownCueBox" class="hidden"><b class="note">My own cues</b><div id="ownCueList"></div></div>
       </div>
       <div id="cueMixRow" class="hidden" style="display:none!important"><div class="row" style="align-items:center;gap:10px"><label class="note" for="cueMixMain" style="flex:none">Main cue (85%)</label><select id="cueMixMain" aria-label="Main cue, 85 percent" style="flex:1;min-width:0"></select></div><div class="row" style="align-items:center;gap:10px"><label class="note" for="cueMixRare" style="flex:none">Rare cue (15%)</label><select id="cueMixRare" aria-label="Rare cue, 15 percent" style="flex:1;min-width:0"></select></div></div>
       <details class="src"><summary>Bowl sound credits</summary><p>Singing bowl recordings from Freesound, trimmed and faded: <a href="#" class="ext" data-url="https://freesound.org/s/116315" data-what="the Freesound page of the big low bowl">big low bowl</a> by Garuda1982 (<a href="#" class="ext" data-url="https://creativecommons.org/publicdomain/zero/1.0/" data-what="the CC0 license page">CC0</a>); <a href="#" class="ext" data-url="https://freesound.org/people/Benboncan/sounds/80578/" data-what="the Freesound page of the Nepalese bowl">Nepalese bowl</a> by Benboncan, <a href="#" class="ext" data-url="https://freesound.org/s/122650" data-what="the Freesound page of the small titanium bowl">small titanium bowl</a> and <a href="#" class="ext" data-url="https://freesound.org/s/129219" data-what="the Freesound page of the crystal bowl">crystal bowl</a> by juskiddink (<a href="#" class="ext" data-url="https://creativecommons.org/licenses/by/4.0/" data-what="the CC BY 4.0 license page">CC BY 4.0</a>); <a href="#" class="ext" data-url="https://bigsoundbank.com/tibetan-bowl-struck-s1110.html" data-what="the BigSoundBank page of the stick tap bowl">bright stick tap</a> from BigSoundBank; <a href="#" class="ext" data-url="https://freesound.org/s/417116" data-what="the Freesound page of the deep bowl hit">deep single hit</a> by dersinnsspace, and the deepest hit is the same recording lowered (both <a href="#" class="ext" data-url="https://creativecommons.org/publicdomain/zero/1.0/" data-what="the CC0 license page">CC0</a>). <a href="#" class="ext" data-url="https://freesound.org/s/365416" data-what="the Freesound page of the clear ring bowl">clear ring</a> (two strikes) by RutgerMuller (CC0). All trimmed, softened and leveled.</p></details>
@@ -1173,7 +1175,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -2676,7 +2678,7 @@ main>p,main>h1{color:var(--textB)}
   // the bowl recordings ship with the app (assets/cues), 22050 Hz mono, already trimmed and faded
   Object.keys(BOWLF).forEach(function(k){
     try{fetch('cues/bowl_'+BOWLF[k]+'.wav').then(function(r){return r.arrayBuffer()}).then(function(ab){
-      var v=new DataView(ab),n=(ab.byteLength-44)>>1,f=new Float32Array(n);for(var i=0;i<n;i++)f[i]=v.getInt16(44+i*2,true)/32768;BOWL[k]=f;
+      var v=new DataView(ab),n=(ab.byteLength-44)>>1,f=new Float32Array(n);for(var i=0;i<n;i++)f[i]=v.getInt16(44+i*2,true)/32768;BOWL[k]=f;if(typeof cueSlotsPaint==='function')cueSlotsPaint();
     }).catch(function(){})}catch(e){}
   });
   // reality check sounds: 4 built in (made here), bright and short so they feel different from the dream cues
@@ -2694,20 +2696,20 @@ main>p,main>h1{color:var(--textB)}
     return b;
   }
   Object.keys(RCNAME).forEach(function(k){RCS[k]=rcMake(k)});
-  function isRc(id){return !!RCNAME[id]||!!(typeof OWN!=='undefined'&&OWN[id]&&OWN[id].rc)}
+  function isRc(id){if(typeof OWN!=='undefined'&&OWN[id])return !!OWN[id].rc;if(S.cueKind&&typeof S.cueKind[id]==='boolean')return S.cueKind[id];return !!RCNAME[id]}
   function okCue(id){return id==='A'||id==='B'||!!BOWLF[id]||!!RCS[id]||!!(typeof OWN!=='undefined'&&OWN[id])}
 
   // ---------- up to 4 cue sounds, a random slot, and my own cues ----------
-  var OWN={},ownDel='',ownLoaded=false,OWNMAX=10,ownRcNext=false;
+  var OWN={},ownDel='',ownLoaded=false,OWNMAX=7,OWNREC=4,OWNHARD=30,RAWMAX=300,ownRcNext=false,ownVer=0;
   function ownDB(cb){try{var rq=indexedDB.open('lucid_cues',1);rq.onupgradeneeded=function(){rq.result.createObjectStore('c',{keyPath:'id'})};rq.onsuccess=function(){cb(rq.result)};rq.onerror=function(){cb(null)}}catch(e){cb(null)}}
-  function ownLoad(){ownDB(function(db){if(!db){ownLoaded=true;return}try{var r=db.transaction('c','readonly').objectStore('c').getAll();r.onsuccess=function(){(r.result||[]).forEach(function(x){if(x&&x.id&&x.pcm)OWN[x.id]={name:String(x.name||'My cue'),rc:!!x.rc,pcm:x.pcm instanceof Float32Array?x.pcm:new Float32Array(x.pcm)}});ownLoaded=true;cueSlotsPaint();if(typeof dcSyncSoon==='function')dcSyncSoon()};r.onerror=function(){ownLoaded=true}}catch(e){ownLoaded=true}})}
+  function ownLoad(){ownDB(function(db){if(!db){ownLoaded=true;return}try{var r=db.transaction('c','readonly').objectStore('c').getAll();r.onsuccess=function(){(r.result||[]).forEach(function(x){if(x&&x.id&&x.pcm)OWN[x.id]={name:String(x.name||'My cue'),rc:!!x.rc,pcm:x.pcm instanceof Float32Array?x.pcm:new Float32Array(x.pcm),raw:x.raw||null,s:typeof x.s==='number'?x.s:0,e:typeof x.e==='number'?x.e:null}});ownLoaded=true;cueSlotsPaint();if(typeof dcSyncSoon==='function')dcSyncSoon()};r.onerror=function(){ownLoaded=true}}catch(e){ownLoaded=true}})}
   function ownPut(id,rec,cb){ownDB(function(db){if(!db)return cb(false);try{var tx=db.transaction('c','readwrite');tx.objectStore('c').put(rec);tx.oncomplete=function(){cb(true)};tx.onerror=function(){cb(false)};tx.onabort=function(){cb(false)}}catch(e){cb(false)}})}
   function ownRm(id){ownDB(function(db){if(!db)return;try{db.transaction('c','readwrite').objectStore('c').delete(id)}catch(e){}})}
-  function cueOpts(){return CUE_OPTS.concat(Object.keys(RCNAME).map(function(id){return [id,'Reality check: '+RCNAME[id],true]})).concat(Object.keys(OWN).map(function(id){return [id,(OWN[id].rc?'My reality check cue: ':'My cue: ')+OWN[id].name,!!OWN[id].rc]}))}
+  function cueOpts(){return cueAllIds().map(function(id){return [id,cueName(id),isRc(id)]})}
   function cueNm(id){if(id==='rnd')return 'Random from my list';var o=cueOpts().filter(function(x){return x[0]===id})[0];return o?o[1]:'My cue'}
   function slotsFrom(t,m,r){if(t==='mix')return [{id:okCue(m)?m:'A',p:85},{id:okCue(r)?r:'bm',p:15}];return [{id:(t&&(okCue(t)||/^oc_/.test(t)))?t:'A',p:100}]}
   var RNDDEF=['A','B','bm'];
-  function cleanSlots(a){if(!Array.isArray(a)||!a.length)return [{id:'A',p:100}];var o=a.slice(0,8).filter(function(s){return s&&typeof s.id==='string'}).map(function(s){return {id:s.id,p:Math.max(0,Math.round(+s.p||0))}});if(!o.length)return [{id:'A',p:100}];var t=0;o.forEach(function(s){t+=s.p});if(t<=0){o.forEach(function(s){s.p=Math.floor(100/o.length)});t=o.length*Math.floor(100/o.length)}if(t!==100){var k=100/t;o.forEach(function(s){s.p=Math.round(s.p*k)});var t2=0;o.forEach(function(s){t2+=s.p});o[0].p+=100-t2}return o}
+  function cleanSlots(a){if(!Array.isArray(a)||!a.length)return [{id:'A',p:100}];var mx=[],mm={};a.forEach(function(s){if(!s||typeof s.id!=='string')return;if(s.id==='rnd'){var l=(S.cueRnd||RNDDEF).filter(function(x){return typeof x==='string'&&(okCue(x)||/^oc_/.test(x))});if(!l.length)l=RNDDEF.slice();l.forEach(function(id){mx.push({id:id,p:(+s.p||0)/l.length})})}else mx.push({id:s.id,p:+s.p||0})});a=[];mx.forEach(function(s){if(mm[s.id])mm[s.id].p+=s.p;else{mm[s.id]={id:s.id,p:s.p};a.push(mm[s.id])}});if(!a.length)return [{id:'A',p:100}];var o=a.slice(0,8).filter(function(s){return s&&typeof s.id==='string'}).map(function(s){return {id:s.id,p:Math.max(0,Math.round(+s.p||0))}});if(!o.length)return [{id:'A',p:100}];var t=0;o.forEach(function(s){t+=s.p});if(t<=0){o.forEach(function(s){s.p=Math.floor(100/o.length)});t=o.length*Math.floor(100/o.length)}if(t!==100){var k=100/t;o.forEach(function(s){s.p=Math.round(s.p*k)});var t2=0;o.forEach(function(s){t2+=s.p});o[0].p+=100-t2}return o}
   if(!Array.isArray(S.cueSlots))S.cueSlots=slotsFrom(S.cueTune,S.cueMixMain,S.cueMixRare);
   S.cueSlots=cleanSlots(S.cueSlots);
   if(!Array.isArray(S.cueRnd))S.cueRnd=RNDDEF.slice();
@@ -3083,30 +3085,39 @@ main>p,main>h1{color:var(--textB)}
   $('cueMixMain').onchange=function(){S.cueMixMain=this.value;cueSave()};
   $('cueMixRare').onchange=function(){S.cueMixRare=this.value;cueSave()};
 
+  // ---------- one list of cue sounds: regular and reality check sides, pin + drag order, rename, swap type, per-cue Hear ----------
+  var cueRen='',cueSw='',cueHearId='',cueHearT=null,cueHearK=0,cueDrag=null;
+  function cueBaseNm(id){if(OWN[id])return OWN[id].name;if(RCNAME[id])return RCNAME[id];var o=CUE_OPTS.filter(function(x){return x[0]===id})[0];return o?o[1]:'Cue'}
+  function cueName(id){var n=S.cueNames&&S.cueNames[id];return (!OWN[id]&&typeof n==='string'&&n)?n:cueBaseNm(id)}
+  function cueAllIds(){return CUE_OPTS.map(function(o){return o[0]}).concat(Object.keys(RCNAME)).concat(Object.keys(OWN))}
+  function cueSide(rc){
+    var pin=S.cuePin||[],ord=S.cueOrder||[],all=cueAllIds(),ix={};ord.forEach(function(id,i){ix[id]=i});
+    return all.filter(function(id){return isRc(id)===rc}).sort(function(a,b){var pa=pin.indexOf(a)>=0?0:1,pb=pin.indexOf(b)>=0?0:1;if(pa!==pb)return pa-pb;var ia=ix[a],ib=ix[b];if(ia===undefined)ia=1e5+all.indexOf(a);if(ib===undefined)ib=1e5+all.indexOf(b);return ia-ib});
+  }
+  function cueLenTxt(id){var q=cuePcm(id);if(BOWLF[id]&&!(q&&q.length))return '';var l=cueLen(id);return '<span class="cLen'+(l>OWNMAX+.05?' bad':(l>OWNREC+.05?' warn':''))+'">'+l.toFixed(1)+' s</span>'}
+  function cueHearTxt(id){if(cueHearId!==id)return 'Hear';return (cueHearK?'Loudest ':'Quietest ')+Math.round(cueHearK?S.cueVol:S.cueVol*RAMP0)+'%'}
   function cueSlotsPaint(){
-    var box=$('cueSlots');if(!box)return;
-    if(box.querySelector('input.drag'))return;
-    var sl=cueSlotsNow(),one=sl.length===1,opts=cueOpts();box.innerHTML='';
-    sl.forEach(function(s,i){
-      var d=document.createElement('div');d.className='cueSlot'+(isRc(s.id)?' rc':'');
-      var top=document.createElement('div');top.className='row';top.style.cssText='gap:8px;align-items:center';
-      var sel=document.createElement('select');sel.setAttribute('data-cs',String(i));sel.setAttribute('aria-label','Cue sound '+(i+1));
-      var has=false;opts.concat([['rnd','Random from my list']]).forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(o[2])op.className='rc';if(o[0]===s.id)has=true;sel.appendChild(op)});
-      if(!has){var op=document.createElement('option');op.value=s.id;op.textContent=ownLoaded?'(deleted sound: plays Harp A)':'My cue (loading...)';sel.appendChild(op)}
-      sel.value=s.id;top.appendChild(sel);
-      var pc=document.createElement('b');pc.className='csP';pc.textContent=s.p+'%';top.appendChild(pc);
-      if(!one){var x=document.createElement('button');x.className='ghost small csX';x.textContent='Remove';x.setAttribute('data-cx',String(i));top.appendChild(x)}
-      d.appendChild(top);
-      if(!one){var rg=document.createElement('input');rg.type='range';rg.min='1';rg.max=String(100-(sl.length-1));rg.step='1';rg.value=String(s.p);rg.setAttribute('data-cp',String(i));rg.setAttribute('aria-label','Share of cue sound '+(i+1));d.appendChild(rg)}
-      box.appendChild(d);
+    var A=$('cueRegList'),B=$('cueRcList');if(!A||!B)return;
+    if(cueDrag||document.querySelector('#cueSnds input.drag'))return;
+    var sl=cueSlotsNow();
+    if(ownLoaded){var f=sl.filter(function(s){return okCue(s.id)});if(f.length!==sl.length){S.cueSlots=cleanSlots(f.length?f:[{id:'A',p:100}]);save();sl=cueSlotsNow()}}
+    var used={};sl.forEach(function(s,i){used[s.id]=i});var many=sl.length>1,pin=S.cuePin||[];
+    [[A,false],[B,true]].forEach(function(L){
+      var box=L[0],ids=cueSide(L[1]),on=0;box.innerHTML='';
+      ids.forEach(function(id){
+        var u=used[id],isOn=u!==undefined,isP=pin.indexOf(id)>=0,own=!!OWN[id],nm=esc(cueName(id));if(isOn)on++;
+        var d=document.createElement('div');d.className='cueRow'+(L[1]?' rc':'')+(isOn?' on':'');d.setAttribute('data-id',id);d.setAttribute('data-group',isP?'pin':'other');
+        var h='<div class="cTop"><span class="grip" role="button" tabindex="0" aria-label="Drag to move '+nm+'. Or press the up and down arrow keys.">\u283F</span><button class="star" data-cpin="'+id+'" aria-pressed="'+isP+'" aria-label="'+(isP?'Unpin: ':'Pin to top: ')+nm+'">'+(isP?'\u2605':'\u2606')+'</button>';
+        if(cueRen===id)h+='<input type="text" class="signNew cRenIn" maxlength="30" value="'+nm+'" aria-label="New name"><button class="ghost small" data-crok="'+id+'">OK</button>';
+        else h+='<label class="chk cUse"><input type="checkbox" data-cu="'+id+'"'+(isOn?' checked':'')+'><span class="nm">'+nm+'</span></label>';
+        h+='<button class="ghost small cHear" data-ch="'+id+'" aria-label="Hear '+nm+' at the quietest then the loudest cue volume. Tap again to stop.">'+cueHearTxt(id)+'</button></div>';
+        h+='<div class="acts">'+cueLenTxt(id)+'<button class="lnk" data-cren="'+id+'">'+(cueRen===id?'Cancel':'Rename')+'</button>'+(own?'<button class="lnk" data-ced="'+id+'">Edit</button>':'')+'<button class="lnk" data-csw="'+id+'" aria-label="'+(L[1]?'Move to regular cue sounds':'Move to reality check sounds')+'. Tap twice.">'+(cueSw===id?'Tap again':'Swap side')+'</button>'+(own?'<button class="lnk" data-od="'+id+'">'+(ownDel===id?'Sure?':'Delete')+'</button>':'')+'</div>';
+        if(isOn&&many)h+='<div class="row cShare"><input type="range" min="1" max="'+(100-(sl.length-1))+'" step="1" value="'+sl[u].p+'" data-cp="'+u+'" aria-label="Share of '+nm+'"><b class="csP">'+sl[u].p+'%</b></div>';
+        d.innerHTML=h;box.appendChild(d);
+      });
+      var sm=$(L[1]?'cueRcSum':'cueRegSum');if(sm)sm.textContent=(L[1]?'Reality check sounds':'Regular cue sounds')+' ('+on+' on)';
     });
-    $('cueSlotAdd').disabled=sl.length>=8;$('cueSlotAddRc').disabled=sl.length>=8;$('cueSlotAdd').textContent=sl.length>=8?'8 sounds is the most':'Add a sound';
-    var anyR=sl.some(function(s){return s.id==='rnd'});$('cueRndBox').classList.toggle('hidden',!anyR);
-    if(anyR){var rl=$('cueRndList'),cur=cueRndIds();rl.innerHTML='';opts.forEach(function(o){var lb=document.createElement('label');lb.className='chk'+(o[2]?' rc':'');lb.innerHTML='<input type="checkbox"><span></span>';lb.querySelector('input').setAttribute('data-cr',o[0]);lb.querySelector('input').checked=cur.indexOf(o[0])>=0;lb.querySelector('span').textContent=o[1];rl.appendChild(lb)})}
-    var ids=Object.keys(OWN);$('ownCueBox').classList.toggle('hidden',!ids.length);
-    var ol=$('ownCueList');ol.innerHTML='';ids.forEach(function(id){var r=document.createElement('div');r.className='ownRow'+(OWN[id].rc?' rc':'');var sp=document.createElement('span');sp.textContent=OWN[id].name+' ('+(OWN[id].pcm.length/SR).toFixed(1)+' s)';r.appendChild(sp);
-      var h=document.createElement('button');h.className='ghost small';h.textContent='Hear';h.setAttribute('data-oh',id);r.appendChild(h);
-      var b=document.createElement('button');b.className='ghost small';b.textContent=ownDel===id?'Sure?':'Delete';b.setAttribute('data-od',id);r.appendChild(b);ol.appendChild(r)});
+    if(typeof dcSndPaint==='function')dcSndPaint();
   }
   // a share changed: the others split what is left, keeping their sizes relative to each other
   function cueShare(i,v,sl){
@@ -3116,45 +3127,104 @@ main>p,main>h1{color:var(--textB)}
     idx.forEach(function(j,k){var q=k===idx.length-1?left:Math.max(1,Math.round(ot>0?sl[j].p*rest/ot:rest/idx.length));q=Math.max(1,Math.min(q,left-(idx.length-1-k)));sl[j].p=q;left-=q});
     sl[i].p=v;return sl;
   }
-  $('cueSlots').addEventListener('input',function(e){
-    var i=e.target.getAttribute&&e.target.getAttribute('data-cp');if(i===null||i===undefined)return;
-    var sl=cueShare(+i,+e.target.value,cueSlotsNow());S.cueSlots=sl;touched=true;save();
-    var rows=$('cueSlots').querySelectorAll('.cueSlot');sl.forEach(function(s,j){var r=rows[j];if(!r)return;r.querySelector('.csP').textContent=s.p+'%';var g=r.querySelector('input[type=range]');if(g&&g!==e.target)g.value=String(s.p)});
+  function cueHearStop(){if(cueHearT){clearTimeout(cueHearT);cueHearT=null}var was=cueHearId;cueHearId='';try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}var b=was&&document.querySelector('#cueSnds [data-ch="'+was+'"]');if(b)b.textContent='Hear'}
+  function cueHear(id){
+    if(cueHearId===id){cueHearStop();return}
+    if(cueHearId)cueHearStop();
+    if(!READY){$('ownCueNote').textContent='Loading instruments... try again in a moment.';return}
+    if(active||practicing)return;
+    previewing=null;resetPlayBtns();cueHearId=id;
+    (function step(k){
+      if(cueHearId!==id)return;
+      if(k>1||active||practicing){cueHearStop();return}
+      cueHearK=k;var b=document.querySelector('#cueSnds [data-ch="'+id+'"]');if(b)b.textContent=cueHearTxt(id);
+      var v=k?S.cueVol:S.cueVol*RAMP0;prevPlay(buildCue(Math.max(.01,v/100),id));
+      cueHearT=setTimeout(function(){step(k+1)},cueLen(id)*1000+1000);
+    })(0);
+  }
+  function ownPutRec(id){var o=OWN[id];if(!o)return;ownPut(id,{id:id,name:o.name,rc:!!o.rc,pcm:o.pcm,raw:o.raw||null,s:o.s||0,e:typeof o.e==='number'?o.e:o.pcm.length/SR},function(ok){if(!ok)$('ownCueNote').textContent='Could not save that change on this phone.'})}
+  function cueRenSave(id){
+    var inp=document.querySelector('#cueSnds .cRenIn'),nm=inp?(inp.value||'').trim().slice(0,30):'';cueRen='';
+    if(nm&&id){if(OWN[id]){OWN[id].name=nm;ownPutRec(id)}else{var m=Object.assign({},S.cueNames||{});if(nm===cueBaseNm(id))delete m[id];else m[id]=nm;S.cueNames=m}touched=true;save()}
+    cueSlotsPaint();
+  }
+  function cueSwap(id){
+    if(OWN[id]){OWN[id].rc=!OWN[id].rc;ownPutRec(id)}
+    else{var k=Object.assign({},S.cueKind||{}),to=!isRc(id);if(to===!!RCNAME[id])delete k[id];else k[id]=to;S.cueKind=k}
+    $('ownCueNote').textContent='"'+cueName(id)+'" is now a '+(isRc(id)?'reality check':'regular')+' sound.';
+    cueSave();
+  }
+  function ownDelete(id){
+    if(ownDel!==id){ownDel=id;cueSlotsPaint();setTimeout(function(){if(ownDel===id){ownDel='';cueSlotsPaint()}},3000);return}
+    ownDel='';delete OWN[id];ownRm(id);ownVer++;
+    var sl=cueSlotsNow().filter(function(x){return x.id!==id});S.cueSlots=cleanSlots(sl.length?sl:[{id:'A',p:100}]);
+    S.cuePin=(S.cuePin||[]).filter(function(x){return x!==id});S.cueOrder=(S.cueOrder||[]).filter(function(x){return x!==id});
+    $('ownCueNote').textContent='Deleted.';cueSave();
+  }
+  function cueMove(id,to){
+    var pin=S.cuePin||[],isP=pin.indexOf(id)>=0,side=cueSide(isRc(id));
+    var grp=side.filter(function(x){return (pin.indexOf(x)>=0)===isP&&x!==id}),rest=side.filter(function(x){return (pin.indexOf(x)>=0)!==isP});
+    to=Math.max(0,Math.min(grp.length,to));grp.splice(to,0,id);
+    var ids=isP?grp.concat(rest):rest.concat(grp);
+    S.cueOrder=ids.concat((S.cueOrder||[]).filter(function(x){return ids.indexOf(x)<0}));touched=true;save();cueSlotsPaint();
+  }
+  $('cueSnds').addEventListener('click',function(e){
+    var t=e.target,g=function(a){var x=t.closest&&t.closest('['+a+']');return x?x.getAttribute(a):null},v;
+    if((v=g('data-ch'))){cueHear(v);return}
+    if((v=g('data-cpin'))){var pp=(S.cuePin||[]).slice(),ix=pp.indexOf(v);if(ix>=0)pp.splice(ix,1);else{pp.push(v);S.cueOrder=[v].concat((S.cueOrder||[]).filter(function(x){return x!==v}))}S.cuePin=pp;touched=true;save();cueSlotsPaint();return}
+    if((v=g('data-cren'))){cueRen=cueRen===v?'':v;cueSlotsPaint();var inp=document.querySelector('#cueSnds .cRenIn');if(inp){inp.focus();inp.select()}return}
+    if((v=g('data-crok'))){cueRenSave(v);return}
+    if((v=g('data-ced'))){ownEdit(v);return}
+    if((v=g('data-csw'))){if(cueSw!==v){cueSw=v;cueSlotsPaint();setTimeout(function(){if(cueSw===v){cueSw='';cueSlotsPaint()}},3000);return}cueSw='';cueSwap(v);return}
+    if((v=g('data-od'))){ownDelete(v);return}
   });
-  $('cueSlots').addEventListener('change',function(e){
+  $('cueSnds').addEventListener('keydown',function(e){
+    var t=e.target;
+    if(t.classList&&t.classList.contains('cRenIn')){if(e.key==='Enter'){e.preventDefault();cueRenSave(cueRen)}else if(e.key==='Escape'){cueRen='';cueSlotsPaint()}return}
+    var gp=t.closest&&t.closest('.grip');if(!gp||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+    e.preventDefault();var id=gp.closest('.cueRow').getAttribute('data-id'),pin=S.cuePin||[],isP=pin.indexOf(id)>=0;
+    var grp=cueSide(isRc(id)).filter(function(x){return (pin.indexOf(x)>=0)===isP}),at=grp.indexOf(id),to=e.key==='ArrowUp'?at-1:at+1;
+    if(to<0||to>=grp.length)return;cueMove(id,to);var ng=document.querySelector('#cueSnds .cueRow[data-id="'+id+'"] .grip');if(ng)ng.focus();
+  });
+  $('cueSnds').addEventListener('change',function(e){
     var t=e.target;if(!t||!t.getAttribute)return;
     if(t.getAttribute('data-cp')!==null){cueSave();return}
-    var i=t.getAttribute('data-cs');if(i===null)return;
-    var sl=cueSlotsNow();sl[+i].id=t.value;S.cueSlots=sl;cueSave();
+    var id=t.getAttribute('data-cu');if(!id)return;
+    var sl=cueSlotsNow(),ix=-1;sl.forEach(function(x,i){if(x.id===id)ix=i});
+    if(t.checked){if(ix>=0)return;if(sl.length>=8){t.checked=false;$('ownCueNote').textContent='8 sounds at once is the most. Untick one first.';return}
+      var np=Math.round(100/(sl.length+1));sl.forEach(function(x){x.p=Math.max(1,Math.round(x.p*(100-np)/100))});sl.push({id:id,p:np})}
+    else{if(ix<0)return;if(sl.length<=1){t.checked=true;$('ownCueNote').textContent='Keep at least one cue sound ticked.';return}sl.splice(ix,1)}
+    S.cueSlots=cleanSlots(sl);$('ownCueNote').textContent='';cueSave();
   });
-  $('cueSlots').addEventListener('click',function(e){
-    var x=e.target.getAttribute&&e.target.getAttribute('data-cx');if(x===null||x===undefined)return;
-    var sl=cueSlotsNow(),gone=sl.splice(+x,1)[0],t=0;sl.forEach(function(s){t+=s.p});
-    sl.forEach(function(s){s.p=t>0?Math.round(s.p*100/t):Math.round(100/sl.length)});S.cueSlots=cleanSlots(sl);cueSave();
+  $('cueSnds').addEventListener('input',function(e){
+    var i=e.target.getAttribute&&e.target.getAttribute('data-cp');if(i===null||i===undefined)return;
+    var sl=cueShare(+i,+e.target.value,cueSlotsNow());S.cueSlots=sl;touched=true;save();
+    sl.forEach(function(x){var r=document.querySelector('#cueSnds .cueRow[data-id="'+x.id+'"]');if(!r)return;var b=r.querySelector('.csP');if(b)b.textContent=x.p+'%';var gg=r.querySelector('input[type=range]');if(gg&&gg!==e.target)gg.value=String(x.p)});
   });
-  $('cueSlotAdd').onclick=function(){
-    var sl=cueSlotsNow();if(sl.length>=8)return;
-    var used=sl.map(function(s){return s.id}),pick=cueOpts().filter(function(o){return !o[2]}).map(function(o){return o[0]}).filter(function(id){return used.indexOf(id)<0})[0]||'B';
-    var np=Math.round(100/(sl.length+1));sl.forEach(function(s){s.p=Math.max(1,Math.round(s.p*(100-np)/100))});sl.push({id:pick,p:np});S.cueSlots=cleanSlots(sl);cueSave();
-  };
-  $('cueSlotAddRc').onclick=function(){
-    var sl=cueSlotsNow();if(sl.length>=8)return;
-    var used=sl.map(function(s){return s.id}),pick=cueOpts().filter(function(o){return o[2]}).map(function(o){return o[0]}).filter(function(id){return used.indexOf(id)<0})[0]||'rc1';
-    var np=Math.round(100/(sl.length+1));sl.forEach(function(s){s.p=Math.max(1,Math.round(s.p*(100-np)/100))});sl.push({id:pick,p:np});S.cueSlots=cleanSlots(sl);cueSave();
-  };
-  $('cueRndList').addEventListener('change',function(e){
-    var id=e.target.getAttribute&&e.target.getAttribute('data-cr');if(!id)return;
-    var l=cueRndIds().slice();if(e.target.checked){if(l.indexOf(id)<0)l.push(id)}else{l=l.filter(function(x){return x!==id});if(!l.length){e.target.checked=true;$('ownCueNote').textContent='Keep at least one sound in the random list.';return}}
-    S.cueRnd=l;cueSave();
+  $('cueSnds').addEventListener('pointerdown',function(e){
+    var gp=e.target.closest&&e.target.closest('.grip');if(!gp)return;var row=gp.closest('.cueRow');if(!row)return;e.preventDefault();
+    var b=row.getBoundingClientRect();cueDrag={list:row.parentNode,row:row,id:row.getAttribute('data-id'),group:row.getAttribute('data-group'),y0:e.clientY,s0:window.scrollY,c0:b.top+window.scrollY+b.height/2,dy:0,pid:e.pointerId};
+    row.classList.add('dragging');window.addEventListener('pointermove',cueDragMove);window.addEventListener('pointerup',cueDragEnd);window.addEventListener('pointercancel',cueDragEnd);
   });
-  $('ownCueList').addEventListener('click',function(e){
-    var h=e.target.getAttribute&&e.target.getAttribute('data-oh');if(h){try{prevPlay(buildCue(Math.max(.05,S.cueVol/100),h))}catch(x){}return}
-    var id=e.target.getAttribute&&e.target.getAttribute('data-od');if(!id)return;
-    if(ownDel!==id){ownDel=id;cueSlotsPaint();setTimeout(function(){if(ownDel===id){ownDel='';cueSlotsPaint()}},3000);return}
-    ownDel='';delete OWN[id];ownRm(id);
-    S.cueSlots=cueSlotsNow().map(function(s){return s.id===id?{id:'A',p:s.p}:s});S.cueRnd=(S.cueRnd||[]).filter(function(x){return x!==id});
-    $('ownCueNote').textContent='Deleted.';cueSave();
-  });
+  function cueDropAt(){var d=cueDrag,rows=[].slice.call(d.list.children).filter(function(r){return r!==d.row&&r.getAttribute('data-group')===d.group}),c=d.c0+d.dy,idx=rows.length;for(var i=0;i<rows.length;i++){var b=rows[i].getBoundingClientRect();if(c<b.top+window.scrollY+b.height/2){idx=i;break}}return {rows:rows,idx:idx}}
+  function cueDragMove(e){
+    if(!cueDrag||e.pointerId!==cueDrag.pid)return;
+    if(e.clientY<90)window.scrollBy(0,-14);else if(e.clientY>window.innerHeight-90)window.scrollBy(0,14);
+    cueDrag.dy=(e.clientY-cueDrag.y0)+(window.scrollY-cueDrag.s0);cueDrag.row.style.transform='translateY('+cueDrag.dy+'px)';
+    var m=document.querySelectorAll('#cueSnds .drop-before,#cueSnds .drop-after');for(var i=0;i<m.length;i++)m[i].classList.remove('drop-before','drop-after');
+    var t=cueDropAt();if(t.rows.length){if(t.idx<t.rows.length)t.rows[t.idx].classList.add('drop-before');else t.rows[t.rows.length-1].classList.add('drop-after')}
+  }
+  function cueDragEnd(e){
+    if(!cueDrag||e.pointerId!==cueDrag.pid)return;
+    window.removeEventListener('pointermove',cueDragMove);window.removeEventListener('pointerup',cueDragEnd);window.removeEventListener('pointercancel',cueDragEnd);
+    var d=cueDrag,t=cueDropAt();cueDrag=null;d.row.classList.remove('dragging');d.row.style.transform='';
+    if(e.type==='pointercancel'||Math.abs(d.dy)<6){cueSlotsPaint();return}
+    cueMove(d.id,t.idx);
+  }
+  function dcSndPaint(){var el=$('dcSndT');if(!el)return;var f=cueFlat().filter(function(x){return isRc(x.id)&&cuePcm(x.id)});el.textContent=f.length?'Sounds: '+f.map(function(x){return cueName(x.id)}).join(', ')+' (the ticked reality check sounds in Dream cue, Cue sounds).':'Sounds: the 4 built-in reality check sounds (none are ticked in Dream cue, Cue sounds).'}
+  function i16f(r){var f=new Float32Array(r.length);for(var i=0;i<r.length;i++)f[i]=r[i]/32767;return f}
+  function f16i(q){var r=new Int16Array(q.length);for(var i=0;i<q.length;i++)r[i]=Math.max(-32767,Math.min(32767,Math.round(q[i]*32767)));return r}
+  function ownEdit(id){var o=OWN[id];if(!o)return;var raw=o.raw?i16f(o.raw):o.pcm,du=raw.length/SR,st=o.raw?(o.s||0):0,en=o.raw&&typeof o.e==='number'?o.e:du;trimOpen(o.name,raw,{id:id,s:st,e:Math.min(du,en)})}
   // ---- adding my own cue (audio or video), cut to at most 10 s ----
   function ownFinish(pcm){
     var n=pcm.length,fd=Math.min(Math.floor(n/4),Math.round(.03*SR)),out=new Float32Array(n),pk=0,i;
@@ -3162,13 +3232,20 @@ main>p,main>h1{color:var(--textB)}
     if(pk>0){var k=.8/pk;for(i=0;i<n;i++)out[i]*=k}
     return out;
   }
-  function ownSave(name,pcm){
-    var rc=ownRcNext;ownRcNext=false;
-    var id='oc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fin=ownFinish(pcm);
-    ownPut(id,{id:id,name:name,rc:rc,pcm:fin},function(ok){
+  function ownSave(name,pcm,ex){
+    ex=ex||{};var rc=ownRcNext;ownRcNext=false;
+    var id='oc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fin=ownFinish(pcm),rec={id:id,name:name,rc:rc,pcm:fin,raw:ex.raw||null,s:ex.s||0,e:typeof ex.e==='number'?ex.e:pcm.length/SR};
+    ownPut(id,rec,function(ok){
       if(!ok){$('ownCueNote').textContent='Could not save that cue on this phone.';return}
-      OWN[id]={name:name,rc:rc,pcm:fin};$('ownCueNote').textContent='Saved "'+name+'". Pick it in one of the sound boxes above.';cueSlotsPaint();
+      OWN[id]={name:name,rc:rc,pcm:fin,raw:rec.raw,s:rec.s,e:rec.e};ownVer++;
+      $('ownCueNote').textContent=ex.note||('Saved "'+name+'". Tick it in the '+(rc?'reality check':'regular')+' list to use it.');
+      var bx=$(rc?'cueRcBox':'cueRegBox');if(bx)bx.open=true;cueSlotsPaint();
     });
+  }
+  // a new file: keep up to 5 min of it for Edit; the cue is the whole sound if 7 s or less, else its first 4 s
+  function ownAdd(name,full){
+    var cut=full.length>RAWMAX*SR,raw=cut?full.slice(0,RAWMAX*SR):full,du=raw.length/SR,en=du<=OWNMAX?du:OWNREC;
+    ownSave(name,raw.slice(0,Math.floor(en*SR)),{raw:f16i(raw),s:0,e:en,note:du>OWNMAX?'Saved "'+name+'": its first '+OWNREC+' s (the sound is '+du.toFixed(1)+' s'+(cut?'; only its first 5 min are kept':'')+'). Tap Edit on it to pick another part, and tick it to use it.':null});
   }
   $('ownCueAdd').onclick=function(){ownRcNext=false;$('ownCueFile').click()};
   $('ownCueAddRc').onclick=function(){ownRcNext=true;$('ownCueFile').click()};
@@ -3185,7 +3262,7 @@ main>p,main>h1{color:var(--textB)}
       for(var c=0;c<ch;c++){var d=buf.getChannelData(c);for(var i=0;i<n;i++)pcm[i]+=d[i]/ch}
       if(n<SR*.2){$('ownCueNote').textContent='That sound is too short.';return}
       $('ownCueNote').textContent='';
-      if(n/SR<=OWNMAX)ownSave(name,pcm);else trimOpen(name,pcm);
+      ownAdd(name,pcm);
     }).catch(function(){$('ownCueNote').textContent='Could not read the sound in that file. Try another file, or cut it shorter in your Gallery first.'});
   };
   var TRIM=null;
@@ -3201,21 +3278,32 @@ main>p,main>h1{color:var(--textB)}
   function trimPaint(){
     $('trimS').value=TRIM.s;$('trimE').value=TRIM.e;
     $('trimST').textContent='Start: '+trimFmt(TRIM.s);$('trimET').textContent='End: '+trimFmt(TRIM.e);
-    $('trimLen').textContent='Length: '+trimFmt(TRIM.e-TRIM.s)+' (most is '+OWNMAX+' s)';trimDraw();
+    var ln=TRIM.e-TRIM.s,tl=$('trimLen');tl.textContent='Length: '+trimFmt(ln)+' (recommended under '+OWNREC+' s, limit '+OWNMAX+' s'+(TRIM.ext?'; longer allowed up to '+OWNHARD+' s':'')+')';tl.style.color=ln>OWNMAX+.05?'#ff7b7b':(ln>OWNREC+.05?'#ffd166':'');
+    var du=TRIM.pcm.length/SR,xb=$('trimExt');xb.classList.toggle('hidden',du<=OWNMAX+.05);xb.textContent=TRIM.ext?'Back to the '+OWNMAX+' s limit':(TRIM.extAsk?'Tap again to allow up to '+OWNHARD+' s':'Allow longer than '+OWNMAX+' s');
+    if(TRIM.saveOk&&ln<=OWNMAX+.05){TRIM.saveOk=false;$('trimSave').textContent='Save cue';$('trimWarn').textContent=''}
+    trimDraw();
   }
   function trimSet(which,v){
     var du=TRIM.pcm.length/SR,len=Math.max(.3,TRIM.e-TRIM.s),r=function(x){return Math.round(x*10)/10};v=r(Math.max(0,Math.min(du,v)));
     // moving one edge past the other slides the whole part along, keeping its length
-    if(which==='s'){TRIM.s=Math.min(v,r(du-.3));if(TRIM.e-TRIM.s>OWNMAX)TRIM.e=r(TRIM.s+OWNMAX);if(TRIM.e<TRIM.s+.3)TRIM.e=r(Math.min(du,TRIM.s+len))}
-    else{TRIM.e=Math.max(v,.3);if(TRIM.e-TRIM.s>OWNMAX)TRIM.s=r(TRIM.e-OWNMAX);if(TRIM.e<TRIM.s+.3)TRIM.s=r(Math.max(0,TRIM.e-len))}
+    var cap=TRIM.ext?OWNHARD:OWNMAX;if(which==='s'){TRIM.s=Math.min(v,r(du-.3));if(TRIM.e-TRIM.s>cap)TRIM.e=r(TRIM.s+cap);if(TRIM.e<TRIM.s+.3)TRIM.e=r(Math.min(du,TRIM.s+len))}
+    else{TRIM.e=Math.max(v,.3);if(TRIM.e-TRIM.s>cap)TRIM.s=r(TRIM.e-cap);if(TRIM.e<TRIM.s+.3)TRIM.s=r(Math.max(0,TRIM.e-len))}
     trimPaint();
   }
-  function trimOpen(name,pcm){
-    var du=pcm.length/SR;TRIM={pcm:pcm,s:0,e:Math.min(OWNMAX,Math.floor(du*10)/10),peaks:null};
-    $('trimS').max=String(Math.floor(du*10)/10);$('trimE').max=String(Math.floor(du*10)/10);
-    $('trimInfo').textContent='This sound is '+trimFmt(du)+' long. A cue can be up to '+OWNMAX+' s. Pick the part to keep, then play it to check.';
+  function trimOpen(name,pcm,ed){
+    var du=pcm.length/SR,mx=Math.floor(du*10)/10,st=ed?Math.max(0,Math.min(mx,Math.round(ed.s*10)/10)):0,en=ed?Math.max(st+.3,Math.min(mx,Math.round(ed.e*10)/10)):Math.min(OWNREC,mx);
+    TRIM={pcm:pcm,s:st,e:en,peaks:null,ext:(en-st)>OWNMAX+.05,extAsk:false,saveOk:false,edit:ed?ed.id:null};
+    $('trimS').max=String(mx);$('trimE').max=String(mx);
+    $('trimInfo').textContent='This sound is '+trimFmt(du)+' long. Pick the part to keep (recommended under '+OWNREC+' s, limit '+OWNMAX+' s), then play it to check.';
+    $('trimWarn').textContent='';$('trimSave').textContent='Save cue';
     $('trimName').value=name;$('trimOv').classList.remove('hidden');document.body.style.overflow='hidden';trimPaint();
   }
+  $('trimExt').onclick=function(){
+    if(!TRIM)return;
+    if(TRIM.ext){TRIM.ext=false;if(TRIM.e-TRIM.s>OWNMAX)TRIM.e=Math.round((TRIM.s+OWNMAX)*10)/10;$('trimWarn').textContent='';trimPaint();return}
+    if(!TRIM.extAsk){TRIM.extAsk=true;$('trimWarn').textContent='Warning: the sleep studies I found used cues of about 3 s or shorter. Over '+OWNMAX+' s is more likely to wake you or blend into the dream. Tap again to allow it anyway.';trimPaint();return}
+    TRIM.ext=true;TRIM.extAsk=false;$('trimWarn').textContent='Longer than '+OWNMAX+' s is allowed now (up to '+OWNHARD+' s). You will be warned again when you save.';trimPaint();
+  };
   function trimStop(){try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}$('trimPlay').textContent='Play this part'}
   function trimPart(){var a=Math.floor(TRIM.s*SR),b=Math.floor(TRIM.e*SR);return TRIM.pcm.slice(a,b)}
   function trimClose(){trimStop();TRIM=null;$('trimOv').classList.add('hidden');document.body.style.overflow=''}
@@ -3229,7 +3317,13 @@ main>p,main>h1{color:var(--textB)}
     var g=Math.max(.05,S.cueVol/100);g=g*g;for(var i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32767,Math.min(32767,Math.round(p[i]*g*32767))),true);
     prevPlay(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));this.textContent='Stop';var me=this;setTimeout(function(){if(me.textContent==='Stop')me.textContent='Play this part'},n/SR*1000+800);
   };
-  $('trimSave').onclick=function(){if(!TRIM)return;var nm=($('trimName').value||'').trim().slice(0,30)||'My cue',p=trimPart();trimClose();ownSave(nm,p)};
+  $('trimSave').onclick=function(){
+    if(!TRIM)return;var ln=TRIM.e-TRIM.s;
+    if(ln>OWNMAX+.05&&!TRIM.saveOk){TRIM.saveOk=true;this.textContent='Save anyway';$('trimWarn').textContent='This cue is '+trimFmt(ln)+', over the '+OWNMAX+' s limit. Long cues were not tested in sleep studies and are more likely to wake you. Tap "Save anyway" to keep it.';return}
+    var nm=($('trimName').value||'').trim().slice(0,30)||'My cue',q=trimPart(),ed=TRIM.edit,raw=TRIM.pcm,st=TRIM.s,en=TRIM.e;trimClose();
+    if(ed&&OWN[ed]){var o=OWN[ed];if(!o.raw)o.raw=f16i(raw);o.name=nm;o.pcm=ownFinish(q);o.s=st;o.e=en;ownVer++;ownPutRec(ed);$('ownCueNote').textContent='Saved "'+nm+'" ('+trimFmt(en-st)+').';cueSave()}
+    else ownSave(nm,q,{raw:f16i(raw),s:st,e:en});
+  };
   $('trimCancel').onclick=function(){trimClose();$('ownCueNote').textContent='Not saved.'};
   ownLoad();
   $('cueCard').addEventListener('click',function(e){
@@ -3237,23 +3331,6 @@ main>p,main>h1{color:var(--textB)}
     var ks=b.getAttribute('data-set'),kv=+b.getAttribute('data-v');S[ks]=kv;if(ks==='cueDur'){S.cueDurLo=kv;S.cueDurHi=kv}cueSave();
   });
   function prevPlay(u){setUrl(u);if(NAT&&NAT.testFile){natSend('hear',u).then(function(n){if(n>44)NAT.testFile('hear',1)})}else{snd.currentTime=0;snd.play().catch(function(){})}}
-  $('cueTest').onclick=function(){
-    if(cueTestT){clearTimeout(cueTestT);cueTestT=null;try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}$('cueTest').textContent='Hear the cue';return}
-    if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
-    if(active||practicing)return;
-    previewing=null;resetPlayBtns();
-    var btn=$('cueTest'),vq=S.cueVol*RAMP0,vl=S.cueVol,sl=cueSlotsNow();
-    if(cueTestT){clearTimeout(cueTestT);cueTestT=null}
-    // every cue sound at the quietest, then every one at the loudest (a random slot picks one each time)
-    var steps=[];[[vq,'Quietest'],[vl,'Loudest']].forEach(function(v){sl.forEach(function(s,i){steps.push([v[0],slotId(s.id),v[1]+(sl.length>1?' (sound '+(i+1)+')':'')])})});
-    (function next(k){
-      if(k>=steps.length||active||practicing){cueTestT=null;btn.textContent='Hear the cue';return}
-      var s=steps[k];btn.textContent=s[2]+': '+Math.round(s[0])+'% (tap to stop)';
-      prevPlay(buildCue(s[0]/100,s[1]));
-      cueTestT=setTimeout(function(){next(k+1)},cueLen(s[1])*1000+1200);
-    })(0);
-  };
-  var cueTestT=null;
   $('cuePractice').onclick=startPractice;
   function paintCueOnly(){var g=Math.max(15,Math.min(100,+S.cueOnlyGap||45));S.cueOnlyGap=g;$('cueOnlyGap').value=g;$('cueOnlyT').textContent='Gap: avg '+g+' s (random, '+Math.round(g*GAPLO)+' to '+Math.round(g*GAPHI)+' s)'}
   $('cueOnlyGap').oninput=function(){S.cueOnlyGap=+this.value;paintCueOnly();touched=true;save();pushPrefsSoon()};
@@ -4473,7 +4550,7 @@ main>p,main>h1{color:var(--textB)}
     if(dcBusy){dcSyncSoon();return}
     dcBusy=true;
     try{
-      var snd=dcSounds(),sig=snd.map(function(x){return x.id}).join(',');
+      var snd=dcSounds(),sig=snd.map(function(x){return x.id}).join(',')+'|'+ownVer;
       var ok=true;
       if(S.dcOn&&sig!==dcSig){
         for(var i=0;i<snd.length;i++){var u=buildCue(1,snd[i].id),n=await natSend('dc'+i,u);try{URL.revokeObjectURL(u)}catch(e){}if(n<=44){ok=false;break}}
