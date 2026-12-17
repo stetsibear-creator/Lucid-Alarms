@@ -1354,9 +1354,11 @@ main>p,main>h1{color:var(--textB)}
   }
   var lvOpen='';
   function lvAutoTxt(id){
-    var sd=byId(id);if(!lvAutoOn(id))return sd.custom?'Auto loudness: off':'Auto loudness: off for built-in songs (they play as they always have)';
-    var a=lvAutoDb(id);if(a==null)return LVREF?'Auto loudness: measuring...':'Auto loudness: measuring the built-in songs first...';
-    return 'Auto loudness: '+(a>=0?'+':'')+a.toFixed(1)+' dB, to match the average of the built-in songs (every song is evened out)';
+    var v=lvOf(id),f=function(x){return (x>=0?'+':'')+x.toFixed(1)+' dB'};
+    if(v<=0)return 'Loudness change: silent (level 0%)';
+    var me=20*Math.log10(Math.pow(v/50,1/0.6)),a=lvAutoDb(id);
+    if(a==null)return 'Loudness change: '+f(me)+' from your level (still measuring '+(LVREF?'this song':'the built-in songs first')+' to even it out)';
+    return 'Loudness change: '+f(a+me)+' in total ('+f(a)+' to even it out with the other songs, '+f(me)+' from your level)';
   }
   function lvTxt(v){return 'Song level: '+v+'%'+(v===50?' (as recorded)':v===100?' (about twice as loud)':v===25?' (about half as loud)':v===0?' (silent)':' (about '+(Math.round(v/50*100)/100)+'x as loud)')}
   function lvPanel(s){
@@ -1372,7 +1374,7 @@ main>p,main>h1{color:var(--textB)}
   function lvSet(id,v){
     S.sndLvl=S.sndLvl||{};if(v===50)delete S.sndLvl[id];else S.sndLvl[id]=v;touched=true;save();
     document.querySelectorAll('[data-lvl="'+id+'"]').forEach(function(b){b.textContent='\u2699 '+v+'%'});
-    document.querySelectorAll('.lvPan[data-lvp="'+id+'"]').forEach(function(p){p.querySelector('.lvT').textContent=lvTxt(v);var r=p.querySelector('.lvR');if(document.activeElement!==r)r.value=v});
+    document.querySelectorAll('.lvPan[data-lvp="'+id+'"]').forEach(function(p){p.querySelector('.lvT').textContent=lvTxt(v);var la=p.querySelector('.lvA');if(la)la.textContent=lvAutoTxt(id);var r=p.querySelector('.lvR');if(document.activeElement!==r)r.value=v});
   }
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('lvR')){var p=t.closest('.lvPan');if(p)lvSet(p.getAttribute('data-lvp'),+t.value)}});
   document.addEventListener('change',function(e){
