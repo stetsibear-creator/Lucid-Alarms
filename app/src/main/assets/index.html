@@ -230,7 +230,7 @@ input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in s
 .qVol{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px}.qVol input[type=range]{width:100%}
 .qDiff{display:block;color:#ff5a5a;font-size:10px;line-height:11px;font-weight:700;letter-spacing:.3px;margin-bottom:2px}
 .qPanel select{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px}
-.qCue{opacity:.85}
+.qCue{opacity:.85}.qPin{border:1px solid var(--accent);border-radius:12px;padding:10px;display:block}.qPin.off{opacity:.7;border-color:var(--line)}.qPin small{color:var(--muted);font-size:13px}
 button:disabled{opacity:.4}
 
 /* toggle look: triangle on the left, same size as the text */
@@ -647,8 +647,8 @@ main>p,main>h1{color:var(--textB)}
     <p class="note warnLine hidden" id="remStartWarn"></p>
     <button id="start">Start all alarms</button>
     <div id="noCueBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #ffb86b;border-radius:14px">
-      <b>Cues will not play at all, not even the training at the start. Are you sure you want to continue?</b>
-      <div class="row" style="gap:8px"><button id="ncYes">Yes</button><button id="ncTrain" class="ghost">With cue training</button></div>
+      <b id="ncMsg"></b>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button id="ncBoth" class="hidden">Timed and practice cues</button><button id="ncTrain" class="ghost">With cues</button><button id="ncYes" class="ghost">Without cues</button></div>
     </div>
     <button id="test" class="ghost hidden">Test the settings above</button>
 
@@ -1906,11 +1906,25 @@ main>p,main>h1{color:var(--textB)}
     }
     pn.appendChild(sel);pn.appendChild(lb);q.appendChild(pn);
   }
+  function cueRowTxt(){
+    if(!S.cueOn)return 'Off';
+    var p=[];if(pracOn())p.push('practice '+pracMinutes()+' min');
+    if(S.tcOn){var n=tcAll().length;p.push(n?n+' timed cue'+(n>1?'s':''):'timed cues (none set)')}
+    else{if(delayOn())p.push('after DEILD '+S.cueDelay+' min');if(wbOn())p.push('after WBTB '+S.cueWbtb+' min')}
+    return (p.length?p.join(', ')+' - ':'')+'about '+(S.cueDurLo!==S.cueDurHi?S.cueDurLo+'-'+S.cueDurHi:S.cueDur)+' min each, '+S.cueGap+' s gap, '+S.cueVol+'%';
+  }
+  function qCueRow(q){
+    var c=document.createElement('div');c.className='q qPin'+(S.cueOn?'':' off');
+    c.innerHTML='<label class="chk"><input type="checkbox" id="qCueOn"'+(S.cueOn?' checked':'')+' aria-label="Dream cue on or off"><span><b>Dream cue</b><br><small class="qCueT"></small></span></label>';
+    c.querySelector('.qCueT').textContent=cueRowTxt();q.appendChild(c);
+  }
+  $('queue').addEventListener('change',function(e){if(e.target&&e.target.id==='qCueOn'){S.cueOn=e.target.checked;cueSave()}});
   function renderQ(){
     var q=$('queue');q.innerHTML='';
     var qsg=Q.length+'|'+S.regList.join(',');if(qsg!==QSIG){QSIG=qsg;QSOPEN='';QGOPEN=''}
     if(S.regVolT&&typeof S.regVolT==='object')for(var rvk in S.regVolT)if(S.regList.indexOf(+rvk)<0)delete S.regVolT[rvk];
     $('qEmpty').classList.toggle('hidden',!!(Q.length||S.regOn));
+    qCueRow(q);
     Q.forEach(function(a,i){
       var t='DEILD '+(a.mode==='timer'?fmtA(a.h*60+a.m):fmt12(a.clock))+' - '+sndNm(a.sound)+' - '+a.vol+'%',w=false;
       if(S.regOn&&typeof MINGAP==='number'&&typeof nearReg==='function'){var tt=aAsleep(a);if(tt!=null&&nearReg(tt)){t+=' ⚠ too close to the WBTB alarm';w=true}}
@@ -1922,7 +1936,6 @@ main>p,main>h1{color:var(--textB)}
       if(wd||ww)t+=' ⚠ too close to '+(wd&&ww?'other alarms':ww?'another WBTB alarm':'a DEILD alarm');
       qRow(q,'r:'+tm0,t,wd||ww,'data-rmreg',String(ri),'r',regSndFor(tm0),regVolFor(tm0),S.regVol);
     });
-    if(S.cueOn){var c=document.createElement('div');c.className='q qCue';var cs=document.createElement('span');cs.textContent='Cue '+(S.cueDurLo!==S.cueDurHi?S.cueDurLo+'-'+S.cueDurHi:S.cueDur)+' min - '+S.cueGap+' s gap - '+S.cueVol+'%';c.appendChild(cs);q.appendChild(c)}
     if(S.cueOn&&typeof tcWindows==='function')tcWindows().forEach(function(w){var c=document.createElement('div'),wn=tcWarn(w);c.className='q qCue'+(wn?' warn':'');var cs=document.createElement('span');cs.textContent='Timed cue: '+tcLabel(w)+(wn?' \u26a0 '+wn:'');c.appendChild(cs);q.appendChild(c)});
     $('start').disabled=false;if(!starting)$('start').textContent=(Q.length||S.regOn)?'Start all alarms':'Start with no alarms';
     if(typeof remPaint==='function')remPaint();
@@ -2272,7 +2285,7 @@ main>p,main>h1{color:var(--textB)}
     try{localStorage.removeItem('deild_live')}catch(e){}
     hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
-    cueOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
+    cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
     if(wasNight){Q.length=0;saveQ();S.regList=[];regSave()}
     show('setup');
@@ -2430,7 +2443,7 @@ main>p,main>h1{color:var(--textB)}
   // ---------- the bar at the top ----------
   // left: big time asleep (from your fall-asleep time). Bar: falling-asleep part (striped), then 10 hours with
   // hour / half-hour / quarter ticks, 5-minute marks inside the bar, your alarms, and a marker for "now" you can move.
-  var unlocked=false,dragging=false,dragT=0,lastAdj=null,adjLog=[],cueOffTonight=false,runSig='',actSig='',armedDel=null;
+  var unlocked=false,dragging=false,dragT=0,lastAdj=null,adjLog=[],cueOffTonight=false,tcOffTonight=false,runSig='',actSig='',armedDel=null;
   function nbSpan(){return Math.max(0,nightT0-runStartAt)+10*3600e3}
   var CD=false;try{CD=localStorage.getItem('lucid_cd')==='1'}catch(e){}
   function cdPaint(now){
@@ -2828,7 +2841,7 @@ main>p,main>h1{color:var(--textB)}
   var tcKey='';
   function planTimed(now){
     if(awakePh||testing||practicing)return;
-    var ws=tcWindows(),key=nightT0+'|'+(sleptBank||0)+'|'+JSON.stringify(ws);if(key===tcKey)return;tcKey=key;
+    var ws=tcOffTonight?[]:tcWindows(),key=nightT0+'|'+(sleptBank||0)+'|'+JSON.stringify(ws);if(key===tcKey)return;tcKey=key;
     sessions=sessions.filter(function(s){return !s.tc});
     ws.forEach(function(w){var st=nightT0+(w.a*60000-(sleptBank||0)),en=nightT0+(w.b*60000-(sleptBank||0));if(en>now+30000)sessions.push({start:st,end:en,nextAt:Math.max(st,now),n:0,lastCue:0,tc:true})});
   }
@@ -4092,17 +4105,28 @@ main>p,main>h1{color:var(--textB)}
   function ncHide(){clearTimeout(ncT);ncT=null;$('noCueBox').classList.add('hidden');$('start').classList.remove('hidden')}
   $('ncYes').onclick=function(){ncHide();startMode='nocue';$('start').onclick()};
   $('ncTrain').onclick=function(){ncHide();startMode='train';$('start').onclick()};
+  $('ncBoth').onclick=function(){ncHide();startMode='both';$('start').onclick()};
+  function ncShow(){
+    var tc=!!(S.tcOn&&tcWindows().length),pr=pracOn(),m=$('ncMsg'),B=$('ncBoth'),T=$('ncTrain'),Y=$('ncYes');
+    B.classList.toggle('hidden',!(tc&&pr));T.classList.remove('hidden');Y.classList.remove('hidden');
+    if(tc){
+      if(pr){m.textContent='You have no alarms. Timed cues and practice cues can play without them. What should play tonight?';T.textContent='Only practice cues';Y.textContent='No cues'}
+      else{m.textContent='You have no alarms. Only your timed cues will play (practice is off). Continue?';B.classList.add('hidden');T.classList.add('hidden');Y.textContent='Start with timed cues'}
+    }else if(pr){m.textContent=(S.tcOn?'You have no alarms and no timed cues, so ':'Your cues are set to play after alarms, and you have none, so ')+'only practice cues will play (while you fall asleep). Continue?';T.textContent='With cues';Y.textContent='Without cues'}
+    else{m.textContent='You have no alarms and practice is off, so no cues will play tonight. Continue?';T.classList.add('hidden');Y.textContent='Start anyway'}
+    $('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,8000);
+  }
   $('start').onclick=async function(){
     if(starting)return;
     var noAl=!Q.length&&!S.regOn;
     if(noAl&&!remShown){showRemCard();return}
-    if(noAl&&S.cueOn&&pracOn()&&!startMode&&!tcWindows().length){$('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,5000);return}
-    var noCue=noAl&&startMode==='nocue';startMode='';
+    if(noAl&&S.cueOn&&!startMode&&((S.tcOn&&tcWindows().length)||pracOn()||!S.tcOn)){ncShow();return}
+    var noCue=noAl&&startMode==='nocue'&&!(S.tcOn&&tcWindows().length&&!pracOn()),tcOff=noAl&&startMode==='train'&&!!(S.tcOn&&tcWindows().length);startMode='';
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(AUD.pending>0){$('audioNote').textContent='Still getting your audio from your other devices. Try again in a moment.';return}
     for(var qi=0;qi<Q.length;qi++)if(/^u_/.test(Q[qi].sound)&&!CUSTOM[Q[qi].sound]){$('audioNote').textContent='One of your alarms uses an audio file that is not on this device yet. Wait a moment, or pick another sound.';return}
     starting=true;
-    resetAll();silentNight=noAl;remShown=false;remPaint();
+    resetAll();tcOffTonight=tcOff;silentNight=noAl;remShown=false;remPaint();
     setupAudio();enableMotion();
     var isTest=(typeof TESTID!=='undefined')&&LOCUR===TESTID&&loSame(loNow(),TESTLO());
     var now=Date.now(),btn=$('start'),label=btn.textContent,list=Q.slice(),made=[];
