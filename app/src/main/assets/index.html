@@ -202,7 +202,7 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 .ndate{font-weight:600;color:var(--accT);font-size:15px}
 .ntext{white-space:pre-wrap;word-break:break-word;font-size:16px}
 details>summary{cursor:pointer;font-size:18px;font-weight:600}
-.secin{gap:22px!important}.cuein{gap:20px!important}.card{gap:18px}
+.secin{gap:26px!important}.cuein{gap:24px!important}.card{gap:18px}
 .tgrp{display:flex;flex-direction:column;gap:6px}
 .defRow{flex-wrap:nowrap;gap:6px}.defRow button{flex:1;min-width:0;padding:8px 4px;font-size:14px}
 #lagCard input[type=number]{width:60px;min-width:0;padding:10px 6px;text-align:center}#lagCard .stepB{width:36px;min-width:36px}
@@ -212,8 +212,8 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:var(--tw);height:var(--tw);border-radius:50%;background:var(--accent);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--accent);margin-top:calc((8px - var(--tw))/2)}
 input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 40%,transparent)}
 #nvRange,input.seek{--tw:20px}.dual{position:relative;height:32px}.dual input[type=range]{position:absolute;left:0;right:0;top:0;width:100%;margin:0}.dual input[type=range]::-webkit-slider-runnable-track{background:transparent!important}.dual .dTrack{position:absolute;left:14px;right:14px;top:12px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--accent) 30%,transparent)}.dual .dFill{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--accent)}
-.defStat{margin:0 0 -12px;font-size:13px}
-#signCard{margin-top:-8px}#intCard{margin-top:-12px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:16px}
+.defStat{margin:0 0 -12px;font-size:13px}.hAsl{color:#7ee08a;font-weight:600;white-space:nowrap}
+#signCard{margin-top:-8px}#noteCard{margin-top:-12px}#noteCard+section{margin-top:22px}#dayCard+section{margin-top:22px}.intBlk .intItem{flex-wrap:wrap}.intBlk .intItem textarea{flex:1 1 100%;order:-1}.intBlk{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #natRow{flex-wrap:nowrap;gap:6px;white-space:nowrap}#natRow input{width:52px;min-width:0;flex:none;text-align:center;padding:8px 2px}#natRow button{flex:1;min-width:0}
 .natChk{display:flex;align-items:center;justify-content:space-between;gap:8px}.natChk .ok{color:#7fe08a}.natChk .bad{color:#ffb86b}
 #lagRow{flex-wrap:nowrap;gap:5px;white-space:nowrap}#lagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#lagRow .stepB{width:34px;min-width:34px;padding:6px 0}
@@ -247,13 +247,13 @@ details.hasStrip{position:relative}
 .stripBtn{position:absolute;top:0;bottom:0;width:18px;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 .stripBtn::before{content:'';position:absolute;top:4px;bottom:4px;width:5px;border-radius:3px}
 .stripL{left:-18px}.stripL::before{left:0;background:#ff8a3d;opacity:.9}
-.stripR{right:-18px}.stripR::before{right:0;background:#e3b94a;opacity:.9}
+.stripR{right:-18px}.stripR::before{right:0;background:var(--sc,#e3b94a);opacity:.9}
 .stripBtn:focus-visible{outline:2px solid #fff}
 details:not([open])>.stripBtn{display:none}
 @keyframes hlfade{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 details.hlMain::after,details.hlSub::after{content:'';position:absolute;inset:-8px -18px;border-radius:14px;pointer-events:none;opacity:0;animation:hlfade 2.5s ease-in-out forwards;z-index:3}
 details.hlMain::after{background:rgba(255,138,61,.4)}
-details.hlSub::after{background:rgba(227,185,74,.4);inset:-6px -18px}
+details.hlSub::after{background:color-mix(in srgb,var(--sc,#e3b94a) 40%,transparent);inset:-6px -18px}details details details:not(.src):not(.why){margin-right:7px}
 textarea#notes{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:16px;font-family:inherit;resize:vertical;box-sizing:border-box}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:22px;line-height:1;padding:6px 4px;color:var(--muted);border-radius:8px}
 .grip:focus-visible{outline:2px solid var(--accent)}
@@ -372,7 +372,7 @@ main>p,main>h1{color:var(--textB)}
           <ol>
             <li>Get up and stay up for the time you set.</li>
             <li>Write the dream in Notes. Read your Dream signs.</li>
-            <li>Pick ONE method. <b>MILD:</b> recall the dream and picture yourself back in it. In your head, repeat your intention (see Intentions) while you notice something odd in the picture and think "I'm dreaming!" Keep going until you fall asleep. <b>SSILD:</b> cycle your attention: what you see behind your eyelids, what you hear, what you feel in your body. Do 4 fast rounds (2 to 3 seconds per step), then 4 to 6 slow rounds (about 20 seconds per step).</li>
+            <li>Pick ONE method. <b>MILD:</b> recall the dream and picture yourself back in it. In your head, repeat your intention (the one marked Tonight in the technique list) while you notice something odd in the picture and think "I'm dreaming!" Keep going until you fall asleep. <b>SSILD:</b> cycle your attention: what you see behind your eyelids, what you hear, what you feel in your body. Do 4 fast rounds (2 to 3 seconds per step), then 4 to 6 slow rounds (about 20 seconds per step).</li>
             <li>Fall asleep soon after. Sooner worked better.</li>
           </ol>
           <h3>Good to know</h3>
@@ -390,17 +390,6 @@ main>p,main>h1{color:var(--textB)}
         <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
       </details>
     </section>
-    <section class="card" id="intCard">
-      <details id="intBox">
-        <summary id="intSum">Intentions</summary>
-        <p class="note" style="margin-top:10px">The sentence you repeat in your head, while picturing a dream, as you fall asleep (the MILD method). Tap a circle to choose tonight&rsquo;s. The WBTB screen uses it.</p>
-        <div id="intList" class="intList" style="margin-top:10px"></div>
-        <div class="signAddRow"><input type="text" id="intNew" class="signNew" maxlength="120" placeholder="Add an intention" aria-label="New intention"><button class="small" id="intAdd">Add</button></div>
-        <p class="note defStat" id="stInt"></p>
-        <div class="row defRow"><button class="ghost small" id="intSaveDef">Save as default</button><button class="ghost small" id="intResetDef">Load default</button><button class="ghost small" id="intRev">Revert</button></div>
-        <details class="src"><summary>Source</summary><p>MILD (Mnemonic Induction of Lucid Dreams) was created by Stephen LaBerge. Erlacher and Stumbrys 2020 (Frontiers in Psychology) describe it as rehearsing the dream and picturing yourself becoming lucid in it while setting the intention to remember you are dreaming. Aspy 2020 (Frontiers in Psychology, 355 adults): MILD and SSILD were similarly effective, and falling asleep within 10 minutes of finishing the technique predicted success. The studies used the sentence &ldquo;next time I&rsquo;m dreaming, I will remember I&rsquo;m dreaming&rdquo; or a close variation.</p></details>
-      </details>
-    </section>
     <section class="card" id="noteCard">
       <details id="noteLog">
         <summary id="noteSum">Notes</summary>
@@ -412,6 +401,17 @@ main>p,main>h1{color:var(--textB)}
         <div class="row" style="flex-wrap:wrap"><button id="hnSend">Send</button><button id="hnClose" class="ghost">Close</button></div>
         <p class="note" id="hnNote"></p>
       </div>
+    </section>
+    <section class="card" id="dayCard">
+      <details class="sec" id="secDay"><summary id="daySum">Daytime reality checks (off)</summary><div class="secin">
+      <label class="chk"><input type="checkbox" id="dcOn"><span>Play a reality check cue during the day</span></label>
+      <p class="note">Every time you hear it, do a reality check. The same teal sounds can play in your dream cues at night, so the habit carries into dreams. It uses the teal sounds in the Dream cue sound list (all 4 built-in ones if you picked none), in the shares you set there. Phone app only.</p>
+      <div class="cset"><b class="note">Active hours, every day</b><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">From</span><input type="time" id="dcStart" aria-label="Daytime cues start at"></div><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">Until</span><input type="time" id="dcEnd" aria-label="Daytime cues stop at"></div></div>
+      <div class="cset"><div class="row"><span class="val" id="dcGapT"></span></div><div class="note">Shortest gap</div><input id="dcLo" type="range" min="1" max="240" step="1" aria-label="Shortest minutes between daytime cues"><div class="note">Longest gap</div><input id="dcHi" type="range" min="1" max="240" step="1" aria-label="Longest minutes between daytime cues"></div>
+      <div class="cset"><div class="row"><span class="val" id="dcVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="dcHear" style="flex:none">Hear it</button><input id="dcVol" type="range" min="1" max="100" step="1" aria-label="Daytime cue volume" style="flex:1;min-width:0;width:auto"></div></div>
+      <div class="cset"><b class="note">Quiet times: no cue on these days and hours</b><div id="dcQ" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div><button class="ghost small" id="dcQAdd" style="margin-top:6px">Add a quiet time</button><p class="note" style="margin:6px 0 0">Same start and end = the whole day. Ends after midnight (like 22:00 to 06:00) works too.</p></div>
+      <p class="note" id="dcStat"></p>
+      </div></details>
     </section>
     <section class="card">
       <p class="note warnLine hidden" id="whenWarn"></p>
@@ -593,17 +593,6 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
       </div></details>
     </section>
-    <section class="card" id="dayCard">
-      <details class="sec" id="secDay"><summary id="daySum">Daytime reality checks (off)</summary><div class="secin">
-      <label class="chk"><input type="checkbox" id="dcOn"><span>Play a reality check cue during the day</span></label>
-      <p class="note">Every time you hear it, do a reality check. The same teal sounds can play in your dream cues at night, so the habit carries into dreams. It uses the teal sounds in the Dream cue sound list (all 4 built-in ones if you picked none), in the shares you set there. Phone app only.</p>
-      <div class="cset"><b class="note">Active hours, every day</b><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">From</span><input type="time" id="dcStart" aria-label="Daytime cues start at"></div><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">Until</span><input type="time" id="dcEnd" aria-label="Daytime cues stop at"></div></div>
-      <div class="cset"><div class="row"><span class="val" id="dcGapT"></span></div><div class="note">Shortest gap</div><input id="dcLo" type="range" min="1" max="240" step="1" aria-label="Shortest minutes between daytime cues"><div class="note">Longest gap</div><input id="dcHi" type="range" min="1" max="240" step="1" aria-label="Longest minutes between daytime cues"></div>
-      <div class="cset"><div class="row"><span class="val" id="dcVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="dcHear" style="flex:none">Hear it</button><input id="dcVol" type="range" min="1" max="100" step="1" aria-label="Daytime cue volume" style="flex:1;min-width:0;width:auto"></div></div>
-      <div class="cset"><b class="note">Quiet times: no cue on these days and hours</b><div id="dcQ" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div><button class="ghost small" id="dcQAdd" style="margin-top:6px">Add a quiet time</button><p class="note" style="margin:6px 0 0">Same start and end = the whole day. Ends after midnight (like 22:00 to 06:00) works too.</p></div>
-      <p class="note" id="dcStat"></p>
-      </div></details>
-    </section>
     <section class="card hidden" id="remCard">
       <details class="sec" id="secRem"><summary id="remSum">Notes reminder</summary><div class="secin">
       <label class="chk"><input type="checkbox" id="remOn"><span>Remind me to write my dreams when I move</span></label>
@@ -675,6 +664,12 @@ main>p,main>h1{color:var(--textB)}
         <p class="note c" id="awakeSub"></p>
         <ol class="note" id="awSteps" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Stay up the whole time. Write the dream you just had in Notes (below).</li><li>Read your Dream signs.</li><li>In bed, do one technique, then fall asleep soon after:
           <details id="techBox"><summary id="techSum">Choose one</summary><div id="techList"></div>
+            <div id="intBlk" class="intBlk"><b>Intentions for MILD</b><p class="note">The sentence you repeat in your head, while picturing a dream, as you fall asleep. Tap a circle to choose tonight&rsquo;s. MILD uses the one marked Tonight.</p>
+            <div id="intList" class="intList" style="margin-top:10px"></div>
+        <div class="signAddRow"><input type="text" id="intNew" class="signNew" maxlength="120" placeholder="Add an intention" aria-label="New intention"><button class="small" id="intAdd">Add</button></div>
+        <p class="note defStat" id="stInt"></p>
+        <div class="row defRow"><button class="ghost small" id="intSaveDef">Save as default</button><button class="ghost small" id="intResetDef">Load default</button><button class="ghost small" id="intRev">Revert</button></div>
+        <details class="src"><summary>Source</summary><p>MILD (Mnemonic Induction of Lucid Dreams) was created by Stephen LaBerge. Erlacher and Stumbrys 2020 (Frontiers in Psychology) describe it as rehearsing the dream and picturing yourself becoming lucid in it while setting the intention to remember you are dreaming. Aspy 2020 (Frontiers in Psychology, 355 adults): MILD and SSILD were similarly effective, and falling asleep within 10 minutes of finishing the technique predicted success. The studies used the sentence &ldquo;next time I&rsquo;m dreaming, I will remember I&rsquo;m dreaming&rdquo; or a close variation.</p></details></div>
             <div id="techAdd" class="techAdd"><input type="text" id="techT" class="signNew" maxlength="40" placeholder="Your technique name" aria-label="Technique name"><textarea id="techD" rows="2" maxlength="600" placeholder="Its instructions" aria-label="Technique instructions"></textarea><div class="row" style="gap:6px"><button class="small" id="techAddB">Add</button><button class="ghost small hidden" id="techUndo">Undo deletes</button></div></div>
           </details>
           <div id="techShow" class="techShow hidden"></div></li></ol>
@@ -2279,6 +2274,8 @@ main>p,main>h1{color:var(--textB)}
     var h={id:'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:start||Date.now(),end:Date.now(),text:text};if(typeof asl==='number')h.asl=asl;
     HIST.push(h);histPrune();saveHist();renderHist();histDbPut(h);
   }
+  function hAsl(h){if(typeof h.asl==='number')return h.asl;var m=/Time asleep: (\d+) h (\d+) min/.exec(h.text||'');return m?(+m[1]*60+ +m[2])*60000:null}
+  function hFmt(ms){var m=Math.round(ms/60000);return Math.floor(m/60)+' h '+pad(m%60)+' min'}
   function renderHist(){
     HIST.sort(function(a,b){return b.start-a.start});
     $('histSum').textContent='Activity log'+(HIST.length?' ('+HIST.length+')':'');
@@ -2292,7 +2289,10 @@ main>p,main>h1{color:var(--textB)}
     });
     groups.forEach(function(key){
       var d=document.createElement('details');d.className='hday';
-      var sm=document.createElement('summary');sm.textContent=key+(byDay[key].length>1?' ('+byDay[key].length+' runs)':'');d.appendChild(sm);
+      var sm=document.createElement('summary');sm.textContent=key+(byDay[key].length>1?' ('+byDay[key].length+' runs)':'');
+      var tot=0,got=false;byDay[key].forEach(function(h){var v=hAsl(h);if(v!==null){tot+=v;got=true}});
+      if(got){var sp=document.createElement('span');sp.className='hAsl';sp.textContent='  -  '+hFmt(tot)+' asleep';sm.appendChild(sp)}
+      d.appendChild(sm);
       byDay[key].forEach(function(h){
         var box=document.createElement('div');box.className='nitem';box.style.marginTop='10px';
         var head=document.createElement('div');head.className='nhead';
@@ -4592,6 +4592,8 @@ main>p,main>h1{color:var(--textB)}
 </script>
 <script>
 (function(){
+  function lvl(d){var n=1,p=d.parentElement;while(p){var a=p.closest('details');if(!a)break;n++;p=a.parentElement}return n}
+  var SC=['','','#e3b94a','#4aa8e8','#a98bf0','#4fd07a','#f06ea0'];
   function isMain(d){return !d.parentElement.closest('details')}
   function skip(d){return d.classList.contains('src')||d.classList.contains('why')}
   function closeInner(d){var o=d.querySelectorAll('details[open]');for(var i=0;i<o.length;i++)o[i].open=false}
@@ -4608,16 +4610,16 @@ main>p,main>h1{color:var(--textB)}
   }
   function decorate(d){
     if(d._strip||skip(d))return;
-    var main=isMain(d),s=document.createElement('div');
-    s.className='stripBtn '+(main?'stripL':'stripR');
+    var main=isMain(d),s=document.createElement('div');if(!main)d.style.setProperty('--sc',SC[Math.min(lvl(d),SC.length-1)]);
+    s.className='stripBtn '+(main?'stripL':'stripR');s.style.zIndex=String(2+lvl(d));
     s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label','Collapse this section');
     s.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();collapse(d,main)});
     s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();collapse(d,main)}});
     d.classList.add('hasStrip');d.appendChild(s);d._strip=s;
   }
   function all(){var l=document.querySelectorAll('details');for(var i=0;i<l.length;i++)decorate(l[i])}
-  function fixClosed(){var l=document.querySelectorAll('details');for(var i=0;i<l.length;i++){if(!l[i].open&&isMain(l[i]))closeInner(l[i])}}
-  document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&!d.open&&isMain(d))closeInner(d)},true);
+  function fixClosed(){var l=document.querySelectorAll('details');for(var i=0;i<l.length;i++){if(!l[i].open)closeInner(l[i])}}
+  document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&!d.open)closeInner(d)},true);
   var t=null;
   function later(){clearTimeout(t);t=setTimeout(all,300)}
   all();fixClosed();
