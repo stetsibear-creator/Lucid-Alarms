@@ -305,7 +305,7 @@ button:disabled{opacity:.5;cursor:default}
 #wbtbGuide .gArrows p{font-size:16px;font-weight:600;color:var(--accT);margin-top:6px}
 @keyframes gNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){#wbtbGuide .gArrows{animation:none}}
-#thBtn{color:var(--textB);border-color:var(--textB);padding:6px 12px;font-size:22px;line-height:1;min-width:0;border-radius:12px}
+#abBtn,#thBtn{color:var(--textB);border-color:var(--textB);padding:6px 12px;font-size:22px;line-height:1;min-width:0;border-radius:12px}
 #trimOv{position:fixed;inset:0;z-index:265;background:var(--bg);color:var(--textB);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 28px}#trimOv .in{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}#trimWave{width:100%;height:110px;border-radius:12px;background:var(--surface);touch-action:pan-y}#trimOv .trimN{min-width:0;padding:6px 10px}
 button.dcD{min-width:0;flex:1 1 0;padding:9px 0;font-size:14px}.dcD[aria-pressed=true]{background:var(--accent);color:var(--ink)}.dcQr{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px}#dayCard input[type=time]{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px;min-width:0;flex:1}.cueSnd{display:flex;flex-direction:column;gap:10px}.cueSlot.rc{border-color:#2bb8a6}.cueSlot.rc select{color:#5fe0cf;border-color:#2bb8a6}.cueSlot option.rc,#cueRndList label.rc span,.ownRow.rc span{color:#5fe0cf}button.rcBtn{color:#5fe0cf;border-color:#2bb8a6}#cueSlots{display:flex;flex-direction:column;gap:10px}.cueSlot{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px}.cueSlot select{padding:10px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--text);font-size:16px;min-width:0;flex:1}.cueSlot .csX{min-width:0}#cueRndList,#ownCueList{display:flex;flex-direction:column;gap:6px;margin-top:6px}.ownRow{display:flex;gap:8px;align-items:center}.ownRow span{flex:1;min-width:0;overflow-wrap:anywhere}
 #thOv{position:fixed;inset:0;z-index:260;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 28px}
@@ -332,7 +332,8 @@ main>p,main>h1{color:var(--textB)}
     <div class="nbBtns"><button id="nbLock" class="nbBtn" aria-pressed="false" aria-label="Unlock to move the time marker">&#128274;</button><button id="nbUndo" class="nbBtn" disabled aria-label="Undo the last time change">&#8630;</button></div>
   </div>
   </div>
-  <div class="row" style="justify-content:space-between"><h1>Dream alarm</h1><button id="thBtn" class="ghost" aria-label="Settings: choose colors">&#9881;</button></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><button id="abBtn" class="ghost" aria-label="Open Samsung Auto Blocker settings">&#128737;&#65038;</button><h1>Dream alarm</h1><button id="thBtn" class="ghost" aria-label="Settings: choose colors">&#9881;</button></div>
+  <p class="note hidden" id="abNote" style="margin:0"></p>
   <div id="trimOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cut your cue"><div class="in">
     <h2>Cut your cue</h2>
     <p id="trimInfo"></p>
@@ -4335,6 +4336,7 @@ main>p,main>h1{color:var(--textB)}
   thDrag($('thVal'),function(x){var w=$('thVal').width;thHSV[2]=Math.max(0,Math.min(1,(x-4)/(w-8)));thSet()});
   document.querySelectorAll('#thOv .thRow').forEach(function(b){b.addEventListener('click',function(){thSel=b.getAttribute('data-k');thPaint()})});
   $('thBtn').addEventListener('click',function(){$('thOv').classList.remove('hidden');thPaint()});
+  $('abBtn').addEventListener('click',function(){var n=$('abNote'),r='';if(typeof NAT!=='undefined'&&NAT&&typeof NAT.openAutoBlocker==='function'){try{r=NAT.openAutoBlocker()}catch(e){r='none'}}else r='web';n.textContent=r==='security'?'Opened Security and privacy. Tap Auto Blocker there.':(r==='web'?'This button works in the Lucid Alarms app on your phone.':(r==='none'?'Could not open settings. Go to Settings, Security and privacy, Auto Blocker.':''));n.classList.toggle('hidden',!n.textContent);clearTimeout(n._t);n._t=setTimeout(function(){n.classList.add('hidden')},8000)});
   $('thDone').addEventListener('click',function(){$('thOv').classList.add('hidden')});
   $('thOne').addEventListener('click',function(){var c=thCols();c[thSel]=TH0[thSel];S.theme=(c.p==TH0.p&&c.s==TH0.s&&c.t==TH0.t)?null:c;save();applyTheme();thPaint()});
   $('thReset').addEventListener('click',function(){S.theme=null;save();applyTheme();thPaint()});

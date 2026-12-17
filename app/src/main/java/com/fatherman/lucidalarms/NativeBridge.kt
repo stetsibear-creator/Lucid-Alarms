@@ -142,6 +142,35 @@ class NativeBridge(private val act: Activity) {
         }
     }
 
+    // opens Samsung's Auto Blocker page (app com.samsung.android.rampart); if that cannot open, Security and privacy
+    @JavascriptInterface
+    fun openAutoBlocker(): String {
+        val pm = act.packageManager
+        val pk = "com.samsung.android.rampart"
+        var i: Intent? = null
+        var how = "none"
+        try { val l = pm.getLaunchIntentForPackage(pk); if (l != null) { i = l; how = "app" } } catch (e: Exception) { }
+        if (i == null) try {
+            @Suppress("DEPRECATION")
+            val acts = pm.getPackageInfo(pk, android.content.pm.PackageManager.GET_ACTIVITIES).activities?.filter { it.exported } ?: emptyList()
+            val pick = acts.firstOrNull { it.name.contains("AutoBlocker", true) && it.name.contains("Setting", true) }
+                ?: acts.firstOrNull { it.name.contains("AutoBlocker", true) }
+                ?: acts.firstOrNull { it.name.contains("Setting", true) && !it.name.contains("Dialog", true) }
+            if (pick != null) { i = Intent().setClassName(pk, pick.name); how = "page" }
+        } catch (e: Exception) { }
+        if (i == null) { i = Intent(Settings.ACTION_SECURITY_SETTINGS); how = "security" }
+        val first = i!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        Reopen.grace()
+        act.runOnUiThread {
+            try { act.startActivity(first) } catch (e: Exception) {
+                try { act.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) {
+                    try { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e3: Exception) { }
+                }
+            }
+        }
+        return how
+    }
+
     // opens a web page in the phone's browser (the page asks first; only https links)
     @JavascriptInterface
     fun openUrl(url: String) {
