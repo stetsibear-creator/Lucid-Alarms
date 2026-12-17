@@ -458,13 +458,6 @@ main>p,main>h1{color:var(--textB)}
         <button id="mTimer" aria-pressed="true">Timer</button>
         <button id="mClock" aria-pressed="false">Clock time</button>
       </div>
-      <div id="timerBox" class="row" style="flex-wrap:wrap">
-        <input id="h" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours"><span>h</span>
-        <input id="m" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes"><span>min after I fall asleep</span>
-      </div>
-      <div id="clockBox" class="row hidden">
-        <input id="clock" type="time" aria-label="Alarm time"><span>(next time it hits this)</span>
-      </div>
       <div id="sugBox" style="display:flex;flex-direction:column;gap:8px">
         <div id="sugList" style="display:flex;flex-direction:column;gap:8px"></div>
         <button class="ghost small" id="sugMore">+ Add another time (not ranked)</button>
@@ -476,6 +469,13 @@ main>p,main>h1{color:var(--textB)}
           <p class="note hidden" id="sugNone">Every suggested time is too close to the regular alarm.</p>
           <div class="row" style="flex-wrap:wrap"><button id="sugAll" class="ghost small">Add all 4 anyway</button><button id="sugCancel" class="ghost small">Cancel</button></div>
         </div>
+      </div>
+      <div id="timerBox" class="row" style="flex-wrap:wrap">
+        <input id="h" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours"><span>h</span>
+        <input id="m" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes"><span>min after I fall asleep</span>
+      </div>
+      <div id="clockBox" class="row hidden">
+        <input id="clock" type="time" aria-label="Alarm time"><span>(next time it hits this)</span>
       </div>
       <button id="add">Add this alarm</button>
       </div></details>
@@ -508,7 +508,6 @@ main>p,main>h1{color:var(--textB)}
       <p class="note defStat" id="stReg"></p>
       <div class="row defRow"><button class="ghost small" id="staySave">Save as default</button><button class="ghost small" id="stayReset">Load default</button><button class="ghost small" id="revReg">Revert</button></div>
       </div></details>
-      <div class="row" id="regTimeRow"><input id="regH" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours after you fall asleep"><span>h</span><input id="regM" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes after you fall asleep"><span>min after I fall asleep</span></div>
       <div style="display:flex;flex-direction:column;gap:8px">
         <div id="regSugList" style="display:flex;flex-direction:column;gap:8px"></div>
         <button class="ghost small" id="regMore">+ Add another time (not ranked)</button>
@@ -516,6 +515,7 @@ main>p,main>h1{color:var(--textB)}
         <details class="src"><summary>Source</summary><p>Counted from when you fall asleep. 6 h: best measured result (lab study, 53% had a lucid dream with 60 min awake + MILD). 5 h: used in the largest home study (355 adults, MILD 18-20% of nights). 6.5 h: my guess from Levitan's timing (90-120 min before normal wake time); no measured result. 4.5 h: measured lower in a lab study (27%). 4 h: home study, no clear effect. Tap Edit to change a time; Revert puts back the study time.</p></details>
       </div>
       <p class="note warnLine hidden" id="regLight"></p>
+      <div class="row" id="regTimeRow"><input id="regH" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours after you fall asleep"><span>h</span><input id="regM" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes after you fall asleep"><span>min after I fall asleep</span></div>
       <button id="regAdd">Add this alarm</button>
       <div id="regChoice" class="hidden" style="display:flex;flex-direction:column;gap:10px;border:1px solid #ffd166;border-radius:14px;padding:12px">
         <p class="note warnLine" id="regChoiceMsg" style="white-space:pre-line"></p>
@@ -549,14 +549,14 @@ main>p,main>h1{color:var(--textB)}
       </div>
       <div class="cset ckset hidden" id="tcBox"><b id="tcSum" class="ckT">Timed cues</b>
       <p class="note" style="margin:0">Cues at set times after you fall asleep, with or without alarms. Each window is centered on its time; its length comes from "Cue for" above (short early in the night, long late).</p>
-      <div class="row" id="tcTimeRow"><input id="tcH" type="number" min="0" max="12" step="1" inputmode="numeric" value="6" aria-label="Hours after falling asleep"><span>h</span><input id="tcM" type="number" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minutes after falling asleep"><span>min after I fall asleep</span></div>
-      <label class="chk"><input type="checkbox" id="tcUntil" checked><span>Keep cueing from then until I wake up</span></label>
       <div style="display:flex;flex-direction:column;gap:8px">
         <div id="tcRkList" style="display:flex;flex-direction:column;gap:8px"></div>
         <button class="ghost small" id="tcMore">+ Add another time (not ranked)</button>
         <div class="rkRange"><div class="row"><span class="val" id="tcNT"></span></div><div class="dual"><div class="dTrack"><div class="dFill" id="tcFill"></div></div><input id="tcLo" type="range" min="1" max="5" step="1" aria-label="First timed cue rank to add"><input id="tcHi" type="range" min="1" max="5" step="1" aria-label="Last timed cue rank to add"></div><button class="rkGo" id="tcGo">Add cues</button></div>
         <details class="why"><summary>Source</summary><p>Only one study played cues at home without measuring sleep (Konkoly and others 2024, Northwestern, Consciousness and Cognition): the app started cues 6 hours after the bedtime training ended and kept going until the morning, pausing when the phone moved; lucid dreams rose from 0.74 to 2.11 per week (19 people, 1 week). That is rank 1 (from 6 h until you wake up). Ranks 2 to 5 are my guess: they sit on the middles of the later dream (REM) periods, best first because those periods are longer; no study compared cue times at home. Dreaming sleep (REM) comes about every 96 minutes (median, 6,064 recorded cycles, Cajochen and others 2024) and gets longer later in the night, which is why later windows are longer.</p></details>
       </div>
+      <label class="chk"><input type="checkbox" id="tcUntil" checked><span>Keep cueing from then until I wake up</span></label>
+      <div class="row" id="tcTimeRow"><input id="tcH" type="number" min="0" max="12" step="1" inputmode="numeric" value="6" aria-label="Hours after falling asleep"><span>h</span><input id="tcM" type="number" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minutes after falling asleep"><span>min after I fall asleep</span></div>
       <button id="tcAdd">Add this cue time</button>
       <p class="note warnLine" id="tcMsg" style="margin:0"></p>
       <b class="note">Your timed cues</b>
