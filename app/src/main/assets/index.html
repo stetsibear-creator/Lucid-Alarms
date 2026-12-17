@@ -221,7 +221,7 @@ input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in s
 #relagRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#relagRow span:first-child{font-size:15px}#relagRow input,#lagRow input,#timerBox input,#regTimeRow input{flex:none}#relagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#relagRow .stepB{width:34px;min-width:34px;padding:6px 0}
 #lagPre{flex-wrap:nowrap;gap:5px;margin-top:10px}#lagPre input{width:48px;min-width:0;padding:8px 2px;text-align:center}#lagPre input.on{border-color:var(--accT);box-shadow:0 0 0 1px var(--accent)}
 #cuePractice{background:#22887d!important;box-shadow:none!important;margin-top:28px}
-#regCard,#cueCard{margin-top:-10px}
+#regCard,#cueCard,#catchCard{margin-top:-10px}#catchOv{position:fixed;inset:0;background:#000;z-index:9000;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:rgba(255,255,255,.28);font-size:16px;line-height:1.5}#catchOv.hidden{display:none}
 #cueOnlyWrap{display:flex;flex-direction:column;gap:2px;margin-top:-14px}
 #cueOnlyT{font-size:12px;color:#6fa8a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qS{min-width:0!important;padding:6px 9px!important;position:relative}.qS::after{content:'';position:absolute;top:-7px;bottom:-7px;left:-5px;right:-5px}
@@ -524,6 +524,20 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>When this thought is combined with a time awake in the night, 30 to 120 minutes worked best (LaBerge 1994, cited by Erlacher and Stumbrys 2020, University of Bern). Only 60 and 30 minutes were measured directly in that lab study: 6 of 11 and 8 of 15 people had a lucid dream at 60 minutes, and 5 of 14 at 30. The groups were small, so I don't know for sure that 60 beats 30. A 10 minute wait did worse. Pausing your dream alarms while you are up is my guess: no study tested it. What to do while you are up (write the dream, look for dream signs, practice the thought) is how that lab study spent the time.</p></details>
       </div></details>
     </section>
+    <section class="card" id="catchCard">
+      <details id="catchBox"><summary id="catchSum">Sleep-onset catch</summary><div class="cuein">
+      <label class="chk"><input type="checkbox" id="catchOn"><span>Use the sleep-onset catch</span></label>
+      <p class="note" style="margin:0">A few minutes after you fall asleep, a soft sound fades in to catch the dream images that start as you drift off. Keep your eyes closed, say out loud what you were seeing, then drift off again. If the app is open, tap the dark screen once to log a catch. Your alarms and cues go on as normal after the last catch.</p>
+      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first catch"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of catches"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between catches"></div>
+      <div class="cset"><div class="row"><span class="val">Prompt sound</span></div><select id="catchSnd" aria-label="Catch prompt sound"></select><p class="note" style="margin:0">To use your own clip, add it in Dream cue, Cue sounds ("Add my own cue", then Edit to trim it). It does not have to be ticked there.</p></div>
+      <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="catchHear" style="flex:none">Hear it</button><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="Catch volume" style="flex:1;min-width:0;width:auto"></div></div>
+      <label class="chk"><input type="checkbox" id="catchWb"><span>Also when I go back to sleep after WBTB</span></label>
+      <p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p>
+      <details class="why"><summary>Source</summary><p>Based on Dormio (Haar Horowitz and others 2023, MIT, Scientific Reports): short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
+      </div></details>
+    </section>
     <section class="card" id="cueCard">
       <details id="cueBox"><summary id="cueSum">TLR (dream cue)</summary><div class="cuein">
       <div class="cueTop"><label class="chk"><input type="checkbox" id="cueOn"><span>Use the dream cue</span></label><label class="chk"><input type="checkbox" id="tcOn"><span>Timed cues</span></label></div>
@@ -668,6 +682,7 @@ main>p,main>h1{color:var(--textB)}
     <p class="note">No alarm is set. Keep the phone volume high and this screen open.</p>
     <button id="pStop" class="ghost">End session</button>
   </section>
+  <div id="catchOv" class="hidden" role="button" tabindex="0" aria-label="Tap once if you caught a dream image"><p>Say out loud what you were just seeing.<br>Tap once if you caught something.</p></div>
   <section id="running" class="card hidden">
     <div id="awakeBox" class="hidden">
       <div id="awNotes"></div>
@@ -1175,7 +1190,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -1918,13 +1933,18 @@ main>p,main>h1{color:var(--textB)}
     c.innerHTML='<label class="chk"><input type="checkbox" id="qCueOn"'+(S.cueOn?' checked':'')+' aria-label="Dream cue on or off"><span><b>Dream cue</b><br><small class="qCueT"></small></span></label>';
     c.querySelector('.qCueT').textContent=cueRowTxt();q.appendChild(c);
   }
-  $('queue').addEventListener('change',function(e){if(e.target&&e.target.id==='qCueOn'){S.cueOn=e.target.checked;cueSave()}});
+  function qCatchRow(q){
+    var c=document.createElement('div');c.className='q qPin'+(S.catchOn?'':' off');
+    c.innerHTML='<label class="chk"><input type="checkbox" id="qCatchOn"'+(S.catchOn?' checked':'')+' aria-label="Sleep-onset catch on or off"><span><b>Sleep-onset catch</b><br><small class="qCueT"></small></span></label>';
+    c.querySelector('.qCueT').textContent=catchRowTxt();q.appendChild(c);
+  }
+  $('queue').addEventListener('change',function(e){if(e.target&&e.target.id==='qCueOn'){S.cueOn=e.target.checked;cueSave()}if(e.target&&e.target.id==='qCatchOn'){S.catchOn=e.target.checked;catchSave()}});
   function renderQ(){
     var q=$('queue');q.innerHTML='';
     var qsg=Q.length+'|'+S.regList.join(',');if(qsg!==QSIG){QSIG=qsg;QSOPEN='';QGOPEN=''}
     if(S.regVolT&&typeof S.regVolT==='object')for(var rvk in S.regVolT)if(S.regList.indexOf(+rvk)<0)delete S.regVolT[rvk];
     $('qEmpty').classList.toggle('hidden',!!(Q.length||S.regOn));
-    qCueRow(q);
+    qCueRow(q);qCatchRow(q);
     Q.forEach(function(a,i){
       var t='DEILD '+(a.mode==='timer'?fmtA(a.h*60+a.m):fmt12(a.clock))+' - '+sndNm(a.sound)+' - '+a.vol+'%',w=false;
       if(S.regOn&&typeof MINGAP==='number'&&typeof nearReg==='function'){var tt=aAsleep(a);if(tt!=null&&nearReg(tt)){t+=' ⚠ too close to the WBTB alarm';w=true}}
@@ -2249,7 +2269,7 @@ main>p,main>h1{color:var(--textB)}
   function show(id){['setup','running','ringing','practice'].forEach(function(s){$(s).classList.toggle('hidden',s!==id)});if(id==='setup')$('setup').style.display='flex';
     var g=$('wbtbGuide');if(g){var gon=id==='ringing'&&typeof runs!=='undefined'&&runs&&runs.some(function(r){return r.state==='ring'&&r.a.reg}),was=!g.classList.contains('hidden');g.classList.toggle('hidden',!gon);if(gon){if(!was)window.scrollTo(0,0)}}}
   function pad(n){return(n<10?'0':'')+n}
-  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0;
+  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0,catchAt=[],catchDone=[],catchSt={n:0,caught:0},lastCatchT=0,natCatchOk=false,catchOvT=null;
   function cv(){return cueOv==null?S.cueVol:cueOv}
   var RAMP0=.6,GAPLO=.57,GAPHI=1.43;
   function paintNightVol(){var b=$('nightVol');if(!b)return;b.classList.toggle('hidden',!S.cueOn||cueOffTonight);$('nvRange').value=cv();$('nvNow').textContent=cv()+'%';$('nvSet').textContent=cueSet+'%';var t=$('nvTick');t.style.left='calc(10px + (100% - 20px) * '+((cueSet-1)/99)+')';$('nvBack').classList.toggle('hidden',cv()===cueSet)}
@@ -2260,7 +2280,7 @@ main>p,main>h1{color:var(--textB)}
     if(!active||runLogged)return;
     lastSave=Date.now();
     var live={beat:lastSave,start:runStartAt,runs:runs.map(function(r){return {t:r.target,s:r.a.sound,nm:r.nm||dispName(byId(r.a.sound)),st:r.state,rang:r.rang||0,missedBy:r.missedBy||0,cut:!!r.cut,held:!!r.held,skipAt:r.skipAt||0,reg:!!r.a.reg,v:r.a.vol||0}}),pauses:pauses.slice(-20),hides:hides.slice(-40),train:cueStats.train,night:cueStats.night,wake:wakeOK};
-    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,cueOff:cueOffTonight,sn:silentNight,remOk:natRemOk,cueOv:cueOv,cueSet:cueSet,sil:silentUntil,silOff:silOffTonight,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,cw:natCw,isTest:!$('testNote').classList.contains('hidden')};
+    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,catchAt:catchAt,catchDone:catchDone,catchSt:catchSt,cueOff:cueOffTonight,sn:silentNight,remOk:natRemOk,cueOv:cueOv,cueSet:cueSet,sil:silentUntil,silOff:silOffTonight,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,cw:natCw,isTest:!$('testNote').classList.contains('hidden')};
     try{localStorage.setItem('deild_live',JSON.stringify(live))}catch(e){}
   }
   function hideLines(list){
@@ -2283,7 +2303,7 @@ main>p,main>h1{color:var(--textB)}
     setSession(false);
     if(wake){try{wake.release()}catch(e){}wake=null}
     try{localStorage.removeItem('deild_live')}catch(e){}
-    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;
+    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
     cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
@@ -2329,6 +2349,7 @@ main>p,main>h1{color:var(--textB)}
     var pl=pauseLines();
     var hl=hideLines().concat(adjLines());
     var txt='Last run (set time - actual time):\n'+runs.map(line).join('\n')+(pl.length?'\n'+pl.join('\n'):'')+(hl.length?'\n'+hl.join('\n'):'')+(wakeOK===false?'\nThis phone did not let the app keep the screen on.':'')+(S.cueOn?'\nDream cue: '+cueStats.train+' practice cues and '+cueStats.night+' night cues played':'')+battLine();
+    if(catchSt.n||catchSt.caught)txt+='\nSleep-onset catch: '+catchSt.n+' played, '+catchSt.caught+' caught';
     var asl=asleepNow(Date.now());txt=aslLine(asl)+'\n'+txt;
     try{localStorage.setItem('deild_log',txt)}catch(e){}
     $('lastRun').textContent=txt;if(typeof addHist==='function')addHist(txt,runStartAt||Date.now(),asl);
@@ -2526,6 +2547,7 @@ main>p,main>h1{color:var(--textB)}
     runs.forEach(function(r){if(r.state==='wait')r.target-=delta});
     sessions.forEach(function(x){x.start-=delta;x.end-=delta;x.nextAt-=delta});
     for(var i=0;i<extraCues.length;i++)extraCues[i]-=delta;
+    for(i=0;i<catchAt.length;i++)catchAt[i]-=delta;catchDone=catchDone.map(function(x){return x-delta});
     if(TR&&TR.events){TR.events.forEach(function(ev){ev.at-=delta});TR.end-=delta}
   }
   function commitDrag(){
@@ -2587,6 +2609,7 @@ main>p,main>h1{color:var(--textB)}
     if(wakeOK===false)lines.push('This phone did not let the app keep the screen on.');
     if(now<alarmPausedUntil)lines.push('Alarms are skipped until '+tm(alarmPausedUntil)+' (you tapped I\u2019m awake)');
     var cs=cueStatusText(now);if(cs&&!/practice/i.test(cs))lines.push(cs);
+    var ck=catchNextTxt(now);if(ck)lines.push(ck);
     var asig=lines.join('\n');
     if(asig!==actSig){
       actSig=asig;var a=$('actList');a.innerHTML='';
@@ -2790,7 +2813,7 @@ main>p,main>h1{color:var(--textB)}
   function moveThr(){var k=Math.max(1,Math.min(10,Math.round(+S.moveSens||6)));return MVTHR[k-1]}
   // a shake: no alarm or cue begins until the silence ends (a ringing alarm keeps ringing)
   function shakeAt(t){
-    if(testing||silOffTonight||!(S.shakeSil>0)||t<shakeIgnoreUntil)return;
+    if(testing||silOffTonight||!(S.shakeSil>0)||t<shakeIgnoreUntil||(lastCatchT&&t-lastCatchT>=0&&t-lastCatchT<120000))return;
     var full=S.shakeSil*60000;if(silentUntil-t>full*0.66)return;
     var u=t+full;if(u>silentUntil){silentUntil=u;if(!natOn&&ael&&!ringingNow())silent()}
   }
@@ -2957,7 +2980,7 @@ main>p,main>h1{color:var(--textB)}
       if(r.state==='ring')ringing=true;
       if(r.state==='wait'&&(!next||r.target<next.target))next=r;
     });
-    planSessions(now);trainStep(now);sessionStep(now);natSync(false);natPlan(false);
+    planSessions(now);trainStep(now);sessionStep(now);catchStep(now);natSync(false);natPlan(false);
     if(now-lastSave>5000)saveLive();
     if(ringing){show('ringing')}
     else if(next){
@@ -3234,7 +3257,7 @@ main>p,main>h1{color:var(--textB)}
     if(e.type==='pointercancel'||Math.abs(d.dy)<6){cueSlotsPaint();return}
     cueMove(d.id,t.idx);
   }
-  function dcSndPaint(){var el=$('dcSndT');if(!el)return;var f=cueFlat().filter(function(x){return isRc(x.id)&&cuePcm(x.id)});el.textContent=f.length?'Sounds: '+f.map(function(x){return cueName(x.id)}).join(', ')+' (the ticked reality check sounds in Dream cue, Cue sounds).':'Sounds: the 4 built-in reality check sounds (none are ticked in Dream cue, Cue sounds).'}
+  function dcSndPaint(){if(typeof catchPaint==='function'&&$('catchSnd'))catchPaint();var el=$('dcSndT');if(!el)return;var f=cueFlat().filter(function(x){return isRc(x.id)&&cuePcm(x.id)});el.textContent=f.length?'Sounds: '+f.map(function(x){return cueName(x.id)}).join(', ')+' (the ticked reality check sounds in Dream cue, Cue sounds).':'Sounds: the 4 built-in reality check sounds (none are ticked in Dream cue, Cue sounds).'}
   function i16f(r){var f=new Float32Array(r.length);for(var i=0;i<r.length;i++)f[i]=r[i]/32767;return f}
   function f16i(q){var r=new Int16Array(q.length);for(var i=0;i<q.length;i++)r[i]=Math.max(-32767,Math.min(32767,Math.round(q[i]*32767)));return r}
   function ownEdit(id){var o=OWN[id];if(!o)return;var raw=o.raw?i16f(o.raw):o.pcm,du=raw.length/SR,st=o.raw?(o.s||0):0,en=o.raw&&typeof o.e==='number'?o.e:du;trimOpen(o.name,raw,{id:id,s:st,e:Math.min(du,en)})}
@@ -3338,6 +3361,58 @@ main>p,main>h1{color:var(--textB)}
     else ownSave(nm,q,{raw:f16i(raw),s:st,e:en});
   };
   $('trimCancel').onclick=function(){trimClose();$('ownCueNote').textContent='Not saved.'};
+
+  // ---------- sleep-onset catch ----------
+  function catchFix(){var c=function(v,a,b,d){v=Math.round(+v);return isNaN(v)?d:Math.max(a,Math.min(b,v))};S.catchFirst=c(S.catchFirst,1,30,5);S.catchN=c(S.catchN,1,5,3);S.catchGap=c(S.catchGap,1,5,3);S.catchVol=c(S.catchVol,1,100,25);if(typeof S.catchSnd!=='string'||(!okCue(S.catchSnd)&&!(/^oc_/.test(S.catchSnd)&&!ownLoaded)))S.catchSnd='A'}
+  function catchPlan(t0){catchFix();var out=[],t=t0+S.catchFirst*60000;for(var i=0;i<S.catchN;i++){out.push(Math.round(t));t+=S.catchGap*(.67+Math.random()*.66)*60000}return out}
+  function catchFm(x){return (Math.round(x*10)/10).toString()}
+  function catchRowTxt(){catchFix();return S.catchOn?S.catchN+' catch'+(S.catchN>1?'es':'')+' from '+S.catchFirst+' min after I fall asleep, about '+S.catchGap+' min apart, '+S.catchVol+'%':'Off'}
+  function catchPaint(){
+    if(!$('catchOn'))return;catchFix();
+    $('catchOn').checked=!!S.catchOn;$('catchWb').checked=S.catchWb!==false;
+    $('catchSum').textContent='Sleep-onset catch ('+(S.catchOn?'on':'off')+')';
+    $('catchFirst').value=S.catchFirst;$('catchFirstT').textContent='First catch: '+S.catchFirst+' min after I fall asleep';
+    $('catchN').value=S.catchN;$('catchNT').textContent='Catches: '+S.catchN;
+    $('catchGap').value=S.catchGap;$('catchGapT').textContent='Gap between catches: about '+S.catchGap+' min (random, '+catchFm(S.catchGap*.67)+' to '+catchFm(S.catchGap*1.33)+' min)';
+    $('catchVol').value=S.catchVol;$('catchVolT').textContent='Catch volume: '+S.catchVol+'% (fades in)';
+    var sel=$('catchSnd');if(document.activeElement!==sel){var ids=cueAllIds();sel.innerHTML='';ids.forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=(isRc(id)?'Reality check: ':'')+cueName(id);sel.appendChild(o)});if(ids.indexOf(S.catchSnd)<0){var o=document.createElement('option');o.value=S.catchSnd;o.textContent='My cue (loading...)';sel.appendChild(o)}sel.value=S.catchSnd}
+  }
+  function catchSave(){touched=true;save();catchPaint();if(typeof renderQ==='function')renderQ()}
+  function buildCatch(v){
+    catchFix();var id=okCue(S.catchSnd)?S.catchSnd:'A',p=cuePcm(id);if(!p)return buildCue(v,id);
+    var n=p.length,fd=Math.max(1,Math.min(Math.floor(n*.4),Math.round(1.5*SR))),g=v*v,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+    var ws=function(o,t){for(var q=0;q<t.length;q++)dv.setUint8(o+q,t.charCodeAt(q))};
+    ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
+    for(var i=0;i<n;i++){var f=i<fd?i/fd:1;dv.setInt16(44+i*2,Math.max(-32767,Math.min(32767,Math.round(p[i]*f*g*32767))),true)}
+    return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+  }
+  function playCatch(){
+    if(!ael)return;var u=buildCatch(Math.max(.01,S.catchVol/100)),old=cueUrl;cueUrl=u;ael.loop=false;ael.src=u;
+    var pr=ael.play();if(pr&&pr.catch)pr.catch(function(){});if(old)setTimeout(function(){try{URL.revokeObjectURL(old)}catch(e){}},4000);
+  }
+  function catchShow(){var o=$('catchOv');o.classList.remove('hidden');clearTimeout(catchOvT);catchOvT=setTimeout(catchHide,90000)}
+  function catchHide(){clearTimeout(catchOvT);catchOvT=null;$('catchOv').classList.add('hidden')}
+  $('catchOv').addEventListener('click',function(){catchSt.caught++;catchHide();saveLive()});
+  function catchStep(now){
+    if(practicing||!catchAt.length)return;
+    for(var i=0;i<catchAt.length;i++){
+      var t=catchAt[i];if(t>now||catchDone.indexOf(t)>=0)continue;
+      if(natOn&&natCatchOk){if(now-t>90000)catchDone.push(t);continue}
+      catchDone.push(t);
+      if(now-t<60000&&now>=silentUntil&&!ringingNow()&&!awakePh){playCatch();catchSt.n++;lastCatchT=now;catchShow()}
+      saveLive();
+    }
+  }
+  function catchNextTxt(now){if(!catchAt.length||awakePh)return '';var nx=0;catchAt.forEach(function(t){if(t>now&&catchDone.indexOf(t)<0&&(!nx||t<nx))nx=t});return nx?'Next sleep-onset catch: '+tm(nx):''}
+  $('catchOn').onchange=function(){S.catchOn=this.checked;catchSave()};
+  $('catchWb').onchange=function(){S.catchWb=this.checked;catchSave()};
+  $('catchFirst').oninput=function(){S.catchFirst=+this.value;catchSave()};
+  $('catchN').oninput=function(){S.catchN=+this.value;catchSave()};
+  $('catchGap').oninput=function(){S.catchGap=+this.value;catchSave()};
+  $('catchVol').oninput=function(){S.catchVol=+this.value;catchSave()};
+  $('catchSnd').onchange=function(){S.catchSnd=this.value;catchSave()};
+  $('catchHear').onclick=function(){if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}if(active||practicing)return;try{prevPlay(buildCatch(Math.max(.01,S.catchVol/100)))}catch(e){}};
+  catchPaint();
   ownLoad();
   $('cueCard').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.chip');if(!b)return;
@@ -3506,6 +3581,7 @@ main>p,main>h1{color:var(--textB)}
     runs.forEach(function(r){if(r.state==='wait')r.target+=delta});
     sessions.forEach(function(x){if(x.start>now){x.start+=delta;x.end+=delta;x.nextAt+=delta}});
     for(i=0;i<extraCues.length;i++)if(extraCues[i]>now)extraCues[i]+=delta;
+    for(i=0;i<catchAt.length;i++)if(catchAt[i]>now)catchAt[i]+=delta;
     if(S.cueOn&&pracOn()){
       if(past){var pm=S.cuePrac>0?S.cuePrac:Math.max(1,Math.round(X/60000));TR=planTraining(now,pm)}
       else if(S.cuePrac<=0){
@@ -3663,7 +3739,7 @@ main>p,main>h1{color:var(--textB)}
   function startAwake(now){
     var rgT=0;runs.forEach(function(r){if(r.a&&r.a.reg&&r.target<=now&&r.target>rgT)rgT=r.target});
     awakePh={from:now,last:now,stay:S.stay,slept:Math.max(0,(rgT||now)-nightT0)};techSel=null;techSave();techPaint();notesPlace();
-    TR=null;sessions=[];extraCues=[];
+    TR=null;sessions=[];extraCues=[];catchAt=catchAt.filter(function(x){return x<=now});
     $('awLag').value=Math.max(1,S.relag||10);
     adjLog.push({t:now,d:0,awakeOff:true});
     lastAdj=null;$('nbUndo').disabled=true;
@@ -3695,6 +3771,7 @@ main>p,main>h1{color:var(--textB)}
     nightT0-=X;
     runs.forEach(function(r){if(r.state==='wait')r.target-=X});
     awakePh=null;cuePausedUntil=0;
+    if(S.catchOn&&S.catchWb!==false)catchAt=catchAt.concat(catchPlan(Math.max(nightT0,now)));
     stopBedDing();
     adjLog.push({t:now,d:-X,awakeEnd:true,auto:true,stayed:stayed,mins:0});
     lastAdj=null;$('nbUndo').disabled=true;
@@ -3709,6 +3786,7 @@ main>p,main>h1{color:var(--textB)}
     nightT0=now+X;
     runs.forEach(function(r){if(r.state==='wait')r.target+=X});
     awakePh=null;cuePausedUntil=0;
+    if(S.catchOn&&S.catchWb!==false)catchAt=catchAt.concat(catchPlan(nightT0));
     if(S.cueOn){
       TR=pracOn()?planTraining(now,S.cuePrac>0?S.cuePrac:mn):null;
       var wst=nightT0+S.cueWbtb*60000,wnx=nextWaiting(),wen=Math.min(wst+durAt(asleepMin(wst))*60000,wnx?wnx.target-30000:1e15);
@@ -3812,10 +3890,10 @@ main>p,main>h1{color:var(--textB)}
     var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,slots:cueSlotsNow(),rnd:(S.cueRnd||[]).slice(),fade:!!S.cueFade,only:S.cueOnlyGap,durLo:S.cueDurLo,durHi:S.cueDurHi,pracOn:S.cuePracOn!==false,delayOn:S.cueDelayOn!==false,wbOn:S.cueWbOn!==false,tc:{on:(tcNorm(),!!S.tcOn),sel:[],cus:(S.tcCus||[]).slice(),until:(S.tcUntil||[]).slice()}}};
     o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
     o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});o.reg.vols={};rl.forEach(function(t){if(S.regVolT&&typeof S.regVolT[t]==='number')o.reg.vols[t]=S.regVolT[t]});
-    o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};o.int={list:(S.intList||[]).slice(),sel:S.intSel||0};
+    o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};o.int={list:(S.intList||[]).slice(),sel:S.intSel||0};catchFix();o.ct={on:!!S.catchOn,first:S.catchFirst,n:S.catchN,gap:S.catchGap,snd:S.catchSnd,vol:S.catchVol,wb:S.catchWb!==false};
     return o;
   }
-  function loSame(a,b){var wc=!!(a.cue&&b.cue&&a.d&&b.d),ws=!!(a.sh&&b.sh),wr=!!(a.rnd&&b.rnd);return loSig(a,wc)===loSig(b,wc)&&(!wr||JSON.stringify(a.rnd)===JSON.stringify(b.rnd))&&(!ws||JSON.stringify([a.sh.sil,a.sh.sens])===JSON.stringify([b.sh.sil,b.sh.sens]))}
+  function loSame(a,b){var wc=!!(a.cue&&b.cue&&a.d&&b.d),ws=!!(a.sh&&b.sh),wr=!!(a.rnd&&b.rnd);if(a.ct&&b.ct&&JSON.stringify(a.ct)!==JSON.stringify(b.ct))return false;return loSig(a,wc)===loSig(b,wc)&&(!wr||JSON.stringify(a.rnd)===JSON.stringify(b.rnd))&&(!ws||JSON.stringify([a.sh.sil,a.sh.sens])===JSON.stringify([b.sh.sil,b.sh.sens]))}
   function loSig(o,wc){
     var r=o.reg||{},l=Array.isArray(r.list)?r.list:[],c=(wc&&o.cue)?o.cue:0;
     if(c){var c0=c;c={};for(var ck in c0)if(ck!=='tune'&&ck!=='mixMain'&&ck!=='mixRare')c[ck]=c0[ck];c.slots=cleanSlots(Array.isArray(c0.slots)?c0.slots:slotsFrom(c0.tune||'A',c0.mixMain,c0.mixRare));if(typeof c.durLo!=='number')c.durLo=c0.dur;if(typeof c.durHi!=='number')c.durHi=c0.dur;if(!c.tc)c.tc={sel:[],cus:[]};c.rnd=Array.isArray(c0.rnd)?c0.rnd:RNDDEF.slice();var ks=Object.keys(c).sort(),cs={};ks.forEach(function(k){cs[k]=c[k]});c=cs}
@@ -3888,6 +3966,7 @@ main>p,main>h1{color:var(--textB)}
       if(Array.isArray(c.slots))S.cueSlots=cleanSlots(c.slots);else if(c.tune)S.cueSlots=slotsFrom(c.tune,c.mixMain,c.mixRare);if(Array.isArray(c.rnd))S.cueRnd=c.rnd.filter(function(x){return typeof x==='string'}).slice(0,30);S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens();if(window.dmPaint)dmPaint('shake')}
+    if(lo.ct&&typeof lo.ct==='object'){var ct=lo.ct;S.catchOn=!!ct.on;S.catchFirst=ct.first;S.catchN=ct.n;S.catchGap=ct.gap;if(typeof ct.snd==='string')S.catchSnd=ct.snd;S.catchVol=ct.vol;S.catchWb=ct.wb!==false;catchFix();save();catchPaint()}
     if(lo.int&&Array.isArray(lo.int.list)){S.intList=lo.int.list.filter(function(x){return typeof x==='string'}).slice(0,20);S.intSel=+lo.int.sel||0;intClean();drawInt();if(typeof techPaint==='function')techPaint()}
     S.regOn=S.regList.length>0;
     saveQ();LOCUR=lo.id;regSave();if(c)paintCue();loPersist();
@@ -3899,7 +3978,7 @@ main>p,main>h1{color:var(--textB)}
     var nm=String($('loName').value||'').replace(/\s+/g,' ').trim().slice(0,30);
     if(!nm){var k=LO.length+1;nm='Loadout '+k;while(LO.some(function(x){return x.name===nm}))nm='Loadout '+(++k)}
     if(LO.some(function(x){return x.name.toLowerCase()===nm.toLowerCase()})){loMsg('That name is used. Pick another, or tap Update on it.');return}
-    var lo={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,q:cur.q,reg:cur.reg,cue:cur.cue,d:cur.d,sh:cur.sh,at:Date.now()};
+    var lo={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,q:cur.q,reg:cur.reg,cue:cur.cue,d:cur.d,sh:cur.sh,ct:cur.ct,at:Date.now()};
     LO.push(lo);LOCUR=lo.id;$('loName').value='';loPersist();renderLO();
   }
   $('loSave').onclick=loSaveNew;
@@ -3932,7 +4011,7 @@ main>p,main>h1{color:var(--textB)}
       var nw=loNow();
       if(!nw.q.length&&!nw.reg.list.length){loMsg('No alarms to save. Add alarms first.');return}
       if(loArm!==key){loArmSet(key);return}
-      loArm='';lo.q=nw.q;lo.reg=nw.reg;lo.cue=nw.cue;lo.d=nw.d;lo.sh=nw.sh;lo.at=Date.now();LOCUR=lo.id;loPersist();renderLO();return;
+      loArm='';lo.q=nw.q;lo.reg=nw.reg;lo.cue=nw.cue;lo.d=nw.d;lo.sh=nw.sh;lo.ct=nw.ct;lo.at=Date.now();LOCUR=lo.id;loPersist();renderLO();return;
     }
     if(act==='del'){
       if(loArm!==key){loArmSet(key);return}
@@ -4058,7 +4137,7 @@ main>p,main>h1{color:var(--textB)}
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
     var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:RAMP0,gap:+S.cueGap||30,lo:GAPLO,hi:GAPHI,delay:+S.cueDelay||10,delayOn:delayOn(),dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
       cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
-      train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
+      catches:practicing?[]:catchAt.slice(),catchVol:Math.max(.01,Math.min(1,(+S.catchVol||25)/100)),catchOk:!!natCatchOk,train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb||s.tc}).map(function(s){return [s.start,s.end]}),
       cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix,cw:natCw,
       remind:!!S.remOn&&natRemOk&&silentNight&&!practicing,rThr:MVTHR[Math.max(1,Math.min(10,Math.round(+S.remSens||4)))-1],rVol:Math.max(.01,Math.min(1,(+S.remVol||40)/100)),rGap:Math.max(1,Math.min(60,+S.remGap||5))};
@@ -4080,6 +4159,7 @@ main>p,main>h1{color:var(--textB)}
     ev.forEach(function(e){
       var r=null;for(var i=0;i<runs.length;i++)if(runs[i].nid===e.id){r=runs[i];break}
       if(e.ev==='cue'){if(practicing&&CO)CO.n++;else cueStats[e.how==='train'?'train':'night']++;return}
+      if(e.ev==='catch'){catchSt.n++;lastCatchT=e.t;if(catchDone.indexOf(+e.how)<0)catchDone.push(+e.how);catchShow();return}
       if(e.ev==='move'){if(e.t>lastMove)lastMove=e.t;shakeAt(e.t);return}
       if(!r)return;
       if(e.ev==='delay'){if(r.state==='wait'){r.target=+e.how;r.moveWait=(r.moveWait||0)+1}return}
@@ -4114,6 +4194,7 @@ main>p,main>h1{color:var(--textB)}
       else{m.textContent='You have no alarms. Only your timed cues will play (practice is off). Continue?';B.classList.add('hidden');T.classList.add('hidden');Y.textContent='Start with timed cues'}
     }else if(pr){m.textContent=(S.tcOn?'You have no alarms and no timed cues, so ':'Your cues are set to play after alarms, and you have none, so ')+'only practice cues will play (while you fall asleep). Continue?';T.textContent='With cues';Y.textContent='Without cues'}
     else{m.textContent='You have no alarms and practice is off, so no cues will play tonight. Continue?';T.classList.add('hidden');Y.textContent='Start anyway'}
+    if(S.catchOn)m.textContent+=' Sleep-onset catches play either way.';
     $('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,8000);
   }
   $('start').onclick=async function(){
@@ -4157,6 +4238,7 @@ main>p,main>h1{color:var(--textB)}
       }
       battStart=natBatt();
       if(natOn){btn.textContent='Saving the dream cue to the phone...';await natSendCue();
+        if(S.catchOn&&!isTest){var cu=buildCatch(1);natCatchOk=(await natSend('catch',cu))>44;try{URL.revokeObjectURL(cu)}catch(e){}}
         if(S.remOn&&silentNight){var ru=buildRem();natRemOk=(await natSend('remind',ru))>44;try{URL.revokeObjectURL(ru)}catch(e){}}
       }
     }
@@ -4164,6 +4246,7 @@ main>p,main>h1{color:var(--textB)}
     runs=made;
     runs.sort(function(x,y){return x.target-y.target});if(natOn)natSync(true);$('testNote').classList.toggle('hidden',!isTest);
     TR=null;sessions=[];cueStats={train:0,night:0};cuePausedUntil=0;
+    catchSt={n:0,caught:0};catchDone=[];catchAt=(S.catchOn&&!isTest)?catchPlan(nightT0):[];
     if(S.cueOn&&pracMinutes()>0&&!noCue)TR=planTraining(Date.now(),pracMinutes());
     if(noCue){cueOffTonight=true;$('cueOffTonight').checked=true;paintNightVol()}
     if(isTest&&TR){var tt0=Date.now();TR.events=[5,15,25,35,45].map(function(x,n){return {at:tt0+x*1000,kind:'cue',n:n+1}});TR.total=5;TR.end=tt0+55000}
@@ -4751,7 +4834,7 @@ main>p,main>h1{color:var(--textB)}
   if(window.__resumeLv)(async function(){
     var lv=window.__resumeLv,f=lv.full;window.__resumeLv=null;
     for(var w=0;w<600&&!READY;w++)await new Promise(function(r){setTimeout(r,100)});
-    runs=f.runs;runStartAt=lv.start||lv.beat;nightT0=f.nightT0;awakePh=f.awakePh||null;sessions=f.sessions||[];TR=f.TR||null;extraCues=f.extra||[];
+    runs=f.runs;runStartAt=lv.start||lv.beat;nightT0=f.nightT0;awakePh=f.awakePh||null;sessions=f.sessions||[];TR=f.TR||null;extraCues=f.extra||[];catchAt=f.catchAt||[];catchDone=f.catchDone||[];catchSt=f.catchSt||{n:0,caught:0};
     cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;silentNight=!!f.sn;natRemOk=!!f.remOk;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;
     silentUntil=f.sil||0;silOffTonight=!!f.silOff;shakeIgnoreUntil=f.ign||0;silSetAt=f.silSetAt||0;silSetVal=f.silSetVal||0;adjLog=f.adjLog||[];sleptBank=f.slept||0;
     cueStats={train:lv.train||0,night:lv.night||0};cuePausedUntil=f.cpu||0;alarmPausedUntil=f.apu||0;regPausedUntil=f.rpu||0;battStart=f.batt0==null?null:f.batt0;
