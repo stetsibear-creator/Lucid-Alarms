@@ -525,20 +525,6 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>When this thought is combined with a time awake in the night, 30 to 120 minutes worked best (LaBerge 1994, cited by Erlacher and Stumbrys 2020, University of Bern). Only 60 and 30 minutes were measured directly in that lab study: 6 of 11 and 8 of 15 people had a lucid dream at 60 minutes, and 5 of 14 at 30. The groups were small, so I don't know for sure that 60 beats 30. A 10 minute wait did worse. Pausing your dream alarms while you are up is my guess: no study tested it. What to do while you are up (write the dream, look for dream signs, practice the thought) is how that lab study spent the time.</p></details>
       </div></details>
     </section>
-    <section class="card" id="catchCard">
-      <details id="catchBox"><summary id="catchSum">Sleep-onset catch</summary><div class="cuein">
-      <label class="chk"><input type="checkbox" id="catchOn"><span>Use the sleep-onset catch</span></label>
-      <p class="note" style="margin:0">A few minutes after you fall asleep, a soft sound fades in to catch the dream images that start as you drift off. Keep your eyes closed, say out loud what you were seeing, then drift off again. If the app is open, tap the dark screen once to log a catch. Your alarms and cues go on as normal after the last catch.</p>
-      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first catch"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of catches"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between catches"></div>
-      <div class="cset"><div class="row"><span class="val">Prompt sound</span></div><select id="catchSnd" aria-label="Catch prompt sound"></select><p class="note" style="margin:0">To use your own clip, add it in Dream cue, Cue sounds ("Add my own cue", then Edit to trim it). It does not have to be ticked there.</p></div>
-      <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="catchHear" style="flex:none">Hear it</button><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="Catch volume" style="flex:1;min-width:0;width:auto"></div></div>
-      <label class="chk"><input type="checkbox" id="catchWb"><span>Also when I go back to sleep after WBTB</span></label>
-      <p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p>
-      <details class="why"><summary>Source</summary><p>Based on Dormio (Haar Horowitz and others 2023, MIT, Scientific Reports): short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
-      </div></details>
-    </section>
     <section class="card" id="cueCard">
       <details id="cueBox"><summary id="cueSum">TLR (dream cue)</summary><div class="cuein">
       <div class="cueTop"><label class="chk"><input type="checkbox" id="cueOn"><span>Use the dream cue</span></label><label class="chk"><input type="checkbox" id="tcOn"><span>Timed cues</span></label></div>
@@ -619,6 +605,20 @@ main>p,main>h1{color:var(--textB)}
       <button id="cuePractice" class="cueOnlyBtn">Cue only session</button>
       <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="100" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
+      </div></details>
+    </section>
+    <section class="card" id="catchCard">
+      <details id="catchBox"><summary id="catchSum">Sleep-onset catch (TDI-style)</summary><div class="cuein">
+      <label class="chk"><input type="checkbox" id="catchOn"><span>Use the sleep-onset catch</span></label>
+      <p class="note" style="margin:0">A few minutes after you fall asleep, a soft sound fades in to catch the dream images that start as you drift off. Keep your eyes closed, say out loud what you were seeing, then drift off again. If the app is open, tap the dark screen once to log a catch. Your alarms and cues go on as normal after the last catch.</p>
+      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first catch"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of catches"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between catches"></div>
+      <div class="cset"><div class="row"><span class="val">Prompt sound</span></div><select id="catchSnd" aria-label="Catch prompt sound"></select><p class="note" style="margin:0">To use your own clip, add it in Dream cue, Cue sounds ("Add my own cue", then Edit to trim it). It does not have to be ticked there.</p></div>
+      <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="catchHear" style="flex:none">Hear it</button><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="Catch volume" style="flex:1;min-width:0;width:auto"></div></div>
+      <label class="chk"><input type="checkbox" id="catchWb"><span>Also when I go back to sleep after WBTB</span></label>
+      <p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p>
+      <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this card does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
       </div></details>
     </section>
     <section class="card hidden" id="remCard">
@@ -1936,7 +1936,7 @@ main>p,main>h1{color:var(--textB)}
   }
   function qCatchRow(q){
     var c=document.createElement('div');c.className='q qPin'+(S.catchOn?'':' off');
-    c.innerHTML='<label class="chk"><input type="checkbox" id="qCatchOn"'+(S.catchOn?' checked':'')+' aria-label="Sleep-onset catch on or off"><span><b>Sleep-onset catch</b><br><small class="qCueT"></small></span></label>';
+    c.innerHTML='<label class="chk"><input type="checkbox" id="qCatchOn"'+(S.catchOn?' checked':'')+' aria-label="Sleep-onset catch on or off"><span><b>Sleep-onset catch (TDI-style)</b><br><small class="qCueT"></small></span></label>';
     c.querySelector('.qCueT').textContent=catchRowTxt();q.appendChild(c);
   }
   $('queue').addEventListener('change',function(e){if(e.target&&e.target.id==='qCueOn'){S.cueOn=e.target.checked;cueSave()}if(e.target&&e.target.id==='qCatchOn'){S.catchOn=e.target.checked;catchSave()}});
@@ -3371,7 +3371,7 @@ main>p,main>h1{color:var(--textB)}
   function catchPaint(){
     if(!$('catchOn'))return;catchFix();
     $('catchOn').checked=!!S.catchOn;$('catchWb').checked=S.catchWb!==false;
-    $('catchSum').textContent='Sleep-onset catch ('+(S.catchOn?'on':'off')+')';
+    $('catchSum').textContent='Sleep-onset catch (TDI-style) '+(S.catchOn?'(on)':'(off)');
     $('catchFirst').value=S.catchFirst;$('catchFirstT').textContent='First catch: '+S.catchFirst+' min after I fall asleep';
     $('catchN').value=S.catchN;$('catchNT').textContent='Catches: '+S.catchN;
     $('catchGap').value=S.catchGap;$('catchGapT').textContent='Gap between catches: about '+S.catchGap+' min (random, '+catchFm(S.catchGap*.67)+' to '+catchFm(S.catchGap*1.33)+' min)';
