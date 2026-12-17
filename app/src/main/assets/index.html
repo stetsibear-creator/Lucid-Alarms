@@ -332,7 +332,7 @@ main>p,main>h1{color:var(--textB)}
     <div class="nbBtns"><button id="nbLock" class="nbBtn" aria-pressed="false" aria-label="Unlock to move the time marker">&#128274;</button><button id="nbUndo" class="nbBtn" disabled aria-label="Undo the last time change">&#8630;</button></div>
   </div>
   </div>
-  <div class="row" style="justify-content:space-between;align-items:center"><button id="abBtn" class="ghost" aria-label="Open Samsung Auto Blocker settings">&#128737;&#65038;</button><h1>Dream alarm</h1><button id="thBtn" class="ghost" aria-label="Settings: choose colors">&#9881;</button></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><button id="abBtn" class="ghost" aria-label="Open Security and privacy, where Auto Blocker is">&#128737;&#65038;</button><h1>Dream alarm</h1><button id="thBtn" class="ghost" aria-label="Settings: choose colors">&#9881;</button></div>
   <p class="note hidden" id="abNote" style="margin:0"></p>
   <div id="trimOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cut your cue"><div class="in">
     <h2>Cut your cue</h2>
@@ -4336,7 +4336,7 @@ main>p,main>h1{color:var(--textB)}
   thDrag($('thVal'),function(x){var w=$('thVal').width;thHSV[2]=Math.max(0,Math.min(1,(x-4)/(w-8)));thSet()});
   document.querySelectorAll('#thOv .thRow').forEach(function(b){b.addEventListener('click',function(){thSel=b.getAttribute('data-k');thPaint()})});
   $('thBtn').addEventListener('click',function(){$('thOv').classList.remove('hidden');thPaint()});
-  $('abBtn').addEventListener('click',function(){var n=$('abNote'),r='';if(typeof NAT!=='undefined'&&NAT&&typeof NAT.openAutoBlocker==='function'){try{r=NAT.openAutoBlocker()}catch(e){r='none'}}else r='web';n.textContent=r==='security'?'Opened Security and privacy. Tap Auto Blocker there.':(r==='web'?'This button works in the Lucid Alarms app on your phone.':(r==='none'?'Could not open settings. Go to Settings, Security and privacy, Auto Blocker.':''));n.classList.toggle('hidden',!n.textContent);clearTimeout(n._t);n._t=setTimeout(function(){n.classList.add('hidden')},8000)});
+  $('abBtn').addEventListener('click',function(){var n=$('abNote'),r='';if(typeof NAT!=='undefined'&&NAT&&typeof NAT.openAutoBlocker==='function'){try{r=NAT.openAutoBlocker()}catch(e){r='none'}}else r='web';n.textContent=r==='security'?'Opening Security and privacy. Tap Auto Blocker there.':(r==='web'?'This button works in the Lucid Alarms app on your phone.':(r==='none'?'Could not open settings. Go to Settings, Security and privacy, Auto Blocker.':''));n.classList.toggle('hidden',!n.textContent);clearTimeout(n._t);n._t=setTimeout(function(){n.classList.add('hidden')},8000)});
   $('thDone').addEventListener('click',function(){$('thOv').classList.add('hidden')});
   $('thOne').addEventListener('click',function(){var c=thCols();c[thSel]=TH0[thSel];S.theme=(c.p==TH0.p&&c.s==TH0.s&&c.t==TH0.t)?null:c;save();applyTheme();thPaint()});
   $('thReset').addEventListener('click',function(){S.theme=null;save();applyTheme();thPaint()});
