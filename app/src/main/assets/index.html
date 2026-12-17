@@ -290,7 +290,7 @@ button:disabled{opacity:.5;cursor:default}
 .rk{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-weight:400;padding:10px;border-radius:12px;font-size:15px;text-align:left}
 .rk b{width:18px;font-weight:600}
 .rk .hr{min-width:86px;font-weight:600}
-.rkRow{display:flex;gap:6px;align-items:stretch}.rkRow .rk{flex:1;min-width:0}.rkRow>button.small{min-width:0;padding:6px 10px;font-size:14px}
+.rkRange{display:flex;flex-direction:column;gap:4px;margin-top:12px}.rkGo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff!important;box-shadow:none!important;padding:10px 12px;font-size:16px;margin-top:2px}.rkRestore{align-self:center;font-size:12px!important;padding:2px 10px!important;min-height:0!important;min-width:0!important;opacity:.85}#tcTimeRow{flex-wrap:nowrap!important;gap:6px;white-space:nowrap}#tcTimeRow input{width:50px;min-width:0;padding:10px 2px;text-align:center;flex:none}#tcTimeRow span{font-size:15px}.rkRow{display:flex;gap:6px;align-items:stretch}.rkRow .rk{flex:1;min-width:0}.rkRow>button.small{min-width:0;padding:6px 10px;font-size:14px}
 .rkEd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border:1px dashed var(--line);border-radius:12px}.rkEd input{width:64px;font-size:18px;padding:6px 8px}.rkEd button.small{min-width:0;padding:6px 10px;font-size:14px}
 .rk .bar{flex:1;height:12px;background:#222a4d;border-radius:6px;overflow:hidden}
 .rk .bar i{display:block;height:100%;border-radius:6px}
@@ -450,7 +450,7 @@ main>p,main>h1{color:var(--textB)}
       <p class="note defStat" id="stDeild"></p>
       <div class="row defRow"><button class="ghost small" id="saveDef">Save as default</button><button class="ghost small" id="resetDef">Load default</button><button class="ghost small" id="revDef">Revert</button></div>
       </div></details>
-      <div class="seg" role="group" aria-label="Alarm type">
+      <div class="seg hidden" role="group" aria-label="Alarm type">
         <button id="mTimer" aria-pressed="true">Timer</button>
         <button id="mClock" aria-pressed="false">Clock time</button>
       </div>
@@ -464,8 +464,7 @@ main>p,main>h1{color:var(--textB)}
       <div id="sugBox" style="display:flex;flex-direction:column;gap:8px">
         <div id="sugList" style="display:flex;flex-direction:column;gap:8px"></div>
         <button class="ghost small" id="sugMore">+ Add another time (not ranked)</button>
-        <div><div class="row"><span class="val" id="topNT"></span></div><input id="topN" type="range" min="2" max="5" step="1" aria-label="How many of these times to add"></div>
-        <button class="ghost" id="addSug">Add the top 4 as alarms</button>
+        <div class="rkRange"><div class="row"><span class="val" id="topNT"></span></div><div class="dual"><div class="dTrack"><div class="dFill" id="topFill"></div></div><input id="topLo" type="range" min="1" max="5" step="1" aria-label="First DEILD rank to add"><input id="topHi" type="range" min="1" max="5" step="1" aria-label="Last DEILD rank to add"></div><button class="rkGo" id="addSug">Add alarms</button></div>
         <details class="src"><summary>Source</summary><p>Counted from when you fall asleep. Each time is the middle of a dream (REM) period, averaged from 5 sleep sources (Kales 1967, young adults; NIH / Carskadon &amp; Dement; Cajochen 2024, 6,064 cycles; Penn/WSU 2023; eLife sleep-cycle study). Later dream periods are ranked higher: lucid dreams, eye-movement activity and dream vividness all rise later in the night. No study has tested DEILD timing directly. Later times are less certain: the sources differ by up to 55 min for #1. Tap Edit to change a time; Revert puts back the study time.</p></details>
         <div id="sugChoice" class="hidden" style="display:flex;flex-direction:column;gap:10px;border:1px solid #ffd166;border-radius:14px;padding:12px">
           <p class="note warnLine" id="sugMsg"></p>
@@ -505,9 +504,11 @@ main>p,main>h1{color:var(--textB)}
       <p class="note defStat" id="stReg"></p>
       <div class="row defRow"><button class="ghost small" id="staySave">Save as default</button><button class="ghost small" id="stayReset">Load default</button><button class="ghost small" id="revReg">Revert</button></div>
       </div></details>
-      <div class="row" id="regTimeRow"><span>Rings</span><input id="regH" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours after you fall asleep"><span>h</span><input id="regM" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes after you fall asleep"><span>min after I fall asleep</span></div>
+      <div class="row" id="regTimeRow"><input id="regH" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours after you fall asleep"><span>h</span><input id="regM" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes after you fall asleep"><span>min after I fall asleep</span></div>
       <div style="display:flex;flex-direction:column;gap:8px">
         <div id="regSugList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button class="ghost small" id="regMore">+ Add another time (not ranked)</button>
+        <div class="rkRange"><div class="row"><span class="val" id="regNT"></span></div><div class="dual"><div class="dTrack"><div class="dFill" id="regFill"></div></div><input id="regLo" type="range" min="1" max="5" step="1" aria-label="First WBTB rank to add"><input id="regHi" type="range" min="1" max="5" step="1" aria-label="Last WBTB rank to add"></div><button class="rkGo" id="regSugGo">Add alarms</button></div>
         <details class="src"><summary>Source</summary><p>Counted from when you fall asleep. 6 h: best measured result (lab study, 53% had a lucid dream with 60 min awake + MILD). 5 h: used in the largest home study (355 adults, MILD 18-20% of nights). 6.5 h: my guess from Levitan's timing (90-120 min before normal wake time); no measured result. 4.5 h: measured lower in a lab study (27%). 4 h: home study, no clear effect. Tap Edit to change a time; Revert puts back the study time.</p></details>
       </div>
       <p class="note warnLine hidden" id="regLight"></p>
@@ -580,13 +581,19 @@ main>p,main>h1{color:var(--textB)}
       <div class="row defRow"><button class="ghost small" id="cueSaveDef">Save as default</button><button class="ghost small" id="cueResetDef">Load default</button><button class="ghost small" id="revCue">Revert</button></div>
       </div></details>
       <details class="sec" id="tcBox"><summary id="tcSum">Timed cues</summary><div class="secin">
-      <p class="note" style="margin:0">Cues at set times after you fall asleep, with or without alarms. Tick any. Each window is centered on its time; its length comes from "Cue for" above (short early in the night, long late).</p>
-      <div id="tcList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <b class="note">Your own times</b>
-      <div id="tcCusList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><input id="tcH" type="number" min="0" max="12" step="1" inputmode="numeric" value="5" aria-label="Hours after falling asleep" style="width:60px"><span>h</span><input id="tcM" type="number" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minutes after falling asleep" style="width:60px"><span>min after I fall asleep</span><button class="small" id="tcAdd" style="min-width:0">Add</button></div>
+      <p class="note" style="margin:0">Cues at set times after you fall asleep, with or without alarms. Each window is centered on its time; its length comes from "Cue for" above (short early in the night, long late).</p>
+      <div class="row" id="tcTimeRow"><input id="tcH" type="number" min="0" max="12" step="1" inputmode="numeric" value="6" aria-label="Hours after falling asleep"><span>h</span><input id="tcM" type="number" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minutes after falling asleep"><span>min after I fall asleep</span></div>
+      <label class="chk"><input type="checkbox" id="tcUntil" checked><span>Keep cueing from then until I wake up</span></label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div id="tcRkList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button class="ghost small" id="tcMore">+ Add another time (not ranked)</button>
+        <div class="rkRange"><div class="row"><span class="val" id="tcNT"></span></div><div class="dual"><div class="dTrack"><div class="dFill" id="tcFill"></div></div><input id="tcLo" type="range" min="1" max="5" step="1" aria-label="First timed cue rank to add"><input id="tcHi" type="range" min="1" max="5" step="1" aria-label="Last timed cue rank to add"></div><button class="rkGo" id="tcGo">Add cues</button></div>
+        <details class="why"><summary>Source</summary><p>Only one study played cues at home without measuring sleep (Konkoly and others 2024, Northwestern, Consciousness and Cognition): the app started cues 6 hours after the bedtime training ended and kept going until the morning, pausing when the phone moved; lucid dreams rose from 0.74 to 2.11 per week (19 people, 1 week). That is rank 1 (from 6 h until you wake up). Ranks 2 to 5 are my guess: they sit on the middles of the later dream (REM) periods, best first because those periods are longer; no study compared cue times at home. Dreaming sleep (REM) comes about every 96 minutes (median, 6,064 recorded cycles, Cajochen and others 2024) and gets longer later in the night, which is why later windows are longer.</p></details>
+      </div>
+      <button id="tcAdd">Add this cue time</button>
       <p class="note warnLine" id="tcMsg" style="margin:0"></p>
-      <details class="why"><summary>Source</summary><p>Only one study played cues at home without measuring sleep (Konkoly and others 2024, Northwestern, Consciousness and Cognition): the app started cues 6 hours after the bedtime training ended and kept going until the morning, pausing when the phone moved; lucid dreams rose from 0.74 to 2.11 per week (19 people, 1 week). That is the "Study plan" choice. The 5 windows are my guess: they sit on the DEILD times, where dreaming sleep is most likely; no study compared cue times at home. Dreaming sleep (REM) comes about every 96 minutes (median, 6,064 recorded cycles, Cajochen and others 2024) and gets longer later in the night, which is why later windows are longer.</p></details>
+      <b class="note">Your timed cues</b>
+      <div id="tcCusList" style="display:flex;flex-direction:column;gap:8px"></div>
       </div></details>
       <button id="cuePractice" class="cueOnlyBtn">Cue only session</button>
       <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="100" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
@@ -1162,7 +1169,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -1199,6 +1206,7 @@ main>p,main>h1{color:var(--textB)}
     $('matchSong').textContent=d>600?'Use the longest alarm (10 min)':'Match song length';
   }
   function paint(){
+    if(S.mode!=='timer')S.mode='timer';
     if(typeof paintCue==='function')paintCue();
     if(typeof paintReg==='function')paintReg();
     if(typeof paintSnd==='function')paintSnd();
@@ -1952,41 +1960,58 @@ main>p,main>h1{color:var(--textB)}
     saveQ();renderQ();
   };
 
-  // ---------- ranked times (study defaults, editable, revert, extra rows, top-N slider) ----------
-  var SUG_DEF=[460,370,270,175,85],REG_DEF=[360,300,390,270,240];
-  var SUG_LB=['Best','Good','Okay','Weak','Poor'],SUG_W=[100,80,60,40,20],SUG_C=['hsl(120,65%,45%)','hsl(88,68%,45%)','hsl(60,78%,48%)','hsl(30,85%,52%)','hsl(10,80%,55%)'];
-  var REG_LB=['Best','Used','Guess','Lower','Weak'],REG_W=[100,80,62,50,32],REG_C=['hsl(120,65%,45%)','hsl(88,68%,45%)','hsl(60,78%,48%)','hsl(45,80%,50%)','hsl(20,85%,52%)'];
-  var rkEdit='',rkArm='',rkArmT=null;
+  // ---------- ranked times: one layout for DEILD (d), WBTB (r) and timed cues (t) ----------
+  var SUG_DEF=[460,370,270,175,85],REG_DEF=[360,300,390,270,240],TC_DEF=[360,460,370,270,175];
+  var PAL=['hsl(120,65%,45%)','hsl(88,68%,45%)','hsl(60,78%,48%)','hsl(30,85%,52%)','hsl(10,80%,55%)'];
+  var RK={
+    d:{def:SUG_DEF,lb:['Best','Good','Okay','Weak','Poor'],w:[100,80,60,40,20],c:PAL,list:'sugList',more:'sugMore',pre:'top',go:'addSug',noun:'alarm',dLo:1,dHi:4},
+    r:{def:REG_DEF,lb:['Best','Used','Guess','Lower','Weak'],w:[100,80,62,50,32],c:['hsl(120,65%,45%)','hsl(88,68%,45%)','hsl(60,78%,48%)','hsl(45,80%,50%)','hsl(20,85%,52%)'],list:'regSugList',more:'regMore',pre:'reg',go:'regSugGo',noun:'alarm',dLo:1,dHi:1},
+    t:{def:TC_DEF,until:[true,false,false,false,false],lb:['Studied','Good','Okay','Weak','Poor'],w:[100,75,60,45,30],c:PAL,list:'tcRkList',more:'tcMore',pre:'tc',go:'tcGo',noun:'cue',dLo:1,dHi:1}
+  };
+  var RKX=6,RKGRAY='hsl(230,12%,58%)',rkEdit='',rkArm='',rkArmT=null,rkRes='',rkResT=null;
   function rkClamp(v){v=Math.round(+v);if(!isFinite(v))return null;return Math.max(10,Math.min(720,v))}
-  function rkNorm(){
-    function fix(a){a=Array.isArray(a)?a.slice(0,5):[];while(a.length<5)a.push(null);return a.map(function(x){return (typeof x==='number'&&isFinite(x))?rkClamp(x):null})}
-    S.sugT=fix(S.sugT);S.regSugT=fix(S.regSugT);
-    S.sugX=(Array.isArray(S.sugX)?S.sugX:[]).map(rkClamp).filter(function(x){return x!=null}).slice(0,6);
-    S.topN=Math.round(+S.topN);if(!isFinite(S.topN))S.topN=4;
+  function rkItems(k){
+    var C=RK[k],o=S.rk[k],out=[];
+    for(var i=0;i<5;i++){if(o.del.indexOf(i)>=0)continue;var ed=o.t[i]!=null;out.push({key:k+i,v:ed?o.t[i]:C.def[i],ed:ed,ext:false,until:!!(C.until&&C.until[i]),col:C.c[i],lb:C.lb[i],w:C.w[i]})}
+    o.x.forEach(function(v,j){out.push({key:k+(5+j),v:v,ed:false,ext:true,until:false,col:RKGRAY,lb:'Your time',w:0})});
+    return out;
   }
-  function sugVal(i){return S.sugT[i]!=null?S.sugT[i]:SUG_DEF[i]}
-  function regVal(i){return S.regSugT[i]!=null?S.regSugT[i]:REG_DEF[i]}
-  function sugAllVals(){var a=[];for(var i=0;i<5;i++)a.push(sugVal(i));return a.concat(S.sugX)}
-  function topMax(){return Math.max(2,Math.min(MAXQ,5+S.sugX.length))}
-  function topList(){rkNorm();var n=Math.max(2,Math.min(topMax(),S.topN));return sugAllVals().slice(0,n)}
+  function rkNorm(){
+    if(!S.rk||typeof S.rk!=='object')S.rk={d:{t:S.sugT,x:S.sugX,del:[],lo:1,hi:(typeof S.topN==='number'?S.topN:4)},r:{t:S.regSugT,x:[],del:[]},t:{}};
+    Object.keys(RK).forEach(function(k){
+      var o=S.rk[k];if(!o||typeof o!=='object')o=S.rk[k]={};
+      var t=Array.isArray(o.t)?o.t.slice(0,5):[];while(t.length<5)t.push(null);
+      o.t=t.map(function(x){return (typeof x==='number'&&isFinite(x))?rkClamp(x):null});
+      o.x=(Array.isArray(o.x)?o.x:[]).map(rkClamp).filter(function(x){return x!=null}).slice(0,RKX);
+      o.del=(Array.isArray(o.del)?o.del:[]).filter(function(i,n,a){return typeof i==='number'&&i>=0&&i<5&&a.indexOf(i)===n});
+      var N=Math.max(1,rkItems(k).length);
+      o.lo=Math.round(+o.lo);o.hi=Math.round(+o.hi);
+      if(!isFinite(o.lo))o.lo=RK[k].dLo;if(!isFinite(o.hi))o.hi=RK[k].dHi;
+      o.lo=Math.max(1,Math.min(N,o.lo));o.hi=Math.max(o.lo,Math.min(N,o.hi));
+    });
+    S.sugT=S.rk.d.t;S.sugX=S.rk.d.x;S.topN=S.rk.d.hi;S.regSugT=S.rk.r.t;
+  }
+  function rkFind(key){rkNorm();return rkItems(key[0]).filter(function(x){return x.key===key})[0]||null}
+  function rkRange(k){rkNorm();var o=S.rk[k];return rkItems(k).slice(o.lo-1,o.hi)}
+  function topList(){return rkRange('d').map(function(x){return x.v})}
   function rkSave(){touched=true;save();pushPrefs();renderRank();if(typeof paintConf==='function')paintConf()}
-  function rkRow(kind,i){
-    var isReg=kind==='r',ext=!isReg&&i>=5,v=isReg?regVal(i):(ext?S.sugX[i-5]:sugVal(i)),edited=!ext&&(isReg?S.regSugT[i]!=null:S.sugT[i]!=null),key=kind+i;
+  function rkRow(it,pos){
+    var k=it.key[0],key=it.key;
     var wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:6px';
     var row=document.createElement('div');row.className='rkRow';
-    var b=document.createElement('button');b.className='rk';b.type='button';
-    if(isReg)b.setAttribute('data-regsug',String(v));else b.setAttribute('data-sug',String(v/60));
-    var bh='<b>'+(ext?'+':(i+1))+'</b><span class="hr">'+fmtA(v)+'</span>';
-    if(ext||edited)bh+='<span style="flex:1"></span><span class="lb">'+(ext?'Your time':'Edited')+'</span>';
-    else bh+='<span class="bar"><i style="width:'+(isReg?REG_W:SUG_W)[i]+'%;background:'+(isReg?REG_C:SUG_C)[i]+'"></i></span><span class="lb">'+(isReg?REG_LB:SUG_LB)[i]+'</span>';
-    b.innerHTML=bh;b.setAttribute('data-rk',key);
+    var b=document.createElement('button');b.className='rk';b.type='button';b.setAttribute('data-rk',key);
+    if(k==='d')b.setAttribute('data-sug',String(it.v/60));else if(k==='r')b.setAttribute('data-regsug',String(it.v));else b.setAttribute('data-tcsug',it.v+(it.until?'u':''));
+    var bh='<b>'+pos+'</b><span class="hr">'+fmtA(it.v)+(it.until?' to wake':'')+'</span>';
+    if(it.ext||it.ed)bh+='<span style="flex:1"></span><span class="lb">'+(it.ext?'Your time':'Edited')+'</span>';
+    else bh+='<span class="bar"><i style="width:'+it.w+'%;background:'+it.col+'"></i></span><span class="lb">'+it.lb+'</span>';
+    b.innerHTML=bh;
     var e=document.createElement('button');e.type='button';e.className='ghost small';e.textContent=rkEdit===key?'Done':'Edit';e.setAttribute('data-rked',key);
     row.appendChild(b);row.appendChild(e);wrap.appendChild(row);
     if(rkEdit===key){
       var ed=document.createElement('div');ed.className='rkEd';
-      ed.innerHTML='<input type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours after falling asleep" data-rkh="'+key+'" value="'+Math.floor(v/60)+'"><span>h</span><input type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes" data-rkm="'+key+'" value="'+(v%60)+'"><span>min after I fall asleep</span>';
-      if(!ext){var rv=document.createElement('button');rv.type='button';rv.className='ghost small';rv.textContent='Revert to study time ('+fmtA(isReg?REG_DEF[i]:SUG_DEF[i])+')';rv.disabled=!edited;rv.setAttribute('data-rkrev',key);ed.appendChild(rv)}
-      else{var dl=document.createElement('button');dl.type='button';dl.className='ghost small';dl.textContent=rkArm===key?'Tap again to delete':'Delete';dl.setAttribute('data-rkdel',key);ed.appendChild(dl)}
+      ed.innerHTML='<input type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Hours after falling asleep" data-rkh="'+key+'" value="'+Math.floor(it.v/60)+'"><span>h</span><input type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Minutes" data-rkm="'+key+'" value="'+(it.v%60)+'"><span>'+(it.until?'min, then until I wake':'min after I fall asleep')+'</span>';
+      if(!it.ext){var i=+key.slice(1),rv=document.createElement('button');rv.type='button';rv.className='ghost small';rv.textContent='Revert to study time ('+fmtA(RK[k].def[i])+')';rv.disabled=!it.ed;rv.setAttribute('data-rkrev',key);ed.appendChild(rv)}
+      var dl=document.createElement('button');dl.type='button';dl.className='ghost small';dl.textContent=rkArm===key?'Tap again to delete':'Delete';dl.setAttribute('data-rkdel',key);ed.appendChild(dl);
       wrap.appendChild(ed);
     }
     return wrap;
@@ -1994,37 +2019,57 @@ main>p,main>h1{color:var(--textB)}
   function renderRank(){
     rkNorm();
     var a=document.activeElement;if(a&&a.getAttribute&&(a.getAttribute('data-rkh')||a.getAttribute('data-rkm')))return;
-    var L=$('sugList'),R=$('regSugList');
-    if(L){L.innerHTML='';for(var i=0;i<5+S.sugX.length;i++)L.appendChild(rkRow('d',i))}
-    if(R){R.innerHTML='';for(var j=0;j<5;j++)R.appendChild(rkRow('r',j))}
-    var mx=topMax(),n=Math.max(2,Math.min(mx,S.topN)),t=$('topN');
-    if(t){t.max=mx;t.value=n;$('topNT').textContent='How many to add: the top '+n+(mx<5+S.sugX.length?' (the list holds at most '+MAXQ+' alarms)':'')}
-    var tl=topList();
-    if($('addSug'))$('addSug').textContent='Add the top '+n+' as alarms ('+tl.map(fmtA).join(', ')+')';
-    if($('sugAll'))$('sugAll').textContent='Add all '+n+' anyway';
-    if($('sugMore'))$('sugMore').classList.toggle('hidden',S.sugX.length>=6);
-    if(typeof paint==='function'){try{document.querySelectorAll('[data-sug]').forEach(function(b){var x=parseFloat(b.getAttribute('data-sug'));b.style.borderColor=(S.mode==='timer'&&S.h*60+S.m===Math.round(x*60))?'#7f8cff':''})}catch(e){}}
+    Object.keys(RK).forEach(function(k){
+      var C=RK[k],o=S.rk[k],L=$(C.list);if(!L)return;
+      var it=rkItems(k),N=it.length;
+      L.innerHTML='';
+      if(o.del.length){var rb=document.createElement('button');rb.type='button';rb.className='ghost small rkRestore';rb.setAttribute('data-rkres',k);rb.textContent=rkRes===k?'Tap again to restore':'Restore deleted ('+o.del.length+')';L.appendChild(rb)}
+      it.forEach(function(x,n){L.appendChild(rkRow(x,n+1))});
+      if(!N){var p0=document.createElement('p');p0.className='note';p0.style.margin='0';p0.textContent='No times left. Restore deleted ones or add your own.';L.appendChild(p0)}
+      var mo=$(C.more);if(mo)mo.classList.toggle('hidden',o.x.length>=RKX);
+      var lo=$(C.pre+'Lo'),hi=$(C.pre+'Hi'),box=lo&&lo.closest('.rkRange');
+      if(box)box.classList.toggle('hidden',!N);
+      if(lo&&hi&&N){
+        var mx=Math.max(1,N);[lo,hi].forEach(function(x){x.min=1;x.max=mx});
+        if(!lo.classList.contains('drag'))lo.value=o.lo;if(!hi.classList.contains('drag'))hi.value=o.hi;
+        var f=$(C.pre+'Fill'),sp=Math.max(1,mx-1);if(f){f.style.left=((o.lo-1)/sp*100)+'%';f.style.width=((o.hi-o.lo)/sp*100)+'%'}
+        $(C.pre+'NT').textContent=o.lo===o.hi?'Rank to add: '+o.lo:'Ranks to add: '+o.lo+' to '+o.hi;
+        var g=$(C.go);if(g){
+          g.textContent=o.lo===o.hi?'Add '+C.noun+' '+o.lo:'Add '+C.noun+'s '+o.lo+'-'+o.hi;
+          var cnt={},best=null;it.slice(o.lo-1,o.hi).forEach(function(x){cnt[x.col]=(cnt[x.col]||0)+1;if(best==null||cnt[x.col]>cnt[best])best=x.col});
+          g.style.background='color-mix(in srgb,'+(best||RKGRAY)+' 42%,#262b40)';
+        }
+      }
+    });
+    if($('sugAll'))$('sugAll').textContent='Add all '+topList().length+' anyway';
+    try{document.querySelectorAll('[data-sug]').forEach(function(b){var x=parseFloat(b.getAttribute('data-sug'));b.style.borderColor=(S.mode==='timer'&&S.h*60+S.m===Math.round(x*60))?'#7f8cff':''})}catch(e){}
     document.querySelectorAll('[data-regsug]').forEach(function(b){b.style.borderColor=(S.regH*60+S.regM===+b.getAttribute('data-regsug'))?'#7f8cff':''});
+    if(typeof tcHilite==='function')tcHilite();
   }
   function rkSet(key,v){
-    v=rkClamp(v);if(v==null)return;var k=key[0],i=+key.slice(1);
-    if(k==='r')S.regSugT[i]=(v===REG_DEF[i])?null:v;
-    else if(i>=5)S.sugX[i-5]=v;
-    else S.sugT[i]=(v===SUG_DEF[i])?null:v;
+    v=rkClamp(v);if(v==null)return;var k=key[0],i=+key.slice(1),o=S.rk[k];
+    if(i>=5)o.x[i-5]=v;else o.t[i]=(v===RK[k].def[i])?null:v;
     rkSave();
   }
   function rkClick(e){
     var t=e.target.closest?e.target.closest('button'):e.target;if(!t)return;
-    var k=t.getAttribute('data-rk');
-    if(k){var i=+k.slice(1),v=k[0]==='r'?regVal(i):(i>=5?S.sugX[i-5]:sugVal(i));
+    var k=t.getAttribute('data-rkres');
+    if(k){
+      if(rkRes!==k){rkRes=k;clearTimeout(rkResT);rkResT=setTimeout(function(){rkRes='';renderRank()},3000);renderRank();return}
+      rkRes='';S.rk[k].del=[];rkSave();return}
+    k=t.getAttribute('data-rk');
+    if(k){var it=rkFind(k);if(!it)return;var v=it.v;
       if(k[0]==='r'){S.regH=Math.floor(v/60);S.regM=v%60;regSave()}
-      else{var tot=v;S.mode='timer';S.h=Math.floor(tot/60);S.m=tot%60;save();paint()}
+      else if(k[0]==='d'){S.mode='timer';S.h=Math.floor(v/60);S.m=v%60;save();paint()}
+      else{$('tcH').value=Math.floor(v/60);$('tcM').value=v%60;$('tcUntil').checked=it.until;$('tcMsg').textContent=''}
       renderRank();return}
     k=t.getAttribute('data-rked');if(k){rkEdit=rkEdit===k?'':k;rkArm='';renderRank();return}
-    k=t.getAttribute('data-rkrev');if(k){var ii=+k.slice(1);if(k[0]==='r')S.regSugT[ii]=null;else S.sugT[ii]=null;rkSave();return}
+    k=t.getAttribute('data-rkrev');if(k){S.rk[k[0]].t[+k.slice(1)]=null;rkSave();return}
     k=t.getAttribute('data-rkdel');if(k){
       if(rkArm!==k){rkArm=k;clearTimeout(rkArmT);rkArmT=setTimeout(function(){rkArm='';renderRank()},3000);renderRank();return}
-      rkArm='';rkEdit='';S.sugX.splice(+k.slice(1)-5,1);rkSave();return}
+      rkArm='';rkEdit='';var i=+k.slice(1),o=S.rk[k[0]];
+      if(i>=5)o.x.splice(i-5,1);else if(o.del.indexOf(i)<0)o.del.push(i);
+      rkSave();return}
   }
   function rkChange(e){
     var t=e.target,k=t.getAttribute&&(t.getAttribute('data-rkh')||t.getAttribute('data-rkm'));if(!k)return;
@@ -2032,20 +2077,35 @@ main>p,main>h1{color:var(--textB)}
     h=Math.max(0,Math.min(12,h));m=Math.max(0,Math.min(59,m));
     t.blur();rkSet(k,h*60+m);
   }
-  ['sugList','regSugList'].forEach(function(id){var el=$(id);if(!el)return;el.addEventListener('click',rkClick);el.addEventListener('change',rkChange);el.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();rkChange(e)}})});
-  $('sugMore').onclick=function(){
-    rkNorm();if(S.sugX.length>=6)return;
-    var all=sugAllVals(),last=Math.max.apply(null,all),v=rkClamp(last+95);
+  function rkMore(k){
+    rkNorm();var o=S.rk[k];if(o.x.length>=RKX)return;
+    var all=rkItems(k).map(function(x){return x.v}),v=rkClamp((all.length?Math.max.apply(null,all):300)+95);
     while(all.indexOf(v)>=0&&v<720)v+=5;
-    S.sugX.push(v);rkEdit='d'+(4+S.sugX.length);rkSave();
-  };
-  $('topN').oninput=function(){S.topN=+this.value;touched=true;save();pushPrefsSoon();renderRank();if(typeof paintConf==='function')paintConf()};
+    o.x.push(v);rkEdit=k+(4+o.x.length);rkSave();
+  }
+  function rkSlide(k,which,v){
+    rkNorm();var o=S.rk[k];v=Math.round(+v);
+    if(which==='lo'){o.lo=v;if(o.hi<v)o.hi=v}else{o.hi=v;if(o.lo>v)o.lo=v}
+    touched=true;save();pushPrefsSoon();renderRank();if(k==='d'&&typeof paintConf==='function')paintConf();
+  }
+  Object.keys(RK).forEach(function(k){
+    var C=RK[k],el=$(C.list);if(!el)return;
+    el.addEventListener('click',rkClick);el.addEventListener('change',rkChange);
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();rkChange(e)}});
+    $(C.more).onclick=function(){rkMore(k)};
+    $(C.pre+'Lo').addEventListener('input',function(){rkSlide(k,'lo',this.value)});
+    $(C.pre+'Hi').addEventListener('input',function(){rkSlide(k,'hi',this.value)});
+  });
   $('addSug').onclick=function(){
     topList().forEach(function(t){
       if(Q.length>=MAXQ)return;var tot=t;
       Q.push({mode:'timer',h:Math.floor(tot/60),m:tot%60,clock:S.clock,sound:deildSoundId(),vol:S.vol,fade:S.fade,out:S.out,len:S.len,v2:1,v3:1});
     });
     saveQ();renderQ();
+  };
+  $('regSugGo').onclick=function(){
+    rkRange('r').forEach(function(x){if(S.regList.length>=8)return;if(S.regList.indexOf(x.v)<0)S.regList.push(x.v)});
+    S.regList.sort(function(p,q){return p-q});S.regOn=S.regList.length>0;regSave();
   };
   renderRank();
 
@@ -2947,14 +3007,20 @@ main>p,main>h1{color:var(--textB)}
   // ---------- timed cues: windows at set times after falling asleep ----------
   var TCP={p740:460,p610:370,p430:270,p255:175,p125:85,study:-1},TCORD=['p740','p610','p430','p255','p125','study'];
   function tcHm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+r:'')):r+' min'}
+  function tcNum(a){return (Array.isArray(a)?a:[]).map(function(x){return Math.round(+x)}).filter(function(x){return isFinite(x)&&x>=10&&x<=720})}
+  function tcNorm(){
+    var cus=tcNum(S.tcCus),un=tcNum(S.tcUntil);
+    var P=(typeof TCP==='object'&&TCP)||{};(Array.isArray(S.tcSel)?S.tcSel:[]).forEach(function(k){if(k==='study'){if(un.indexOf(360)<0)un.push(360)}else if(P[k]>0&&cus.indexOf(P[k])<0)cus.push(P[k])});
+    cus=cus.filter(function(x,n){return cus.indexOf(x)===n}).sort(function(p,q){return p-q});un=un.filter(function(x,n){return un.indexOf(x)===n}).sort(function(p,q){return p-q});
+    S.tcSel=[];S.tcCus=cus.slice(0,10);S.tcUntil=un.slice(0,Math.max(0,10-S.tcCus.length));
+  }
   function tcWindows(){
-    if(!TCORD)return [];
-    var w=[];
-    TCORD.forEach(function(k){if((S.tcSel||[]).indexOf(k)<0)return;if(k==='study'){w.push({k:k,c:-1,a:360,b:840});return}var c=TCP[k],L=durAt(c);w.push({k:k,c:c,a:Math.max(0,c-L/2),b:c+L/2})});
-    (S.tcCus||[]).forEach(function(c){var L=durAt(c);w.push({k:'c'+c,c:c,a:Math.max(0,c-L/2),b:c+L/2})});
+    tcNorm();var w=[];
+    S.tcUntil.forEach(function(a){w.push({k:'u'+a,c:-1,a:a,b:840,u:true})});
+    S.tcCus.forEach(function(c){var L=durAt(c);w.push({k:'c'+c,c:c,a:Math.max(0,c-L/2),b:c+L/2})});
     return w;
   }
-  function tcLabel(w){return w.k==='study'?'from 6 h until you wake up':tcHm(w.c)+' ('+tcHm(w.a)+' to '+tcHm(w.b)+')'}
+  function tcLabel(w){return w.u?'from '+tcHm(w.a)+' until you wake up':tcHm(w.c)+' ('+tcHm(w.a)+' to '+tcHm(w.b)+')'}
   // orange warning: within 30 min of an alarm, or overlapping another timed window
   function tcWarn(w){
     var out=[],all=tcWindows();
@@ -2965,36 +3031,33 @@ main>p,main>h1{color:var(--textB)}
     if(ov)t+=(t?'; ':'')+'overlaps another timed cue';
     return t;
   }
+  function tcHilite(){var h=parseInt($('tcH').value)||0,m=parseInt($('tcM').value)||0,k=(h*60+m)+($('tcUntil').checked?'u':'');document.querySelectorAll('[data-tcsug]').forEach(function(b){b.style.borderColor=b.getAttribute('data-tcsug')===k?'#7f8cff':''})}
   function tcPaint(){
-    var l=$('tcList');if(!l||!TCORD)return;l.innerHTML='';
-    var names={p740:'1st: 7 h 40',p610:'2nd: 6 h 10',p430:'3rd: 4 h 30',p255:'4th: 2 h 55',p125:'5th: 1 h 25',study:'Study plan'};
-    TCORD.forEach(function(k){
-      var on=(S.tcSel||[]).indexOf(k)>=0,w=k==='study'?{k:k,c:-1,a:360,b:840}:{k:k,c:TCP[k],a:Math.max(0,TCP[k]-durAt(TCP[k])/2),b:TCP[k]+durAt(TCP[k])/2};
-      var lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox"><span></span>';
-      var ip=lb.querySelector('input');ip.setAttribute('data-tc',k);ip.checked=on;
-      lb.querySelector('span').textContent=names[k]+(k==='study'?' (cues from 6 h after you fall asleep until you wake up)':' (cues '+tcHm(w.a)+' to '+tcHm(w.b)+')');
-      l.appendChild(lb);
-      if(on){var wn=tcWarn(w);if(wn){var p=document.createElement('p');p.className='note warnLine';p.style.margin='0 0 0 30px';p.textContent='⚠ '+wn;l.appendChild(p)}}
+    var cl=$('tcCusList');if(!cl)return;cl.innerHTML='';
+    var ws=tcWindows();
+    ws.forEach(function(w){
+      var wn=tcWarn(w),r=document.createElement('div');r.className='q'+(wn?' warn':'');
+      var sp=document.createElement('span');sp.textContent=tcLabel(w)+(wn?' \u26a0 '+wn:'');r.appendChild(sp);
+      var b=document.createElement('button');b.className='ghost small';b.textContent='Remove';b.setAttribute('data-tcx',w.k);r.appendChild(b);cl.appendChild(r);
     });
-    var cl=$('tcCusList');cl.innerHTML='';
-    (S.tcCus||[]).forEach(function(c,i){
-      var L=durAt(c),w={k:'c'+c,c:c,a:Math.max(0,c-L/2),b:c+L/2},wn=tcWarn(w);
-      var r=document.createElement('div');r.className='q'+(wn?' warn':'');
-      var sp=document.createElement('span');sp.textContent=tcLabel(w)+(wn?' ⚠ '+wn:'');r.appendChild(sp);
-      var b=document.createElement('button');b.className='ghost small';b.textContent='Remove';b.setAttribute('data-tcx',String(i));r.appendChild(b);cl.appendChild(r);
-    });
-    if(!(S.tcCus||[]).length){var p0=document.createElement('p');p0.className='note';p0.style.margin='0';p0.textContent='None yet.';cl.appendChild(p0)}
-    var n=tcWindows().length;$('tcSum').textContent='Timed cues ('+(n?n+' set':'off')+')';
+    if(!ws.length){var p0=document.createElement('p');p0.className='note';p0.style.margin='0';p0.textContent='None yet.';cl.appendChild(p0)}
+    $('tcSum').textContent='Timed cues ('+(ws.length?ws.length+' set':'off')+')';
+    tcHilite();
   }
-  $('tcList').addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-tc');if(!k)return;var s=(S.tcSel||[]).filter(function(x){return x!==k});if(e.target.checked)s.push(k);S.tcSel=s;cueSave()});
-  $('tcCusList').addEventListener('click',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-tcx');if(i===null||i===undefined)return;var s=(S.tcCus||[]).slice();s.splice(+i,1);S.tcCus=s;cueSave()});
+  $('tcCusList').addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-tcx');if(!k)return;tcNorm();var v=+k.slice(1);if(k[0]==='u')S.tcUntil=S.tcUntil.filter(function(x){return x!==v});else S.tcCus=S.tcCus.filter(function(x){return x!==v});cueSave()});
+  function tcAddOne(t,until){
+    tcNorm();
+    if(t<10){$('tcMsg').textContent='Pick a time at least 10 min after you fall asleep.';return false}
+    var l=until?S.tcUntil:S.tcCus;if(l.indexOf(t)>=0)return true;
+    if(S.tcUntil.length+S.tcCus.length>=10){$('tcMsg').textContent='10 timed cues is the most.';return false}
+    l.push(t);l.sort(function(p,q){return p-q});return true;
+  }
   $('tcAdd').onclick=function(){
-    var h=Math.max(0,Math.min(12,parseInt($('tcH').value)||0)),m=Math.max(0,Math.min(59,parseInt($('tcM').value)||0)),t=h*60+m;
-    if(t<10){$('tcMsg').textContent='Pick a time at least 10 min after you fall asleep.';return}
-    var s=(S.tcCus||[]).slice();if(s.indexOf(t)>=0){$('tcMsg').textContent='That time is already in the list.';return}
-    if(s.length>=10){$('tcMsg').textContent='10 times is the most.';return}
-    s.push(t);s.sort(function(a,b){return a-b});S.tcCus=s;$('tcMsg').textContent='';cueSave();
+    var h=Math.max(0,Math.min(12,parseInt($('tcH').value)||0)),m=Math.max(0,Math.min(59,parseInt($('tcM').value)||0));
+    $('tcMsg').textContent='';if(tcAddOne(h*60+m,$('tcUntil').checked))cueSave();
   };
+  $('tcGo').onclick=function(){$('tcMsg').textContent='';rkRange('t').forEach(function(x){tcAddOne(x.v,x.until)});cueSave()};
+  ['tcH','tcM','tcUntil'].forEach(function(id){$(id).addEventListener('input',tcHilite);$(id).addEventListener('change',tcHilite)});
   $('cueGap').oninput=function(){S.cueGap=gapFromPos(+this.value);cueSave()};
   $('cueMove').oninput=function(){S.cueMovePause=+this.value;cueSave()};
   $('cueAwk').oninput=function(){S.cueAwakePause=+this.value;cueSave()};
@@ -3433,7 +3496,7 @@ main>p,main>h1{color:var(--textB)}
     if(typeof paintConf==='function')paintConf();
     paintLight();
   }
-  function regSave(){S.regOn=S.regList.length>0;touched=true;save();paintReg();pushPrefs();if(typeof renderQ==='function')renderQ()}
+  function regSave(){S.regOn=S.regList.length>0;touched=true;save();paintReg();pushPrefs();if(typeof renderQ==='function')renderQ();if(typeof renderRank==='function')renderRank()}
   function addRegTime(){var t=regTimeNow();if(S.regList.length>=8)return;if(S.regList.indexOf(t)<0)S.regList.push(t);S.regList.sort(function(p,q){return p-q});S.regOn=true;regSave()}
   $('regAdd').onclick=addRegTime;
   $('queue').addEventListener('click',function(e){var ri=e.target.getAttribute&&e.target.getAttribute('data-rmreg');if(ri!=null&&ri!==''){S.regList.splice(+ri,1);S.regOn=S.regList.length>0;regSave()}});
@@ -3639,7 +3702,7 @@ main>p,main>h1{color:var(--textB)}
   }
   function loById(id){if(id===TESTID)return TESTLO();for(var i=0;i<LO.length;i++)if(LO[i].id===id)return LO[i];return null}
   function loNow(){
-    var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,slots:cueSlotsNow(),rnd:(S.cueRnd||[]).slice(),fade:!!S.cueFade,only:S.cueOnlyGap,durLo:S.cueDurLo,durHi:S.cueDurHi,tc:{sel:(S.tcSel||[]).slice(),cus:(S.tcCus||[]).slice()}}};
+    var rl=S.regList.slice(),o={q:Q.map(function(a){return JSON.parse(JSON.stringify(a))}),reg:{list:rl},cue:{on:!!S.cueOn,vol:S.cueVol,prac:S.cuePrac,delay:S.cueDelay,wbtb:S.cueWbtb,dur:S.cueDur,gap:S.cueGap,move:S.cueMovePause,awake:S.cueAwakePause,slots:cueSlotsNow(),rnd:(S.cueRnd||[]).slice(),fade:!!S.cueFade,only:S.cueOnlyGap,durLo:S.cueDurLo,durHi:S.cueDurHi,tc:{sel:[],cus:(S.tcCus||[]).slice(),until:(S.tcUntil||[]).slice()}}};
     o.reg.sound=S.regSound||'';o.reg.vol=S.regVol;o.reg.fade=S.regFade;o.reg.stay=S.stay;o.reg.h=S.regH;o.reg.m=S.regM;o.reg.awake=S.regAwake;o.reg.move=S.regMove;
     o.reg.snd={};rl.forEach(function(t){if(S.regSnd&&S.regSnd[t])o.reg.snd[t]=S.regSnd[t]});o.reg.vols={};rl.forEach(function(t){if(S.regVolT&&typeof S.regVolT[t]==='number')o.reg.vols[t]=S.regVolT[t]});
     o.d={sound:S.sound,same:!!S.sameReg,vol:S.vol,fade:S.fade,hold:S.hold,out:S.out,awake:S.awakeAlarm,move:S.deildMove,mode:S.mode};o.sh={sil:S.shakeSil,sens:S.moveSens};o.rnd={d:(S.rndD||[]).slice(),r:(S.rndR||[]).slice()};o.int={list:(S.intList||[]).slice(),sel:S.intSel||0};
@@ -3714,7 +3777,7 @@ main>p,main>h1{color:var(--textB)}
     if(c&&typeof c==='object'){
       var nb=function(v,a,b,d){return typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d};
       S.cueOn=!!c.on;S.cueVol=nb(c.vol,1,100,S.cueVol);S.cuePrac=nb(c.prac,0,45,S.cuePrac);S.cueDelay=nb(c.delay,0.5,120,S.cueDelay);S.cueWbtb=nb(c.wbtb,0.5,90,S.cueWbtb);
-      S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueDurLo=nb(c.durLo,1,120,S.cueDur);S.cueDurHi=nb(c.durHi,1,120,S.cueDur);if(c.tc&&typeof c.tc==='object'){S.tcSel=Array.isArray(c.tc.sel)?c.tc.sel.filter(function(k){return TCP.hasOwnProperty(k)}):[];S.tcCus=Array.isArray(c.tc.cus)?c.tc.cus.filter(function(x){return typeof x==='number'}).slice(0,10):[]}else{S.tcSel=[];S.tcCus=[]}S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
+      S.cueDur=nb(c.dur,1,120,S.cueDur);S.cueDurLo=nb(c.durLo,1,120,S.cueDur);S.cueDurHi=nb(c.durHi,1,120,S.cueDur);if(c.tc&&typeof c.tc==='object'){S.tcSel=Array.isArray(c.tc.sel)?c.tc.sel.filter(function(k){return TCP.hasOwnProperty(k)}):[];S.tcCus=Array.isArray(c.tc.cus)?c.tc.cus.filter(function(x){return typeof x==='number'}).slice(0,10):[];S.tcUntil=Array.isArray(c.tc.until)?c.tc.until.filter(function(x){return typeof x==='number'}).slice(0,10):[];tcNorm()}else{S.tcSel=[];S.tcCus=[];S.tcUntil=[]}S.cueGap=nb(c.gap,10,120,S.cueGap);S.cueMovePause=nb(c.move,0.5,30,S.cueMovePause);S.cueAwakePause=nb(c.awake,1,120,S.cueAwakePause);
       if(Array.isArray(c.slots))S.cueSlots=cleanSlots(c.slots);else if(c.tune)S.cueSlots=slotsFrom(c.tune,c.mixMain,c.mixRare);if(Array.isArray(c.rnd))S.cueRnd=c.rnd.filter(function(x){return typeof x==='string'}).slice(0,30);S.cueFade=!!c.fade;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof paintCueOnly==='function')paintCueOnly();
     }
     if(lo.sh&&typeof lo.sh==='object'){if(typeof lo.sh.sil==='number')S.shakeSil=Math.max(0,Math.min(120,lo.sh.sil));if(typeof lo.sh.sens==='number')S.moveSens=Math.max(1,Math.min(10,Math.round(lo.sh.sens)));save();paintShake();paintSens();if(window.dmPaint)dmPaint('shake')}
@@ -3833,7 +3896,8 @@ main>p,main>h1{color:var(--textB)}
   function gateClick(id,kind){
     if(kind==='start'&&LOCUR===TESTID&&loSame(loNow(),TESTLO()))return false;
     var b=$(id),c=confl(),bad=false;
-    if(c.reg==null&&kind!=='reg')return false;
+    if(kind==='regsug'){var rv=rkRange('r').map(function(x){return x.v}),qa=queueAsleep();bad=rv.some(function(v,n){return qa.some(function(q){return Math.abs(q-v)<MINGAP})||S.regList.some(function(x){return x!==v&&Math.abs(x-v)<MINGAP})||rv.some(function(w,m){return m!==n&&Math.abs(w-v)<MINGAP})})}
+    else if(c.reg==null&&kind!=='reg')return false;
     if(kind==='reg')bad=conflictingQueue().length>0||regPairNear();
     else if(kind==='add')bad=c.typed!=null;
     else if(kind==='sug')bad=c.top4.length>0;
@@ -3988,7 +4052,7 @@ main>p,main>h1{color:var(--textB)}
     shakeIgnoreUntil=Date.now()+60000;testRun=isTest;
     active=true;lastTick=Date.now();pauses=[];hides=[];keepAwake();upd();saveLive();tick=setInterval(upd,250);keepSet(true);lockSet(true);
   };
-  [['add','add'],['addSug','sug'],['start','start'],['regAdd','reg']].forEach(function(pr){
+  [['add','add'],['addSug','sug'],['start','start'],['regAdd','reg'],['regSugGo','regsug']].forEach(function(pr){
     var el=$(pr[0]),orig=el.onclick;
     el.onclick=function(){if(gateClick(pr[0],pr[1]))return;return orig.apply(this,arguments)};
   });
@@ -4487,7 +4551,7 @@ main>p,main>h1{color:var(--textB)}
       var l=document.querySelectorAll('input[type=range]'),best=null,bg=null,bd=1e9;
       for(var i=0;i<l.length;i++){var el=l[i];if(el.disabled)continue;var g=geo(el);if(!g.r.width)continue;
         if(e.clientY<g.r.top-12||e.clientY>g.r.bottom+12)continue;
-        var d=Math.abs(e.clientX-g.cx);if(d<=HIT&&d<bd){best=el;bg=g;bd=d}}
+        var d=Math.abs(e.clientX-g.cx);if(d<=HIT&&(d<bd||(d===bd&&+el.value===g.mn))){best=el;bg=g;bd=d}}
       if(!best)return;
       cur={el:best,id:e.pointerId,off:e.clientX-bg.cx,orig:+best.value,px:e.clientX,py:e.clientY,touch:e.pointerType!=='mouse',dir:''};
       best.classList.add('drag');paint(best,cur.orig);
@@ -4516,6 +4580,15 @@ main>p,main>h1{color:var(--textB)}
     window.addEventListener('pointercancel',end,true);
     document.addEventListener('input',function(e){var t=e.target;if(t&&t.type==='range'&&!(cur&&cur.el===t))paint(t)},true);
     all();setInterval(all,150);
+  })();
+  // old loadouts: preset timed cues (tc.sel) become plain times once
+  (function(){
+    var ch=false,P={p740:460,p610:370,p430:270,p255:175,p125:85};
+    LO.forEach(function(lo){var tc=lo&&lo.cue&&lo.cue.tc;if(!tc||!Array.isArray(tc.sel)||!tc.sel.length)return;
+      var cus=Array.isArray(tc.cus)?tc.cus.slice():[],un=Array.isArray(tc.until)?tc.until.slice():[];
+      tc.sel.forEach(function(k){if(k==='study'){if(un.indexOf(360)<0)un.push(360)}else if(P[k]&&cus.indexOf(P[k])<0)cus.push(P[k])});
+      cus.sort(function(a,b){return a-b});tc.cus=cus;tc.until=un;tc.sel=[];ch=true});
+    if(ch)loPersist();
   })();
   // old loadouts were saved with the fall-asleep time baked in: take it out once
   (function(){
