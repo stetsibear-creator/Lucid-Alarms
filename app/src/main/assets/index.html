@@ -2758,7 +2758,7 @@ main>p,main>h1{color:var(--textB)}
   function mixLabels(sl){
     var t=slotTot(sl),off=sl.length>1&&t!==100;
     sl.forEach(function(x){var r=document.querySelector('#cueMix .mixRow[data-mid="'+x.id+'"]');if(!r)return;var b=r.querySelector('.csP');if(b)b.textContent=x.p+'%'+(off?' (plays '+Math.round(x.p*100/t)+'%)':'')});
-    var w=$('mixWarn');if(w){w.classList.toggle('hidden',!off);w.textContent=off?'\u26A0 Total is '+t+'%, not 100%. Each sound plays by its share of the total, shown as "plays".':''}
+    var w=$('mixWarn');if(w){w.classList.toggle('hidden',!off);w.innerHTML=off?'\u26A0 Total is '+t+'%, not 100%. Each sound plays by its share of the total, shown as "plays". <button class="ghost small" data-cfix="1" style="margin-top:6px;display:block;min-height:44px">Make it 100%</button>':''}
   }
   function slotTot(sl){var t=0;sl.forEach(function(x){t+=x.p});return t}
   if(!Array.isArray(S.cueSlots))S.cueSlots=slotsFrom(S.cueTune,S.cueMixMain,S.cueMixRare);
@@ -2785,11 +2785,29 @@ main>p,main>h1{color:var(--textB)}
       for(var i=0;i<tune.length;i++)nt(b,'harp',tune[i][1]+.05,tune[i][0],1.1,.7);
     }};
   }
+  // every cue sound is evened out automatically (no setting): matched to the average loudness of the built-in cues, at most 12 dB up or down
+  var CUEREF=null,CUEDB={};
+  function cueAutoG(id,p){
+    try{
+      if(!CUEREF){var bs=[],all=true,k;
+        for(k in BOWLF){if(!BOWL[k]||!BOWL[k].length){all=false;break}bs.push(BOWL[k])}
+        if(all){for(k in RCS){if(RCS[k]&&RCS[k].length)bs.push(RCS[k])}
+          var ls=bs.map(function(q){return loud90(q)}).filter(function(v){return typeof v==='number'});
+          if(ls.length)CUEREF=ls.reduce(function(a,b){return a+b},0)/ls.length}}
+      if(CUEREF==null)return 1;
+      var c=CUEDB[id];if(!c||c.p!==p){c={p:p,m:loud90(p)};CUEDB[id]=c}
+      if(typeof c.m!=='number')return 1;
+      var g=Math.pow(10,Math.max(-12,Math.min(12,CUEREF-c.m))/20),pk=0;
+      for(var i=0;i<p.length;i++){var a=Math.abs(p[i]);if(a>pk)pk=a}
+      if(pk*g>.98)g=.98/pk;
+      return g;
+    }catch(e){return 1}
+  }
   function buildCue(vol,id){
     id=id||cueMain();
     var p=cuePcm(id);
     if(!p)return build(cueSound(id),3.2,.5,vol,1.2);
-    var n=p.length,g=vol*vol,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+    var n=p.length,g=vol*vol*cueAutoG(id,p),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
     var ws=function(o,s){for(var q=0;q<s.length;q++)v.setUint8(o+q,s.charCodeAt(q))};
     ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);
     v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);
@@ -3228,6 +3246,7 @@ main>p,main>h1{color:var(--textB)}
   }
   $('cueSnds').addEventListener('click',function(e){
     var t=e.target,g=function(a){var x=t.closest&&t.closest('['+a+']');return x?x.getAttribute(a):null},v;
+    if(g('data-cfix')!==null){var sf=cueSlotsNow(),tf=slotTot(sf);if(tf>0&&tf!==100){var sc=sf.map(function(x){return x.p*100/tf}),fl=sc.map(function(q){return Math.max(1,Math.floor(q))}),rm=100-fl.reduce(function(a,b){return a+b},0);var ord=sc.map(function(q,j){return j}).sort(function(a,b){return (sc[b]-Math.floor(sc[b]))-(sc[a]-Math.floor(sc[a]))});for(var oi=0;rm!==0&&oi<400;oi++){var jj=ord[oi%ord.length];if(rm>0){fl[jj]++;rm--}else if(fl[jj]>1){fl[jj]--;rm++}}sf.forEach(function(x,j){x.p=fl[j]});S.cueSlots=sf;touched=true;save();cueSlotsPaint()}return}
     if((v=g('data-clk'))!==null){var sl0=cueSlotsNow(),k=+v;if(sl0[k]){if(sl0[k].lk)delete sl0[k].lk;else sl0[k].lk=true;S.cueSlots=sl0;touched=true;save();cueSlotsPaint()}return}
     if((v=g('data-ch'))){cueHear(v);return}
     if((v=g('data-cpin'))){var pp=(S.cuePin||[]).slice(),ix=pp.indexOf(v);if(ix>=0)pp.splice(ix,1);else{pp.push(v);S.cueOrder=[v].concat((S.cueOrder||[]).filter(function(x){return x!==v}))}S.cuePin=pp;touched=true;save();cueSlotsPaint();return}
@@ -3403,7 +3422,7 @@ main>p,main>h1{color:var(--textB)}
   function catchSave(){touched=true;save();catchPaint();if(typeof renderQ==='function')renderQ()}
   function buildCatch(v){
     catchFix();var id=okCue(S.catchSnd)?S.catchSnd:'A',p=cuePcm(id);if(!p)return buildCue(v,id);
-    var n=p.length,fd=Math.max(1,Math.min(Math.floor(n*.4),Math.round(1.5*SR))),g=v*v,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+    var n=p.length,fd=Math.max(1,Math.min(Math.floor(n*.4),Math.round(1.5*SR))),g=v*v*cueAutoG(id,p),buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
     var ws=function(o,t){for(var q=0;q<t.length;q++)dv.setUint8(o+q,t.charCodeAt(q))};
     ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
     for(var i=0;i<n;i++){var f=i<fd?i/fd:1;dv.setInt16(44+i*2,Math.max(-32767,Math.min(32767,Math.round(p[i]*f*g*32767))),true)}
