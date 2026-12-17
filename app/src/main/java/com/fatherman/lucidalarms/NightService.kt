@@ -195,6 +195,7 @@ class NightService : Service(), SensorEventListener {
     private fun addSession(t: Long) {
         val p = cfg
         if (!p.optBoolean("cueOn", false)) return
+        if (!p.optBoolean("delayOn", true)) return
         val start = t + (p.optDouble("delay", 10.0) * 60000).toLong()
         var nextT = Long.MAX_VALUE
         val a = Store.list(this)
