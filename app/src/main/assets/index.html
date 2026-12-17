@@ -1106,7 +1106,7 @@ main>p,main>h1{color:var(--textB)}
     if(typeof m!=='number')return null;
     return Math.max(-12,Math.min(12,LVREF.ref-m));
   }
-  function lvAutoOn(id){var sd=null;for(var i=0;i<SOUNDS.length;i++)if(SOUNDS[i].id===id)sd=SOUNDS[i];return !!sd&&(sd.custom?S.lvMine!==false:!!S.lvBuilt)}
+  function lvAutoOn(id){var sd=null;for(var i=0;i<SOUNDS.length;i++)if(SOUNDS[i].id===id)sd=SOUNDS[i];return !!sd}
   function songGain(id){
     if(typeof id!=='string')return 1;
     var g=Math.pow(lvOf(id)/50,1/0.6),a=lvAutoOn(id)?lvAutoDb(id):null;
@@ -1351,16 +1351,12 @@ main>p,main>h1{color:var(--textB)}
       if(previewing===s.id&&previewKind===kind)addSeek(d);
       if(lvOpen===kind+'|'+s.id)d.appendChild(lvPanel(s));
     });
-    var op=document.createElement('div');op.className='lvOpts';
-    op.innerHTML='<label class="chk"><input type="checkbox" class="lvMineC"><span>Even out the loudness of songs I add</span></label><label class="chk"><input type="checkbox" class="lvBuiltC"><span>Also even out the built-in songs</span></label>';
-    op.querySelector('.lvMineC').checked=S.lvMine!==false;op.querySelector('.lvBuiltC').checked=!!S.lvBuilt;
-    L.appendChild(op);
   }
   var lvOpen='';
   function lvAutoTxt(id){
     var sd=byId(id);if(!lvAutoOn(id))return sd.custom?'Auto loudness: off':'Auto loudness: off for built-in songs (they play as they always have)';
     var a=lvAutoDb(id);if(a==null)return LVREF?'Auto loudness: measuring...':'Auto loudness: measuring the built-in songs first...';
-    return 'Auto loudness: '+(a>=0?'+':'')+a.toFixed(1)+' dB, to match the built-in songs';
+    return 'Auto loudness: '+(a>=0?'+':'')+a.toFixed(1)+' dB, to match the average of the built-in songs (every song is evened out)';
   }
   function lvTxt(v){return 'Song level: '+v+'%'+(v===50?' (as recorded)':v===100?' (about twice as loud)':v===25?' (about half as loud)':v===0?' (silent)':' (about '+(Math.round(v/50*100)/100)+'x as loud)')}
   function lvPanel(s){
