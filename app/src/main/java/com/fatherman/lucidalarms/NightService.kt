@@ -54,7 +54,7 @@ class NightService : Service(), SensorEventListener {
         // called by AlarmService (main thread) when an alarm ends
         fun alarmEnded(c: Context, kind: String, how: String, t: Long) {
             if (kind == "wbtb" && how == "turnoff") Store.prefs(c).edit().putBoolean("nAwake", true).putLong("nAwakeAt", t).apply()
-            if (kind == "deild" && how != "cut") inst?.get()?.addSession(t)
+            if (kind == "deild" && how != "cut") { inst?.get()?.addSession(t); SleepRecService.quiet(5 * 60000L) }
         }
 
         fun plan(c: Context): JSONObject = try { JSONObject(Store.prefs(c).getString("nightPlan", "{}")) } catch (e: Exception) { JSONObject() }

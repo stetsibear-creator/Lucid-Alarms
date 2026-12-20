@@ -309,6 +309,10 @@ class NativeBridge(private val act: Activity) {
     @JavascriptInterface
     fun recTestStop() { SleepRecService.testStop() }
 
+    // the page was touched: the recorder ignores sound for a few seconds
+    @JavascriptInterface
+    fun recBusy() { SleepRecService.quiet(12000L) }
+
     // one clip's loudness numbers (per 50 ms) for labelling
     @JavascriptInterface
     fun recFrames(id: String): String = SleepRecService.frames(act, id)

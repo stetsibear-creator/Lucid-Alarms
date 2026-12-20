@@ -130,7 +130,7 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onStart() { super.onStart(); Reopen.shown() }
+    override fun onStart() { super.onStart(); Reopen.shown(); SleepRecService.quiet(10000) }
 
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) Reopen.hidden(this) }
 

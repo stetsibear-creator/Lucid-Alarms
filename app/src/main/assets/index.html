@@ -658,8 +658,8 @@ main>p,main>h1{color:var(--textB)}
       <button class="cueOnlyBtn" id="recTestBtn" style="padding:17px 14px">Test sound sensitivity</button>
     <div class="cset"><div class="row"><span class="val" id="recStartT"></span></div><input id="recStartR" type="range" min="1" max="60" step="1" aria-label="Seconds a sound must last to start a clip"></div>
     <div class="cset"><div class="row"><span class="val" id="recPreT"></span></div><input id="recPreR" type="range" min="1" max="20" step="1" aria-label="Seconds kept from before the sound"></div>
-    <div class="cset"><div class="row"><span class="val" id="recMinT"></span></div><input id="recMinR" type="range" min="0" max="60" step="1" aria-label="Fewest seconds a clip runs after it starts"></div>
     <div class="cset"><div class="row"><span class="val" id="recTailT"></span></div><input id="recTailR" type="range" min="1" max="60" step="1" aria-label="Seconds to keep recording after the last sound"></div>
+    <p class="note" style="margin:0">A second loud sound while recording adds 10 s, once.</p>
     <div class="cset"><div class="row"><span class="val" id="recMaxT"></span></div><input id="recMaxR" type="range" min="5" max="300" step="5" aria-label="Longest clip in seconds"></div>
       <p class="note defStat" id="stRec"></p>
       <div class="row defRow"><button class="ghost small" id="recSaveDef">Save as default</button><button class="ghost small" id="recResetDef">Load default</button><button class="ghost small" id="revRec">Revert</button></div>
@@ -3580,7 +3580,18 @@ main>p,main>h1{color:var(--textB)}
     return 'sound';
   }
   var REC_NAMES={talking:'Talking?',snoring:'Snoring?',sound:'Other sound'};
-  function recClips(){if(!NAT||typeof NAT.recList!=='function')return [];try{var a=JSON.parse(NAT.recList()||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+  function recSweep(a){
+    // a clip that starts or ends within 3 min of a note (not a note under a sound) is deleted; locked clips stay
+    var own={},nm=recNoteMap||{};for(var k in nm)own[nm[k]]=1;
+    var nt=LOGN.filter(function(n){return !own[n.id]}).map(function(n){return n.t});if(!nt.length)return a;
+    var W=180000;
+    return a.filter(function(x){
+      if(x.lock)return true;var s0=x.t,e0=x.t+(+x.len||0)*1000;
+      if(nt.some(function(t){return s0<=t+W&&e0>=t-W})){try{NAT.recDelete(x.id)}catch(e2){}return false}
+      return true;
+    });
+  }
+  function recClips(){if(!NAT||typeof NAT.recList!=='function')return [];try{var a=JSON.parse(NAT.recList()||'[]');return Array.isArray(a)?recSweep(a):[]}catch(e){return []}}
   function recLabelOf(c){
     if(recLab[c.id]!==undefined)return recLab[c.id];
     var l='sound';try{var m=JSON.parse(NAT.recFrames(c.id)||'{}');if(m.db&&m.zc)l=recLabel(m.db,m.zc)}catch(e){}
@@ -3664,16 +3675,15 @@ main>p,main>h1{color:var(--textB)}
   }
   function recSave(){touched=true;save();recPaint();if(window.dmPaint)dmPaint('rec');if(typeof natPlan==='function')natPlan(false);recCfgPush();if(window.permRepaint)window.permRepaint()}
   function recNum(v,d,lo,hi){v=+v;if(isNaN(v))v=d;return Math.max(lo,Math.min(hi,v))}
-  function recCfg(){return {sens:Math.max(1,Math.min(10,Math.round(+S.recLvl||5))),start:recNum(S.recStart,.1,.05,3),minRec:recNum(S.recMin,3,0,60),tail:recNum(S.recTail,3,1,60),max:recNum(S.recMax,40,5,300),pre:recNum(S.recPre,2,.5,10)}}
+  function recCfg(){return {sens:Math.max(1,Math.min(10,Math.round(+S.recLvl||5))),start:recNum(S.recStart,.1,.05,3),tail:recNum(S.recTail,3,1,60),max:recNum(S.recMax,40,5,300),pre:recNum(S.recPre,2,.5,10)}}
   function recCfgPush(){if(rtOn&&NAT&&typeof NAT.recTestCfg==='function'){try{NAT.recTestCfg(JSON.stringify(recCfg()))}catch(e){}}}
   var RSET=[['recStart','recStartR','recStartT',20,function(v){return 'Start when a sound lasts: '+(+v.toFixed(2))+' s'}],
     ['recPre','recPreR','recPreT',2,function(v){return 'Keep from before the sound: '+(+v.toFixed(1))+' s'}],
-    ['recMin','recMinR','recMinT',1,function(v){return 'Record at least: '+v+' s after it starts'}],
-    ['recTail','recTailR','recTailT',1,function(v){return 'Keep recording after the last sound: '+v+' s'}],
+    ['recTail','recTailR','recTailT',1,function(v){return 'Keep recording after the sound: '+v+' s'}],
     ['recMax','recMaxR','recMaxT',1,function(v){return 'Longest clip: '+v+' s'}]];
   function recSetPaint(){
     var c=recCfg();
-    S.recStart=c.start;S.recPre=c.pre;S.recMin=c.minRec;S.recTail=c.tail;S.recMax=c.max;
+    S.recStart=c.start;S.recPre=c.pre;S.recTail=c.tail;S.recMax=c.max;
     RSET.forEach(function(r){var v=S[r[0]];$(r[1]).value=Math.round(v*r[3]);$(r[2]).textContent=r[4](v)});
   }
   RSET.forEach(function(r){$(r[1]).oninput=function(){S[r[0]]=(+this.value)/r[3];recSave()}});
@@ -3705,6 +3715,11 @@ main>p,main>h1{color:var(--textB)}
     var now=Date.now();if(o.ready&&(o.rec||o.lvl>o.trig))rtLoudAt=now;
     $('rtGreen').classList.toggle('hidden',!(rtLoudAt&&now-rtLoudAt<2000));
   }
+  var recBusyAt=0;
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){
+    var n=Date.now();if(rtOn||n-recBusyAt<2000)return;recBusyAt=n;
+    if(S.recOn&&NAT&&typeof NAT.recBusy==='function'){try{NAT.recBusy()}catch(e){}}
+  },true)});
   $('recTestBtn').onclick=function(){$('recTestOv').classList.remove('hidden');recSetPaint();rtStart()};
   $('rtAllow').onclick=function(){try{NAT.recAsk()}catch(e){}setTimeout(function(){recStatus(true);if(recSt.mic)rtStart();recPaint()},3000);setTimeout(function(){recStatus(true);if(!rtOn&&recSt.mic)rtStart();recPaint()},8000)};
   $('rtDone').onclick=rtClose;
@@ -4844,8 +4859,8 @@ main>p,main>h1{color:var(--textB)}
         apply:function(o){touched=true;S.shakeSil=o.shakeSil;S.moveSens=o.moveSens;save();paintShake();paintSens();natPlan(false)},
         store:function(o){try{localStorage.setItem('lucid_shdef',JSON.stringify(o))}catch(e){}}},
       rec:{save:'recSaveDef',load:'recResetDef',rev:'revRec',st:'stRec',
-        cur:function(){var c=recCfg();return{recLvl:c.sens,recStart:c.start,recPre:c.pre,recMin:c.minRec,recTail:c.tail,recMax:c.max}},
-        def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_recdef'))}catch(e){}var D={recLvl:5,recStart:.1,recPre:2,recMin:3,recTail:3,recMax:40},o={};Object.keys(D).forEach(function(k){o[k]=d&&typeof d[k]==='number'?d[k]:D[k]});return o},
+        cur:function(){var c=recCfg();return{recLvl:c.sens,recStart:c.start,recPre:c.pre,recTail:c.tail,recMax:c.max}},
+        def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_recdef'))}catch(e){}var D={recLvl:5,recStart:.1,recPre:2,recTail:3,recMax:40},o={};Object.keys(D).forEach(function(k){o[k]=d&&typeof d[k]==='number'?d[k]:D[k]});return o},
         apply:function(o){touched=true;Object.keys(o).forEach(function(k){S[k]=o[k]});recSave()},
         store:function(o){try{localStorage.setItem('lucid_recdef',JSON.stringify(o))}catch(e){}}},
       int:{save:'intSaveDef',load:'intResetDef',rev:'intRev',st:'stInt',

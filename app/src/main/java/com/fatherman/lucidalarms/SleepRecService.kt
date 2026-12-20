@@ -44,7 +44,6 @@ class SleepRecService : Service() {
         @Volatile var from = 0L
         // clip settings in 50 ms frames (the page sends seconds)
         @Volatile var startFr = 2       // a sound must last this long to start a clip
-        @Volatile var minFr = 60        // a clip runs at least this long after it starts
         @Volatile var tailFr = 60       // a clip ends this long after the last sound; a new sound inside it extends the clip
         @Volatile var maxFr = 800       // longest clip
         @Volatile var preFr = 40        // kept from before the sound began
@@ -141,13 +140,12 @@ class SleepRecService : Service() {
         fun applyCfg(r: JSONObject) {
             sens = r.optInt("sens", sens).coerceIn(1, 10)
             startFr = fr(r, "start", 0.1, 1, 60)
-            minFr = fr(r, "minRec", 3.0, 0, 1200)
             tailFr = fr(r, "tail", 3.0, 1, 1200)
             maxFr = fr(r, "max", 40.0, 100, 6000)
             preFr = maxOf(fr(r, "pre", 2.0, 10, 200), startFr + 2)
         }
 
-        // the page's night plan carries rec: {on, sens, from, start, minRec, tail, max, pre}
+        // the page's night plan carries rec: {on, sens, from, start, tail, max, pre}
         fun sync(c: Context, plan: JSONObject) {
             val r = plan.optJSONObject("rec")
             if (r != null && r.optBoolean("on", false)) {
@@ -225,12 +223,15 @@ class SleepRecService : Service() {
         var active = 0
         var preN = 0
         var endMute = false
+        var firstEnd = -1   // frame where the first sound ended (-1 while it goes on)
+        var bonus = 0       // frames added after a second hit: 10 s, once
+        var hitRun = 0
         fun margin(): Double = doubleArrayOf(28.0, 24.0, 20.0, 16.0, 13.0, 10.0, 8.0, 6.0, 4.0, 3.0)[SleepRecService.sens.coerceIn(1, 10) - 1]
         fun absMin(): Double = doubleArrayOf(-28.0, -31.0, -35.0, -40.0, -43.0, -47.0, -51.0, -55.0, -58.0, -62.0)[SleepRecService.sens.coerceIn(1, 10) - 1]
         fun ready(): Boolean = calib >= 100
         fun trigger(): Double = maxOf(floor + margin(), absMin())
         // frames of the finished clip worth keeping
-        fun keep(): Int = if (endMute) minOf(n, lastLoud + 10) else minOf(n, lastLoud + SleepRecService.tailFr)
+        fun keep(): Int = if (endMute) minOf(n, lastLoud + 10) else minOf(n, lastLoud + SleepRecService.tailFr + bonus)
         // 0 = nothing, 1 = a clip began (it already holds n frames), 2 = the clip ended
         fun step(lvl: Double, muted: Boolean, canStart: Boolean): Int {
             val margin = margin(); val absMin = absMin()
@@ -244,15 +245,23 @@ class SleepRecService : Service() {
                 preN = minOf(preN + 1, SleepRecService.preFr)
                 loudRun = if (!muted && loud) loudRun + 1 else 0
                 if (loudRun >= SleepRecService.startFr && canStart) {
-                    inClip = true; n = preN; n0 = n; lastLoud = n; active = loudRun; loudRun = 0
+                    inClip = true; n = preN; n0 = n; lastLoud = n; active = loudRun; loudRun = 0; firstEnd = -1; bonus = 0; hitRun = 0
                     return 1
                 }
                 return 0
             }
             n++
-            if (!muted && lvl > floor + margin * 0.6 && lvl > absMin - 3) { lastLoud = n; active++ }
+            val keepLvl = !muted && lvl > floor + margin * 0.6 && lvl > absMin - 3
+            if (keepLvl) active++
+            if (firstEnd < 0) {
+                if (keepLvl) lastLoud = n else if (n - lastLoud >= 10) firstEnd = lastLoud
+            } else {
+                // a second sound that would start a clip adds 10 s, once; more sounds add nothing
+                hitRun = if (!muted && loud) hitRun + 1 else 0
+                if (hitRun >= SleepRecService.startFr && bonus == 0) bonus = 200
+            }
             val tooLong = n >= SleepRecService.maxFr
-            if (muted || tooLong || (n - lastLoud >= SleepRecService.tailFr && n - n0 >= SleepRecService.minFr)) {
+            if (muted || tooLong || n - lastLoud >= SleepRecService.tailFr + bonus) {
                 endMute = muted
                 if (tooLong) floor = maxOf(floor, lvl - margin * 0.5)
                 inClip = false; preN = 0; loudRun = 0
