@@ -325,6 +325,7 @@ main>p,main>h1{color:var(--textB)}
 #thVal{touch-action:none;display:block;margin:0 auto;border-radius:12px;max-width:100%}
 .thHex{text-align:center;font-size:15px;color:var(--text)}
 #signCard{margin-top:7px}#sndCard{margin-top:-8px}#noteCard{margin-top:-8px}
+#silSetBox>summary,#recBox>summary{padding:16px 14px;font-size:17px}#secShake>.secin{gap:18px}
 </style>
 </head>
 <body>
@@ -651,7 +652,6 @@ main>p,main>h1{color:var(--textB)}
       <p class="note defStat" id="stShake"></p>
       <div class="row defRow"><button class="ghost small" id="shSaveDef">Save as default</button><button class="ghost small" id="shResetDef">Load default</button><button class="ghost small" id="revShake">Revert</button></div>
       </div></details>
-      <div class="cset" id="reopenBox"><div class="row"><span class="val" id="rsT"></span></div><input id="rsRange" type="range" min="0" max="36" step="1" aria-label="Seconds before the app reopens itself"><p class="note">While your alarms run, if you go to another app, this app reopens itself after this many seconds. Not saved in loadouts.</p></div>
       <details id="recBox"><summary id="recSum">Sleep sounds</summary><div class="cuein">
       <label class="chk"><input type="checkbox" id="recOn"><span>Save loud sounds while I sleep (talking, snoring)</span></label>
       
@@ -665,6 +665,7 @@ main>p,main>h1{color:var(--textB)}
       <div class="row defRow"><button class="ghost small" id="recSaveDef">Save as default</button><button class="ghost small" id="recResetDef">Load default</button><button class="ghost small" id="revRec">Revert</button></div>
       <button class="ghost small" id="recDelAll" style="align-self:flex-start">Delete all unlocked clips</button>
       </div></details>
+      <div class="cset" id="reopenBox"><div class="row"><span class="val" id="rsT"></span></div><input id="rsRange" type="range" min="0" max="36" step="1" aria-label="Seconds before the app reopens itself"><p class="note">While your alarms run, if you go to another app, this app reopens itself after this many seconds. Not saved in loadouts.</p></div>
       </div></details>
     </section>
     <section class="card" id="alarmsCard">
