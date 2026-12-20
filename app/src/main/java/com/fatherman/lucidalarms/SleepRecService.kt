@@ -203,16 +203,12 @@ class SleepRecService : Service() {
             d.listFiles()?.forEach { f -> val id = f.name.substringBefore('.'); if (!File(d, "$id.lock").exists()) f.delete() }
         }
 
-        // unlocked clips go after 10 days; if the folder is still over 400 MB, the oldest unlocked go first
+        // clips are deleted only after 10 days (locked ones never) or when I delete them; nothing else removes a clip
         fun tidy(c: Context) {
             try {
                 val cut = System.currentTimeMillis() - KEEP_DAYS * 86400000L
                 val fs = dir(c).listFiles { f -> f.name.endsWith(".wav") } ?: return
                 fs.forEach { if (it.lastModified() < cut && !locked(c, it.name.removeSuffix(".wav"))) delete(c, it.name.removeSuffix(".wav")) }
-                val all = (dir(c).listFiles { f -> f.name.endsWith(".wav") } ?: return)
-                var tot = all.sumOf { it.length() }
-                val left = all.filter { !locked(c, it.name.removeSuffix(".wav")) }.sortedBy { it.lastModified() }.toMutableList()
-                while (tot > MAX_BYTES && left.isNotEmpty()) { val f = left.removeAt(0); tot -= f.length(); delete(c, f.name.removeSuffix(".wav")) }
             } catch (e: Exception) { }
         }
     }
@@ -358,6 +354,8 @@ class SleepRecService : Service() {
     // keepN frames are saved; clips with under 0.2 s of real sound are thrown away
     private fun save(clip: List<Fr>, keepN: Int, active: Int, start: Long, peak: Double, floor: Double) {
         if (active < 4) return
+        // when the folder is full, new clips stop being saved; old ones are never deleted to make room
+        if ((dir(this).listFiles() ?: emptyArray()).sumOf { it.length() } > MAX_BYTES) { err = "clip folder is full (400 MB)"; return }
         val n = minOf(clip.size, keepN)
         val id = start.toString()
         val dir = dir(this)

@@ -397,7 +397,7 @@ main>p,main>h1{color:var(--textB)}
         <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
       </details>
     </section>
-    <section class="card hidden" id="sndCard">
+    <section class="card" id="sndCard">
       <details id="sndBox">
         <summary id="sndSum">Sounds</summary>
         <div id="sndHome" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
@@ -3654,7 +3654,6 @@ main>p,main>h1{color:var(--textB)}
   function recRender(force){
     var ae=document.activeElement;if(!force&&ae&&ae.getAttribute&&ae.getAttribute('data-rnote'))return;
     var c=NAT&&typeof NAT.recList==='function'?recClips():[],n=c.length;
-    $('sndCard').classList.toggle('hidden',!(S.recOn||n));
     var t='Sounds'+(n?' ('+n+')':'');$('sndSum').textContent=t;$('sndLogSum').textContent=t;
     $('recDelAll').classList.toggle('hidden',!n);
     $('recCount').textContent=(n?n+' clip'+(n===1?'':'s')+' saved. ':'No clips saved yet. ')+'Find them in Sounds at the top of the home screen and in the Activity log. Locked clips are kept; the rest are deleted after 10 days.';
