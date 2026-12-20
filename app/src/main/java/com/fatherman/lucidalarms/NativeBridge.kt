@@ -44,6 +44,10 @@ class NativeBridge(private val act: Activity) {
             put("nLastMove", NightService.lastMove)
             put("nCues", NightService.cues)
             put("cueFile", Store.fileOf(act, "cue").exists())
+            put("mic", SleepRecService.micOk(act))
+            put("rec", SleepRecService.running)
+            put("recN", SleepRecService.clips)
+            put("recErr", SleepRecService.err)
             put("nErr", pr.getString("nErr", "") ?: "")
             put("nErrAt", pr.getLong("nErrAt", 0L))
         }.toString()
@@ -99,7 +103,9 @@ class NativeBridge(private val act: Activity) {
     fun nightPlan(json: String): String {
         return try {
             JSONObject(json)
+            val pj = JSONObject(json)
             Store.prefs(act).edit().putString("nightPlan", json).putLong("nightPlanAt", System.currentTimeMillis()).apply()
+            try { SleepRecService.sync(act, pj) } catch (e: Exception) { NightService.err(act, "rec", e) }
             val i = Intent(act, NightService::class.java).setAction(NightService.ACTION_PLAN)
             if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i) else act.startService(i)
             "ok"
@@ -215,6 +221,7 @@ class NativeBridge(private val act: Activity) {
 
     @JavascriptInterface
     fun nightEnd() {
+        SleepRecService.stop(act)
         Store.prefs(act).edit().putString("natSess", "[]").putLong("silUntil", 0L).putBoolean("nAwake", false).putString("nightPlan", "{}").apply()
         if (Store.prefs(act).getBoolean("keepOn", false)) { keepService(NightService.ACTION_RESET); return }
         if (NightService.running) try { act.stopService(Intent(act, NightService::class.java)) } catch (e: Exception) { }
@@ -272,6 +279,54 @@ class NativeBridge(private val act: Activity) {
             }
         }
     }
+
+    // ---- sleep sound clips ----
+    @JavascriptInterface
+    fun recAsk() {
+        Reopen.grace()
+        if (Build.VERSION.SDK_INT >= 23) act.runOnUiThread {
+            try {
+                if (act.checkSelfPermission("android.permission.RECORD_AUDIO") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    act.requestPermissions(arrayOf("android.permission.RECORD_AUDIO"), 12)
+            } catch (e: Exception) { }
+        }
+    }
+
+    // [{id, t, len, peak, size}] newest first
+    @JavascriptInterface
+    fun recList(): String = try { SleepRecService.list(act).toString() } catch (e: Exception) { "[]" }
+
+    // one clip's loudness numbers (per 50 ms) for labelling
+    @JavascriptInterface
+    fun recFrames(id: String): String = SleepRecService.frames(act, id)
+
+    private var clipPlayer: android.media.MediaPlayer? = null
+    @JavascriptInterface
+    fun recPlay(id: String): String {
+        val f = java.io.File(SleepRecService.dir(act), Store.safe(id) + ".wav")
+        if (!f.exists()) return "nofile"
+        act.runOnUiThread {
+            try {
+                clipPlayer?.release()
+                clipPlayer = android.media.MediaPlayer().apply {
+                    setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    setDataSource(f.absolutePath); prepare()
+                    setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (clipPlayer === mp) clipPlayer = null }
+                    start()
+                }
+            } catch (e: Exception) { NightService.err(act, "recPlay", e) }
+        }
+        return "ok"
+    }
+
+    @JavascriptInterface
+    fun recStop() { act.runOnUiThread { try { clipPlayer?.release() } catch (e: Exception) { }; clipPlayer = null } }
+
+    @JavascriptInterface
+    fun recDelete(id: String) { try { SleepRecService.delete(act, id) } catch (e: Exception) { } }
+
+    @JavascriptInterface
+    fun recDeleteAll() { try { SleepRecService.deleteAll(act) } catch (e: Exception) { } }
 
     private fun askNotifications() {
         if (Build.VERSION.SDK_INT >= 33) act.runOnUiThread {

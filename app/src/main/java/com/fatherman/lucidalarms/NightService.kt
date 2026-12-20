@@ -354,6 +354,7 @@ class NightService : Service(), SensorEventListener {
                 setVolume(g, g)
                 setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null; MediaVol.restore(this@NightService) }
                 MediaVol.max(this@NightService)
+                SleepRecService.quiet(duration + 3000L)
                 start()
             }
         } catch (e: Exception) { err(this, "cue", e); null }
@@ -375,6 +376,7 @@ class NightService : Service(), SensorEventListener {
                 setVolume(g, g)
                 setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null; MediaVol.restore(this@NightService) }
                 MediaVol.max(this@NightService)
+                SleepRecService.quiet(duration + 3000L)
                 start()
             }
         } catch (e: Exception) { err(this, "catch", e); null }
@@ -425,6 +427,7 @@ class NightService : Service(), SensorEventListener {
 
     // ---- WBTB stay-up time over: a notification and a buzz, tap opens the app ----
     private fun awakeOver() {
+        SleepRecService.quiet(4000)
         try {
             val vib = if (Build.VERSION.SDK_INT >= 31) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
                 else @Suppress("DEPRECATION") (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
@@ -450,6 +453,7 @@ class NightService : Service(), SensorEventListener {
     }
 
     private fun remindNow() {
+        SleepRecService.quiet(6000)
         val f = Store.fileOf(this, "remind")
         if (f.exists()) {
             try { remPlayer?.release() } catch (e: Exception) { }
