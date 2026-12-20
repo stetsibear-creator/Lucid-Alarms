@@ -11,7 +11,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
@@ -53,6 +57,38 @@ class SleepRecService : Service() {
         // called while a cue, catch sound or reminder plays, so those are not recorded as sleep sounds
         fun quiet(ms: Long) { val u = System.currentTimeMillis() + ms; if (u > quietUntil) quietUntil = u }
 
+        // the phone itself is making a sound: a call or ringing, a notification/alarm/system sound,
+        // or another app's media player (needs Notification access). Checked at most every 250 ms.
+        @Volatile private var pnAt = 0L
+        @Volatile private var pnVal = false
+        fun phoneNoise(c: Context): Boolean {
+            val now = System.currentTimeMillis()
+            if (now - pnAt < 250) return pnVal
+            pnAt = now
+            var v = false
+            try {
+                val am = c.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val m = am.mode
+                if (m == AudioManager.MODE_RINGTONE || m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION) v = true
+                // media players are skipped here: this app's own page keeps a silent one playing all night
+                if (!v && Build.VERSION.SDK_INT >= 26) for (p in am.activePlaybackConfigurations) {
+                    val u = p.audioAttributes.usage
+                    if (u != AudioAttributes.USAGE_MEDIA && u != AudioAttributes.USAGE_GAME && u != AudioAttributes.USAGE_UNKNOWN) { v = true; break }
+                }
+            } catch (e: Exception) { }
+            if (!v) try {
+                val msm = c.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+                for (s in msm.getActiveSessions(NotifListener.comp(c))) {
+                    if (s.packageName == c.packageName) continue
+                    val st = s.playbackState?.state
+                    if (st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING) { v = true; break }
+                }
+            } catch (e: Exception) { }
+            pnVal = v
+            if (v) quiet(2000L)
+            return v
+        }
+
         // loudness of one 50 ms frame, dB below full scale
         fun frameLevel(raw: ShortArray): Double {
             var sum = 0.0
@@ -79,7 +115,8 @@ class SleepRecService : Service() {
             if (testFlag) { testPollAt = System.currentTimeMillis(); return "ok" }
             testFlag = true; testPollAt = System.currentTimeMillis(); tErr = ""; tReady = false; tRec = false
             synchronized(tEv) { tEv.clear() }
-            Thread { try { testLoop() } catch (e: Throwable) { tErr = e.javaClass.simpleName } finally { testFlag = false; tRec = false } }.start()
+            val c0 = c.applicationContext
+            Thread { try { testLoop(c0) } catch (e: Throwable) { tErr = e.javaClass.simpleName } finally { testFlag = false; tRec = false } }.start()
             return "ok"
         }
 
@@ -96,7 +133,7 @@ class SleepRecService : Service() {
         }
 
         @SuppressLint("MissingPermission")
-        private fun testLoop() {
+        private fun testLoop(c0: Context) {
             val minBuf = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val ar = AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, RATE * 2))
             if (ar.state != AudioRecord.STATE_INITIALIZED) { tErr = "microphone busy"; try { ar.release() } catch (e: Exception) { }; return }
@@ -117,7 +154,7 @@ class SleepRecService : Service() {
                     val lvl = frameLevel(raw)
                     val wasIn = det.inClip
                     if (wasIn) { if (lvl > peak) peak = lvl } else { lv.addLast(lvl); while (lv.size > preFr) lv.removeFirst() }
-                    val ev = det.step(lvl, false, true)
+                    val ev = det.step(lvl, phoneNoise(c0) || System.currentTimeMillis() < quietUntil, true)
                     tLvl = lvl; tFloor = det.floor; tTrig = det.trigger(); tLow = det.low(); tReady = det.ready(); tRec = det.inClip
                     if (ev == 1) { peak = -100.0; lv.forEach { if (it > peak) peak = it } }
                     else if (ev == 2) {
@@ -339,7 +376,7 @@ class SleepRecService : Service() {
                 if (got < FRAME) break
                 val now = System.currentTimeMillis()
                 if (AlarmService.ringing) quiet(4000)
-                val muted = now < quietUntil || now < from || Store.prefs(this).getBoolean("nAwake", false)
+                val muted = phoneNoise(this) || now < quietUntil || now < from || Store.prefs(this).getBoolean("nAwake", false)
                 // loudness (dB below full scale) and a zero-crossing count on the 8000 Hz copy
                 val lvl = frameLevel(raw)
                 val d = ShortArray(FRAME / 2)
@@ -355,7 +392,8 @@ class SleepRecService : Service() {
                     clip.clear(); clip.addAll(pre); clipStart = now - clip.size * 50L
                     peak = -100.0; clip.forEach { if (it.db / 10.0 > peak) peak = it.db / 10.0 }
                 } else if (ev == 2) {
-                    save(clip, det.keep(), det.active, clipStart, peak, det.floor)
+                    // cut off by a phone sound within 1.5 s of starting: most likely the phone's own sound
+                    if (!(det.endMute && det.n - det.n0 <= 30)) save(clip, det.keep(), det.active, clipStart, peak, det.floor)
                     clip.clear(); pre.clear()
                 }
             }

@@ -95,6 +95,7 @@ a.ext{color:inherit;text-decoration:underline dotted}
 #endNotes .enBtns button{width:100%}
 #endNotes #enClose{width:100%;padding:20px;font-size:20px;margin-top:20px;background:#34c77b;color:#06210f}#endNotes #enClose.enSure{background:#e0354a;color:#fff}
 #endNotes #enNote{min-height:1.2em;margin:0;font-size:13px}
+.rWave{position:relative;align-self:stretch;width:100%;box-sizing:border-box;height:42px;border-radius:8px;background:#141a2e;border:1px solid #2a3150;touch-action:pan-y;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none}.rWave canvas{width:100%;height:100%;display:block}.rHead{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#fff;display:none;pointer-events:none}.rWave.on .rHead{display:block}
 #endAwake .eaIn{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding-top:40px;text-align:center}#eaMin{width:64px;min-width:0;padding:9px 2px;text-align:center;-moz-appearance:textfield;appearance:textfield}#eaMin::-webkit-inner-spin-button,#eaMin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#eaTime{width:150px;min-width:0;padding:9px 6px;text-align:center}#endAwake .enSpin button{min-width:0;width:44px;padding:9px 0;font-size:15px}#endAwake .eaOr{font-size:13px;color:var(--muted);margin:6px 0}#eaNote{min-height:2.4em;margin:0;font-size:13px}#eaDone{width:100%;padding:20px;font-size:20px;margin-top:14px;background:#34c77b;color:#06210f}
 #extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 #extAsk .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
@@ -655,6 +656,7 @@ main>p,main>h1{color:var(--textB)}
       </div></details>
       <details id="recBox"><summary id="recSum">Sleep sounds</summary><div class="cuein">
       <label class="chk"><input type="checkbox" id="recOn"><span>Save loud sounds while I sleep (talking, snoring)</span></label>
+      <p class="note hidden" id="recListenNote" style="margin:0">Phone sounds (notifications, calls, other apps playing) are skipped only with Notification access. Tap Fix in the red banner. If Android says "Restricted setting": open this app's App info, tap &#8942; at the top right, tap "Allow restricted settings", then tap Fix again.</p>
       
       <button class="cueOnlyBtn" id="recTestBtn" style="padding:17px 14px">Test sound sensitivity</button>
     <div class="cset"><div class="row"><span class="val" id="recSensBT"></span></div><input id="recSensB" type="range" min="1" max="10" step="1" aria-label="How loud a sound must be to start a clip"></div>
@@ -3655,6 +3657,9 @@ main>p,main>h1{color:var(--textB)}
     var l1=document.createElement('b');l1.textContent=recClock(x.t)+'  '+REC_NAMES[recLabelOf(x)];h.appendChild(l1);
     var l2=document.createElement('span');l2.className='note';l2.style.margin='0';l2.textContent='Loudest '+Math.round(x.peak)+' dB, sound lasted '+recSndLen(x).toFixed(1)+' s'+(x.lock?'. Locked.':'');h.appendChild(l2);
     d.appendChild(h);
+    var wv=document.createElement('div');wv.className='rWave'+(recPlayId===x.id?' on':'');wv.setAttribute('data-rwave',x.id);wv.setAttribute('data-len',String(x.len||0));
+    wv.setAttribute('aria-label','Sound bar: green is where sound was. Tap or drag to play from there.');
+    wv.appendChild(document.createElement('canvas'));var hd=document.createElement('div');hd.className='rHead';wv.appendChild(hd);d.appendChild(wv);
     var r=document.createElement('div');r.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
     var b=document.createElement('button');b.className='ghost small';b.setAttribute('data-rplay',x.id);b.textContent=recPlayId===x.id?'Stop':'Play';r.appendChild(b);
     var k=document.createElement('button');k.className='ghost small';k.setAttribute('data-rlock',x.id);k.setAttribute('data-on',x.lock?'0':'1');k.textContent=x.lock?'Unlock':'Lock';r.appendChild(k);
@@ -3666,7 +3671,9 @@ main>p,main>h1{color:var(--textB)}
   }
   function recFillDay(det,list){
     var body=det.querySelector('.sndBody');body.innerHTML='';
+    var hn=document.createElement('p');hn.className='note';hn.style.margin='0';hn.textContent='Green on a bar = sound. Tap or drag a bar to play from there.';body.appendChild(hn);
     list.slice().sort(function(p,q){return p.t-q.t}).forEach(function(x){body.appendChild(recRow(x))});
+    requestAnimationFrame(function(){[].forEach.call(body.querySelectorAll('[data-rwave]'),recWaveDraw)});
   }
   function recBuild(host,c){
     host.innerHTML='';
@@ -3693,6 +3700,7 @@ main>p,main>h1{color:var(--textB)}
   function recPaint(){
     if(!$('recOn'))return;
     if(isNaN(S.recLvl)||S.recLvl<1||S.recLvl>10)S.recLvl=5;
+    try{var lst=recStatus(false);$('recListenNote').classList.toggle('hidden',!(S.recOn&&lst.listen===false))}catch(e){}
     $('recOn').checked=!!S.recOn;$('recSum').textContent='Sleep sounds '+(S.recOn?'(on)':'(off)');
     if(isNaN(S.recKeep)||S.recKeep<1||S.recKeep>10)S.recKeep=7;
     ['recSens','recSensB'].forEach(function(i){$(i).value=S.recLvl});
@@ -3758,14 +3766,72 @@ main>p,main>h1{color:var(--textB)}
   ['recKeep','recKeepB'].forEach(function(i){$(i).oninput=function(){S.recKeep=+this.value;recSave()}});
   $('recBox').addEventListener('toggle',function(){if(this.open)recPaint()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)recPaint()});
+  // ---- wave bar on each clip: loudness per 50 ms, green where it passed the yellow (keep-going) line ----
+  var REC_KEEPM=[28,24,20,16,13,10,8,6,4,3],recEnvC={},recPos={id:'',ms0:0,at:0,len:0},recPosT=0;
+  function recEnv(id){
+    if(recEnvC[id])return recEnvC[id];
+    var e={db:[],floor:-70};try{var m=JSON.parse(NAT.recFrames(id)||'{}');if(Array.isArray(m.db))e.db=m.db.map(function(v){return v/10});if(typeof m.floor==='number')e.floor=m.floor}catch(x){}
+    return recEnvC[id]=e;
+  }
+  function recWaveDraw(w){
+    var cv=w.querySelector('canvas');if(!cv)return;var dpr=window.devicePixelRatio||1,W=Math.max(1,Math.round(w.clientWidth*dpr)),H=Math.max(1,Math.round(w.clientHeight*dpr));
+    cv.width=W;cv.height=H;var g=cv.getContext('2d');if(!g)return;g.clearRect(0,0,W,H);
+    var e=recEnv(w.getAttribute('data-rwave')),n=e.db.length;if(!n)return;
+    var thr=e.floor+REC_KEEPM[Math.max(1,Math.min(10,Math.round(+S.recKeep||7)))-1],bw=Math.max(1,Math.round(2*dpr)),step=bw+Math.max(1,Math.round(dpr));
+    for(var x=0;x<W;x+=step){
+      var a=Math.floor(x/W*n),b=Math.max(a+1,Math.floor((x+step)/W*n)),mx=-120;for(var i=a;i<b&&i<n;i++)if(e.db[i]>mx)mx=e.db[i];
+      var f=Math.max(0,Math.min(1,(mx-e.floor+4)/44)),h=Math.max(2*dpr,f*(H-6*dpr));
+      g.fillStyle=mx>thr?'#52d273':'#46507a';g.fillRect(x,(H-h)/2,bw,h);
+    }
+  }
+  function recHeads(){
+    var id=recPos.id,ms=-1;
+    if(id){if(NAT&&typeof NAT.recPos==='function'){try{ms=+NAT.recPos()}catch(x){ms=-1}}else ms=recPos.ms0+(Date.now()-recPos.at)}
+    [].forEach.call(document.querySelectorAll('[data-rwave]'),function(w){
+      var on=!!id&&w.getAttribute('data-rwave')===id;w.classList.toggle('on',on);
+      if(on&&ms>=0){var L=(+w.getAttribute('data-len')||1)*1000;w.querySelector('.rHead').style.left=Math.min(100,ms/L*100)+'%'}
+    });
+    // stopped by itself (end of clip): wait 0.8 s after starting before trusting "not playing"
+    if(id&&ms<0&&Date.now()-recPos.at>800)recPlayEnd(false);
+    else if(id&&!(NAT&&typeof NAT.recPos==='function')&&ms>recPos.len*1000)recPlayEnd(false);
+  }
+  function recPlayFrom(id,ms){
+    clearTimeout(recPlayT);try{NAT.recStop()}catch(x){}
+    var cl=recClips().filter(function(c){return c.id===id})[0];
+    recPlayId=id;recPos={id:id,ms0:ms,at:Date.now(),len:cl?cl.len:10};
+    try{if(typeof NAT.recPlayAt==='function')NAT.recPlayAt(id,Math.round(ms));else NAT.recPlay(id)}catch(x){}
+    clearInterval(recPosT);recPosT=setInterval(recHeads,100);
+    recRender(true);recHeads();
+  }
+  function recPlayEnd(stop){
+    if(stop){try{NAT.recStop()}catch(x){}}
+    clearInterval(recPosT);recPosT=0;recPlayId='';recPos={id:'',ms0:0,at:0,len:0};recRender(true);
+  }
+  (function(){
+    var drag=null;
+    function frac(w,ev){var r=w.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width)))}
+    function show(w,f){w.classList.add('on');w.querySelector('.rHead').style.left=(f*100)+'%'}
+    document.addEventListener('pointerdown',function(ev){
+      var w=ev.target.closest&&ev.target.closest('[data-rwave]');if(!w)return;
+      drag={w:w,f:frac(w,ev),id:ev.pointerId};show(w,drag.f);
+      try{w.setPointerCapture(ev.pointerId)}catch(x){}
+    });
+    document.addEventListener('pointermove',function(ev){if(!drag||ev.pointerId!==drag.id)return;drag.f=frac(drag.w,ev);show(drag.w,drag.f)});
+    document.addEventListener('pointerup',function(ev){
+      if(!drag||ev.pointerId!==drag.id)return;var d=drag;drag=null;
+      recPlayFrom(d.w.getAttribute('data-rwave'),d.f*(+d.w.getAttribute('data-len')||0)*1000);
+    });
+    // the page scrolled instead: put the bar back
+    document.addEventListener('pointercancel',function(ev){if(!drag||ev.pointerId!==drag.id)return;var w=drag.w;drag=null;if(w.getAttribute('data-rwave')!==recPlayId)w.classList.remove('on');recHeads()});
+    window.addEventListener('resize',function(){[].forEach.call(document.querySelectorAll('[data-rwave]'),recWaveDraw)});
+  })();
   function recClick(e){
     var g=function(k){return e.target.getAttribute&&e.target.getAttribute(k)};
     var pl=g('data-rplay'),dl=g('data-rdel'),lk=g('data-rlock');
     if(pl){
       clearTimeout(recPlayT);
-      if(recPlayId===pl){try{NAT.recStop()}catch(x){}recPlayId=''}
-      else{try{NAT.recStop()}catch(x){}recPlayId=pl;try{NAT.recPlay(pl)}catch(x){}var cl=recClips().filter(function(c){return c.id===pl})[0];recPlayT=setTimeout(function(){recPlayId='';recRender(true)},((cl?cl.len:10)+1)*1000)}
-      recRender(true);return;
+      if(recPlayId===pl){recPlayEnd(true)}else recPlayFrom(pl,0);
+      return;
     }
     if(lk){try{NAT.recLock(lk,g('data-on')==='1')}catch(x){}recRender(true);return}
     if(dl){
@@ -5156,10 +5222,10 @@ main>p,main>h1{color:var(--textB)}
     var CH=[['notif','Notifications on'],['full','Full-screen alarm allowed'],['exact','Exact alarms allowed'],['battery','Battery: Unrestricted'],['overlay','Appear on top allowed']];
     function st(){try{return JSON.parse(N.status())}catch(e){return {}}}
     // banner at the top: shows whenever a needed phone setting is off (an update can switch Full-screen off)
-    var BAD={mic:'Microphone is off (needed for Sleep sounds)',notif:'Notifications are off',full:'Full-screen alarm is off',exact:'Exact alarms are off',battery:'Battery is not set to Unrestricted',overlay:'Appear on top is off (needed to reopen the app)'};
+    var BAD={mic:'Microphone is off (needed for Sleep sounds)',listen:'Notification access is off (Sleep sounds needs it to skip phone sounds)',notif:'Notifications are off',full:'Full-screen alarm is off',exact:'Exact alarms are off',battery:'Battery is not set to Unrestricted',overlay:'Appear on top is off (needed to reopen the app)'};
     var micTried=false;
     function paintBanner(){
-      var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');if(S.recOn&&o.mic===false)bad.unshift(['mic']);
+      var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');if(S.recOn&&o.listen===false)bad.unshift(['listen']);if(S.recOn&&o.mic===false)bad.unshift(['mic']);
       if(o.ver){var v=$('verLine');v.textContent='Lucid Alarms v'+o.ver;v.classList.remove('hidden')}
       $('permBanner').classList.toggle('hidden',!bad.length);L.innerHTML='';
       bad.forEach(function(c){var r=document.createElement('div');r.className='pRow';var sp=document.createElement('span');sp.textContent=BAD[c[0]];r.appendChild(sp);var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);r.appendChild(b);L.appendChild(r)});

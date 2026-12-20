@@ -45,6 +45,7 @@ class NativeBridge(private val act: Activity) {
             put("nCues", NightService.cues)
             put("cueFile", Store.fileOf(act, "cue").exists())
             put("mic", SleepRecService.micOk(act))
+            put("listen", NotifListener.ok(act))
             put("rec", SleepRecService.running)
             put("recN", SleepRecService.clips)
             put("recErr", SleepRecService.err)
@@ -268,6 +269,9 @@ class NativeBridge(private val act: Activity) {
                 "full" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
                 "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
                 "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg)
+                "listen" -> if (Build.VERSION.SDK_INT >= 30) Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, NotifListener.comp(act).flattenToString())
+                    else Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                 // Samsung Device care: the "Never auto sleeping apps" list
                 "samsung" -> Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
                     .setPackage("com.samsung.android.lool").putExtra("activity_type", 2)
@@ -319,7 +323,11 @@ class NativeBridge(private val act: Activity) {
 
     private var clipPlayer: android.media.MediaPlayer? = null
     @JavascriptInterface
-    fun recPlay(id: String): String {
+    fun recPlay(id: String): String = recPlayAt(id, 0)
+
+    // play a clip from ms milliseconds in (the wave bar)
+    @JavascriptInterface
+    fun recPlayAt(id: String, ms: Int): String {
         val f = java.io.File(SleepRecService.dir(act), Store.safe(id) + ".wav")
         if (!f.exists()) return "nofile"
         act.runOnUiThread {
@@ -327,7 +335,9 @@ class NativeBridge(private val act: Activity) {
                 clipPlayer?.release()
                 clipPlayer = android.media.MediaPlayer().apply {
                     setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                    setDataSource(f.absolutePath); prepare(); SleepRecService.quiet(this.duration + 3000L)
+                    setDataSource(f.absolutePath); prepare()
+                    val at = ms.coerceIn(0, maxOf(0, this.duration - 50)); if (at > 0) seekTo(at)
+                    SleepRecService.quiet(this.duration - at + 3000L)
                     setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (clipPlayer === mp) clipPlayer = null }
                     start()
                 }
@@ -335,6 +345,10 @@ class NativeBridge(private val act: Activity) {
         }
         return "ok"
     }
+
+    // where the clip player is, in ms; -1 when nothing plays
+    @JavascriptInterface
+    fun recPos(): Int = try { val p = clipPlayer; if (p != null && p.isPlaying) p.currentPosition else -1 } catch (e: Exception) { -1 }
 
     @JavascriptInterface
     fun recStop() { act.runOnUiThread { try { clipPlayer?.release() } catch (e: Exception) { }; clipPlayer = null } }
