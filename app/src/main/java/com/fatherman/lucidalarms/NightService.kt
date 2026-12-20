@@ -354,8 +354,10 @@ class NightService : Service(), SensorEventListener {
                 setVolume(g, g)
                 setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null; MediaVol.restore(this@NightService) }
                 MediaVol.max(this@NightService)
-                SleepRecService.quiet(duration + 3000L)
-                start()
+                val lead = MediaVol.btLead(this@NightService)
+                SleepRecService.quiet(duration + lead + 3000L)
+                val mp0 = this
+                if (lead > 0) h.postDelayed({ try { mp0.start() } catch (e: Exception) { } }, lead) else start()
             }
         } catch (e: Exception) { err(this, "cue", e); null }
         cues++
@@ -376,8 +378,10 @@ class NightService : Service(), SensorEventListener {
                 setVolume(g, g)
                 setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null; MediaVol.restore(this@NightService) }
                 MediaVol.max(this@NightService)
-                SleepRecService.quiet(duration + 3000L)
-                start()
+                val lead = MediaVol.btLead(this@NightService)
+                SleepRecService.quiet(duration + lead + 3000L)
+                val mp0 = this
+                if (lead > 0) h.postDelayed({ try { mp0.start() } catch (e: Exception) { } }, lead) else start()
             }
         } catch (e: Exception) { err(this, "catch", e); null }
         lastCatch = System.currentTimeMillis()
@@ -467,7 +471,8 @@ class NightService : Service(), SensorEventListener {
                     setVolume(g, g)
                     setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (remPlayer === mp) remPlayer = null; MediaVol.restore(this@NightService) }
                     MediaVol.max(this@NightService)
-                    start()
+                    val lead = MediaVol.btLead(this@NightService)
+                    if (lead > 0) { SleepRecService.quiet(this.duration + lead + 3000L); val mp0 = this; h.postDelayed({ try { mp0.start() } catch (e: Exception) { } }, lead) } else start()
                 }
             } catch (e: Exception) { err(this, "remindSound", e); null }
         }

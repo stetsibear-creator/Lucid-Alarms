@@ -132,7 +132,9 @@ class NativeBridge(private val act: Activity) {
                         setDataSource(f.absolutePath); prepare(); SleepRecService.quiet(this.duration + 3000L)
                         val g = (v * v).toFloat().coerceIn(0f, 1f); setVolume(g, g)
                         setOnCompletionListener { MediaVol.restore(act) }
-                        MediaVol.max(act); start()
+                        MediaVol.max(act)
+                        val lead = MediaVol.btLead(act)
+                        if (lead > 0) { SleepRecService.quiet(this.duration + lead + 3000L); val mp0 = this; android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ try { mp0.start() } catch (e: Exception) { } }, lead) } else start()
                     }
                 } catch (e: Exception) { NightService.err(act, "testCue", e) }
             }

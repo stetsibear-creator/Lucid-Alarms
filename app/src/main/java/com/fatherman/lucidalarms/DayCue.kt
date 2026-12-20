@@ -220,7 +220,7 @@ class DayCueService : Service() {
                     start()
                 }
             } catch (e: Exception) { NightService.err(this, "dayCue", e); finish() }
-        }, if (other) 1000L else 0L)
+        }, if (other) 1000L else MediaVol.btLead(this))
         // never hang around
         h.postDelayed({ finish() }, 40000L)
     }
