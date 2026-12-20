@@ -397,6 +397,12 @@ main>p,main>h1{color:var(--textB)}
         <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
       </details>
     </section>
+    <section class="card hidden" id="sndCard">
+      <details id="sndBox">
+        <summary id="sndSum">Sounds</summary>
+        <div id="sndHome" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+      </details>
+    </section>
     <section class="card" id="noteCard">
       <details id="noteLog">
         <summary id="noteSum">Notes</summary>
@@ -650,9 +656,8 @@ main>p,main>h1{color:var(--textB)}
       <button class="ghost small" id="recTestBtn" style="align-self:flex-start">Test sounds and settings</button>
       <p class="note" id="recMic" style="margin:0"></p>
       <button class="ghost small" id="recAsk" style="align-self:flex-start">Allow microphone</button>
-      <div class="row" style="justify-content:space-between"><b class="csTitle" id="recHd">Saved clips</b></div>
-      <div id="recList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
-      <button class="ghost small" id="recDelAll" style="align-self:flex-start">Delete all clips</button>
+      <p class="note" id="recCount" style="margin:0"></p>
+      <button class="ghost small" id="recDelAll" style="align-self:flex-start">Delete all unlocked clips</button>
       <details class="why"><summary>How the guess works</summary><p>The label is a rough guess, not a recording of what you said. Talking shows up as many short bursts with a brighter sound; snoring as longer, deeper bursts a few seconds apart. Coughs, a partner, a fan or the street can be mislabelled, so play the clip to check. This is my own simple rule, not a tested method.</p></details>
       </div></details>
       </div></details>
@@ -797,7 +802,7 @@ main>p,main>h1{color:var(--textB)}
     <button id="cancel" class="endBtn" style="margin-top:24px">End sleep session</button>
     <button id="lockStop" class="ghost small hidden" style="margin-top:10px;align-self:flex-start">Stop reopening the app</button>
     <details id="nightNotes" style="margin-top:44px"><summary id="nnSum">Notes</summary><div id="nnList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div></details>
-    <details id="actLog" style="margin-top:14px"><summary>Activity log</summary><div id="actList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div></details>
+    <details id="actLog" style="margin-top:14px"><summary>Activity log</summary><details id="sndLog" style="margin-top:10px"><summary id="sndLogSum">Sounds</summary><div id="sndAct" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div></details><div id="actList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div></details>
   </section>
 
   <section id="ringing" class="card hidden">
@@ -3591,30 +3596,70 @@ main>p,main>h1{color:var(--textB)}
     var c=recClips().filter(function(x){return x.t>=since});
     if(!c.length)return 'Sleep sounds: no loud sounds saved.';
     var cnt={talking:0,snoring:0,sound:0};c.forEach(function(x){cnt[recLabelOf(x)]++});
-    return 'Sleep sounds: '+c.length+' clip'+(c.length===1?'':'s')+' (talking? '+cnt.talking+', snoring? '+cnt.snoring+', other '+cnt.sound+'). Play them in Sleep sounds on the home screen.';
+    return 'Sleep sounds: '+c.length+' clip'+(c.length===1?'':'s')+' (talking? '+cnt.talking+', snoring? '+cnt.snoring+', other '+cnt.sound+'). Play them in Sounds at the top of the home screen.';
   }
   function recNightTxt(now){
     if(!S.recOn||!NAT||!natOn||practicing||typeof NAT.status!=='function')return '';
     var st=recStatus(false);
-    if(!st.mic)return 'Sleep sounds: not recording. The microphone is not allowed (open Sleep sounds on the home screen).';
+    if(!st.mic)return 'Sleep sounds: not recording. The microphone is not allowed (open Sleep sounds in Night phone settings).';
     if(st.recErr)return 'Sleep sounds: could not record ('+st.recErr+').';
     if(!st.rec)return 'Sleep sounds: starting...';
     if(awakePh)return 'Sleep sounds: paused while you are up.';
     if(nightT0&&now<nightT0)return 'Sleep sounds: starts listening at '+tm(nightT0)+' (your fall-asleep time).';
     return 'Sleep sounds: listening. '+st.recN+' clip'+(st.recN===1?'':'s')+' saved tonight.';
   }
-  function recRender(){
-    var L=$('recList');if(!L)return;L.innerHTML='';
-    var c=recClips();
-    $('recDelAll').classList.toggle('hidden',!c.length);$('recHd').textContent='Saved clips'+(c.length?' ('+c.length+')':'');
-    if(!c.length){var p=document.createElement('p');p.className='note';p.style.margin='0';p.textContent=NAT?'No clips yet.':'Clips are saved by the phone app only.';L.appendChild(p);return}
-    c.slice(0,80).forEach(function(x){
-      var d=document.createElement('div');d.className='q';d.style.cssText='display:flex;gap:8px;align-items:center';
-      var sp=document.createElement('span');sp.style.flex='1';sp.textContent=recWhen(x.t)+' - '+Math.max(1,Math.round(x.len))+' s - '+REC_NAMES[recLabelOf(x)];d.appendChild(sp);
-      var b=document.createElement('button');b.className='ghost small';b.setAttribute('data-rplay',x.id);b.textContent=recPlayId===x.id?'Stop':'Play';d.appendChild(b);
-      var q=document.createElement('button');q.className='ghost small';q.setAttribute('data-rdel',x.id);q.textContent=recArm===x.id?'Sure?':'Delete';d.appendChild(q);
-      L.appendChild(d);
+  var recOpenDays={},recNoteMap=loadJSON('lucid_sndnote',{})||{};
+  function recDayKey(t){var d=new Date(t-12*3600e3);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function recDayLabel(t){return 'Night of '+new Date(t-12*3600e3).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}
+  function recClock(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+  function recSndLen(x){return x.snd>0?x.snd:Math.max(.1,x.len-3)}
+  function recNoteOf(x){
+    var nid=recNoteMap[x.id];if(!nid)return '';
+    var n=LOGN.filter(function(q){return q.id===nid})[0];if(!n)return '';
+    var pre='Sound '+recClock(x.t)+': ';return n.text.indexOf(pre)===0?n.text.slice(pre.length):n.text;
+  }
+  function recRow(x){
+    var d=document.createElement('div');d.className='q';d.style.cssText='display:flex;flex-direction:column;gap:8px';
+    var h=document.createElement('div');h.style.cssText='display:flex;flex-direction:column;gap:2px';
+    var l1=document.createElement('b');l1.textContent=recClock(x.t)+'  '+REC_NAMES[recLabelOf(x)];h.appendChild(l1);
+    var l2=document.createElement('span');l2.className='note';l2.style.margin='0';l2.textContent='Loudest '+Math.round(x.peak)+' dB, sound lasted '+recSndLen(x).toFixed(1)+' s'+(x.lock?'. Locked.':'');h.appendChild(l2);
+    d.appendChild(h);
+    var r=document.createElement('div');r.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    var b=document.createElement('button');b.className='ghost small';b.setAttribute('data-rplay',x.id);b.textContent=recPlayId===x.id?'Stop':'Play';r.appendChild(b);
+    var k=document.createElement('button');k.className='ghost small';k.setAttribute('data-rlock',x.id);k.setAttribute('data-on',x.lock?'0':'1');k.textContent=x.lock?'Unlock':'Lock';r.appendChild(k);
+    if(!x.lock){var q=document.createElement('button');q.className='ghost small';q.setAttribute('data-rdel',x.id);q.textContent=recArm===x.id?'Sure?':'Delete';r.appendChild(q)}
+    d.appendChild(r);
+    var t=document.createElement('input');t.type='text';t.className='signNew';t.maxLength=500;t.placeholder='Note about this sound';t.setAttribute('aria-label','Note about this sound');t.setAttribute('data-rnote',x.id);t.style.cssText='font-size:14px;padding:8px 10px';t.value=recNoteOf(x);
+    d.appendChild(t);
+    return d;
+  }
+  function recFillDay(det,list){
+    var body=det.querySelector('.sndBody');body.innerHTML='';
+    list.slice().sort(function(p,q){return p.t-q.t}).forEach(function(x){body.appendChild(recRow(x))});
+  }
+  function recBuild(host,c){
+    host.innerHTML='';
+    if(!c.length){var p=document.createElement('p');p.className='note';p.style.margin='0';p.textContent=NAT?'No sounds saved yet.':'Sounds are saved by the phone app only.';host.appendChild(p);return}
+    var days={},order=[];
+    c.forEach(function(x){var k=recDayKey(x.t);if(!days[k]){days[k]=[];order.push(k)}days[k].push(x)});
+    order.forEach(function(k){
+      var list=days[k],det=document.createElement('details');det.setAttribute('data-nostrip','1');det.setAttribute('data-day',k);
+      var sm=document.createElement('summary');sm.textContent=recDayLabel(list[0].t)+' ('+list.length+')';det.appendChild(sm);
+      var body=document.createElement('div');body.className='sndBody';body.style.cssText='display:flex;flex-direction:column;gap:10px;margin-top:10px';det.appendChild(body);
+      host.appendChild(det);
+      if(recOpenDays[k]){det.open=true;recFillDay(det,list)}
+      det.addEventListener('toggle',function(){recOpenDays[k]=det.open;if(det.open)recFillDay(det,list)});
     });
+  }
+  function recRender(force){
+    var ae=document.activeElement;if(!force&&ae&&ae.getAttribute&&ae.getAttribute('data-rnote'))return;
+    var c=NAT&&typeof NAT.recList==='function'?recClips():[],n=c.length;
+    $('sndCard').classList.toggle('hidden',!(S.recOn||n));
+    var t='Sounds'+(n?' ('+n+')':'');$('sndSum').textContent=t;$('sndLogSum').textContent=t;
+    $('recDelAll').classList.toggle('hidden',!n);
+    $('recCount').textContent=(n?n+' clip'+(n===1?'':'s')+' saved. ':'No clips saved yet. ')+'Find them in Sounds at the top of the home screen and in the Activity log. Locked clips are kept; the rest are deleted after 10 days.';
+    if($('sndBox').open)recBuild($('sndHome'),c);
+    if($('sndLog').open)recBuild($('sndAct'),c);
   }
   function recPaint(){
     if(!$('recOn'))return;
@@ -3625,7 +3670,7 @@ main>p,main>h1{color:var(--textB)}
     if(!NAT||typeof NAT.recList!=='function')t='Works in the phone app only.';
     else{var st=recStatus(true);if(st.mic)t='Microphone allowed.';else{t='The microphone is not allowed yet. Tap the button, then Allow.';ask=true}}
     $('recMic').textContent=t;$('recAsk').classList.toggle('hidden',!ask);
-    if($('recBox').open)recRender();
+    recRender();
   }
   function recSave(){touched=true;save();recPaint();if(typeof natPlan==='function')natPlan(false);recCfgPush()}
   function recNum(v,d,lo,hi){v=+v;if(isNaN(v))v=d;return Math.max(lo,Math.min(hi,v))}
@@ -3686,23 +3731,44 @@ main>p,main>h1{color:var(--textB)}
   $('recAsk').onclick=function(){try{NAT.recAsk()}catch(e){}setTimeout(recPaint,2500);setTimeout(recPaint,7000)};
   $('recBox').addEventListener('toggle',function(){if(this.open)recPaint()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)recPaint()});
-  $('recList').addEventListener('click',function(e){
-    var pl=e.target.getAttribute&&e.target.getAttribute('data-rplay'),dl=e.target.getAttribute&&e.target.getAttribute('data-rdel');
+  function recClick(e){
+    var g=function(k){return e.target.getAttribute&&e.target.getAttribute(k)};
+    var pl=g('data-rplay'),dl=g('data-rdel'),lk=g('data-rlock');
     if(pl){
       clearTimeout(recPlayT);
       if(recPlayId===pl){try{NAT.recStop()}catch(x){}recPlayId=''}
-      else{try{NAT.recStop()}catch(x){}recPlayId=pl;try{NAT.recPlay(pl)}catch(x){}var cl=recClips().filter(function(c){return c.id===pl})[0];recPlayT=setTimeout(function(){recPlayId='';recRender()},((cl?cl.len:10)+1)*1000)}
-      recRender();return;
+      else{try{NAT.recStop()}catch(x){}recPlayId=pl;try{NAT.recPlay(pl)}catch(x){}var cl=recClips().filter(function(c){return c.id===pl})[0];recPlayT=setTimeout(function(){recPlayId='';recRender(true)},((cl?cl.len:10)+1)*1000)}
+      recRender(true);return;
     }
+    if(lk){try{NAT.recLock(lk,g('data-on')==='1')}catch(x){}recRender(true);return}
     if(dl){
-      if(recArm!==dl){recArm=dl;recRender();setTimeout(function(){if(recArm===dl){recArm='';recRender()}},3000);return}
-      recArm='';try{if(recPlayId===dl){NAT.recStop();recPlayId=''}NAT.recDelete(dl)}catch(x){}recRender();
+      if(recArm!==dl){recArm=dl;recRender(true);setTimeout(function(){if(recArm===dl){recArm='';recRender(true)}},3000);return}
+      recArm='';try{if(recPlayId===dl){NAT.recStop();recPlayId=''}NAT.recDelete(dl)}catch(x){}
+      var nid=recNoteMap[dl];recRender(true);return;
     }
+  }
+  // a note typed under a sound goes into the regular Notes with a time tag; editing it edits that same note
+  function recNoteSave(id,val){
+    var c=recClips().filter(function(x){return x.id===id})[0];if(!c)return;
+    val=(val||'').trim();var nid=recNoteMap[id],n=nid?LOGN.filter(function(q){return q.id===nid})[0]:null;
+    var txt='Sound '+recClock(c.t)+': '+val;
+    if(!val){
+      if(n){LOGN=LOGN.filter(function(q){return q.id!==nid});var del=loadJSON('deild_notelog_del',{})||{};del[nid]=1;try{localStorage.setItem('deild_notelog_del',JSON.stringify(del))}catch(e2){}saveLog();renderNoteLog();noteDbDel(nid)}
+      delete recNoteMap[id];
+    }else if(n){n.text=txt;saveLog();renderNoteLog();noteDbPut(n)}
+    else{var nn=addNoteText(txt);recNoteMap[id]=nn.id}
+    try{localStorage.setItem('lucid_sndnote',JSON.stringify(recNoteMap))}catch(e3){}
+  }
+  ['sndHome','sndAct'].forEach(function(k){
+    var el=$(k);el.addEventListener('click',recClick);
+    el.addEventListener('change',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-rnote');if(id)recNoteSave(id,e.target.value)});
   });
+  $('sndBox').addEventListener('toggle',function(){if(this.open)recRender(true)});
+  $('sndLog').addEventListener('toggle',function(){if(this.open)recRender(true)});
   var recAllArm=false;
   $('recDelAll').onclick=function(){
-    var b=this;if(!recAllArm){recAllArm=true;b.textContent='Sure? Deletes every clip';setTimeout(function(){recAllArm=false;b.textContent='Delete all clips'},3000);return}
-    recAllArm=false;b.textContent='Delete all clips';try{NAT.recStop();NAT.recDeleteAll()}catch(x){}recPlayId='';recRender();
+    var b=this;if(!recAllArm){recAllArm=true;b.textContent='Sure? Deletes every unlocked clip';setTimeout(function(){recAllArm=false;b.textContent='Delete all unlocked clips'},3000);return}
+    recAllArm=false;b.textContent='Delete all unlocked clips';try{NAT.recStop();NAT.recDeleteAll()}catch(x){}recPlayId='';recRender(true);
   };
   recPaint();
   ownLoad();
@@ -4392,7 +4458,7 @@ main>p,main>h1{color:var(--textB)}
   paintConf();
 
   // ---------- phone alarms (Android app): the phone rings DEILD and WBTB alarms, even locked ----------
-  var NAT=(window.LucidNative&&typeof window.LucidNative.setSchedule==='function')?window.LucidNative:null,natOn=false,natSig='';
+  var NAT=(window.LucidNative&&typeof window.LucidNative.setSchedule==='function')?window.LucidNative:null,natOn=false,natSig='';setTimeout(function(){try{recPaint()}catch(e){}},100);
   function natWarn(res){var w=$('natWarn');if(!w)return;w.textContent=/^night:/.test(res)?'The phone could not start cues and move sensing ('+res.slice(6)+'). Alarms still ring.':res==='need-exact'?'Phone alarms are off tonight: exact alarms are not allowed (tap Fix in the red box at the top). Alarms ring only while this screen stays on.':'Phone alarms are off tonight: the alarm sounds could not be saved to the phone. Alarms ring only while this screen stays on.';w.classList.remove('hidden')}
   // send one alarm's song file (rise, hold and fade-out already in it) to the phone in pieces
   async function natSend(id,url){
@@ -4637,7 +4703,7 @@ main>p,main>h1{color:var(--textB)}
   function paintRs(){var v=RSV.indexOf(+S.reopenSec);if(v<0){v=RSV.indexOf(50);S.reopenSec=50}$('rsRange').value=v;$('rsT').textContent='Reopen the app after: '+RSV[v]+' s'}
   $('rsRange').addEventListener('input',function(){S.reopenSec=RSV[+this.value]||50;save();paintRs();lockSync()});
   paintRs();
-  function addNoteText(text){var n={id:'n_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),text:text};LOGN.push(n);saveLog();renderNoteLog();noteDbPut(n)}
+  function addNoteText(text){var n={id:'n_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),text:text};LOGN.push(n);saveLog();renderNoteLog();noteDbPut(n);return n}
   function endTimerStop(){
     clearInterval(endTimerT);endTimerT=null;clearInterval(endCueT);endCueT=null;
     try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}

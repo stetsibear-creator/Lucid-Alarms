@@ -34,7 +34,7 @@ class SleepRecService : Service() {
         const val RATE = 16000          // microphone rate; clips are saved at half of it (8000 Hz, mono, 16-bit)
         const val FRAME = 800           // 50 ms at 16000 Hz
         const val MAX_NIGHT = 100       // most clips saved per session
-        const val KEEP_DAYS = 14L
+        const val KEEP_DAYS = 10L
         const val MAX_BYTES = 400L * 1024 * 1024
         @Volatile var running = false
         @Volatile var clips = 0
@@ -167,6 +167,7 @@ class SleepRecService : Service() {
 
         // [{id, t, len, peak, size}] newest first, no frame data
         fun list(c: Context): JSONArray {
+            tidy(c)
             val out = ArrayList<JSONObject>()
             dir(c).listFiles { f -> f.name.endsWith(".json") }?.forEach { f ->
                 try {
@@ -174,7 +175,7 @@ class SleepRecService : Service() {
                     val id = o.getString("id")
                     val w = File(f.parentFile, id + ".wav")
                     if (!w.exists()) return@forEach
-                    out.add(JSONObject().put("id", id).put("t", o.getLong("t")).put("len", o.optDouble("len", 0.0)).put("peak", o.optDouble("peak", 0.0)).put("size", w.length()))
+                    out.add(JSONObject().put("id", id).put("t", o.getLong("t")).put("len", o.optDouble("len", 0.0)).put("peak", o.optDouble("peak", 0.0)).put("size", w.length()).put("snd", o.optDouble("snd", -1.0)).put("lock", File(f.parentFile, id + ".lock").exists()))
                 } catch (e: Exception) { }
             }
             out.sortByDescending { it.getLong("t") }
@@ -186,19 +187,31 @@ class SleepRecService : Service() {
 
         fun delete(c: Context, id: String) {
             val s = Store.safe(id)
-            File(dir(c), "$s.wav").delete(); File(dir(c), "$s.json").delete()
+            File(dir(c), "$s.wav").delete(); File(dir(c), "$s.json").delete(); File(dir(c), "$s.lock").delete()
         }
 
-        fun deleteAll(c: Context) { dir(c).listFiles()?.forEach { it.delete() } }
+        fun locked(c: Context, id: String): Boolean = File(dir(c), Store.safe(id) + ".lock").exists()
 
-        // old clips go after 14 days; if the folder is still over 400 MB, the oldest go first
+        // a locked clip is kept for good: the 10-day clean-up and "Delete all" skip it
+        fun setLock(c: Context, id: String, on: Boolean) {
+            val f = File(dir(c), Store.safe(id) + ".lock")
+            if (on) { if (File(dir(c), Store.safe(id) + ".wav").exists()) f.writeText("1") } else f.delete()
+        }
+
+        fun deleteAll(c: Context) {
+            val d = dir(c)
+            d.listFiles()?.forEach { f -> val id = f.name.substringBefore('.'); if (!File(d, "$id.lock").exists()) f.delete() }
+        }
+
+        // unlocked clips go after 10 days; if the folder is still over 400 MB, the oldest unlocked go first
         fun tidy(c: Context) {
             try {
                 val cut = System.currentTimeMillis() - KEEP_DAYS * 86400000L
                 val fs = dir(c).listFiles { f -> f.name.endsWith(".wav") } ?: return
-                fs.forEach { if (it.lastModified() < cut) delete(c, it.name.removeSuffix(".wav")) }
-                var left = (dir(c).listFiles { f -> f.name.endsWith(".wav") } ?: return).sortedBy { it.lastModified() }.toMutableList()
-                var tot = left.sumOf { it.length() }
+                fs.forEach { if (it.lastModified() < cut && !locked(c, it.name.removeSuffix(".wav"))) delete(c, it.name.removeSuffix(".wav")) }
+                val all = (dir(c).listFiles { f -> f.name.endsWith(".wav") } ?: return)
+                var tot = all.sumOf { it.length() }
+                val left = all.filter { !locked(c, it.name.removeSuffix(".wav")) }.sortedBy { it.lastModified() }.toMutableList()
                 while (tot > MAX_BYTES && left.isNotEmpty()) { val f = left.removeAt(0); tot -= f.length(); delete(c, f.name.removeSuffix(".wav")) }
             } catch (e: Exception) { }
         }
@@ -363,7 +376,7 @@ class SleepRecService : Service() {
             }
             val db = JSONArray(); val zc = JSONArray()
             for (i in 0 until n) { db.put(clip[i].db); zc.put(clip[i].z) }
-            val m = JSONObject().put("id", id).put("t", start).put("len", n * 0.05).put("peak", Math.round(peak * 10) / 10.0).put("floor", Math.round(floor * 10) / 10.0).put("db", db).put("zc", zc)
+            val m = JSONObject().put("id", id).put("t", start).put("len", n * 0.05).put("snd", Math.round(active * 5) / 100.0).put("peak", Math.round(peak * 10) / 10.0).put("floor", Math.round(floor * 10) / 10.0).put("db", db).put("zc", zc)
             File(dir, "$id.json").writeText(m.toString())
             File(dir, "$id.wav").delete()
             if (f.renameTo(File(dir, "$id.wav"))) { clips++; tidy(this) } else { File(dir, "$id.json").delete() }

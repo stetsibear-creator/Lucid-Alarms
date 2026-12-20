@@ -336,6 +336,9 @@ class NativeBridge(private val act: Activity) {
     fun recStop() { act.runOnUiThread { try { clipPlayer?.release() } catch (e: Exception) { }; clipPlayer = null } }
 
     @JavascriptInterface
+    fun recLock(id: String, on: Boolean) { try { SleepRecService.setLock(act, id, on) } catch (e: Exception) { } }
+
+    @JavascriptInterface
     fun recDelete(id: String) { try { SleepRecService.delete(act, id) } catch (e: Exception) { } }
 
     @JavascriptInterface
