@@ -41,6 +41,7 @@ class SleepRecService : Service() {
         @Volatile var err = ""
         @Volatile var quietUntil = 0L
         @Volatile var sens = 5
+        @Volatile var keep = 7          // how quiet a sound can be and still keep a clip going (yellow line)
         @Volatile var from = 0L
         // clip settings in 50 ms frames (the page sends seconds)
         @Volatile var startFr = 2       // a sound must last this long to start a clip
@@ -140,6 +141,7 @@ class SleepRecService : Service() {
         // sensitivity and clip settings from the page (night plan or test screen), in seconds
         fun applyCfg(r: JSONObject) {
             sens = r.optInt("sens", sens).coerceIn(1, 10)
+            keep = r.optInt("keep", keep).coerceIn(1, 10)
             startFr = fr(r, "start", 0.1, 1, 60)
             tailFr = fr(r, "tail", 3.0, 1, 1200)
             maxFr = fr(r, "max", 40.0, 100, 6000)
@@ -226,12 +228,14 @@ class SleepRecService : Service() {
         var endMute = false
         var deadline = 0    // the clip ends when it reaches this frame
         var quietRun = 0
-        fun margin(): Double = doubleArrayOf(28.0, 24.0, 20.0, 16.0, 13.0, 10.0, 8.0, 6.0, 4.0, 3.0)[SleepRecService.sens.coerceIn(1, 10) - 1]
-        fun absMin(): Double = doubleArrayOf(-28.0, -31.0, -35.0, -40.0, -43.0, -47.0, -51.0, -55.0, -58.0, -62.0)[SleepRecService.sens.coerceIn(1, 10) - 1]
+        private val margins = doubleArrayOf(28.0, 24.0, 20.0, 16.0, 13.0, 10.0, 8.0, 6.0, 4.0, 3.0)
+        private val absMins = doubleArrayOf(-28.0, -31.0, -35.0, -40.0, -43.0, -47.0, -51.0, -55.0, -58.0, -62.0)
+        fun margin(): Double = margins[SleepRecService.sens.coerceIn(1, 10) - 1]
+        fun absMin(): Double = absMins[SleepRecService.sens.coerceIn(1, 10) - 1]
         fun ready(): Boolean = calib >= 100
         fun trigger(): Double = maxOf(floor + margin(), absMin())
-        // the lower line: once a clip runs, every sound that reaches it adds the chosen time
-        fun low(): Double = maxOf(floor + margin() * 0.6, absMin() - 3)
+        // the lower line: once a clip runs, every sound that reaches it adds the chosen time; its own 1-10 setting
+        fun low(): Double { val i = SleepRecService.keep.coerceIn(1, 10) - 1; return maxOf(floor + margins[i], absMins[i]) }
         // frames of the finished clip worth keeping
         fun keep(): Int = if (endMute) minOf(n, lastLoud + 10) else n
         // 0 = nothing, 1 = a clip began (it already holds n frames), 2 = the clip ended
