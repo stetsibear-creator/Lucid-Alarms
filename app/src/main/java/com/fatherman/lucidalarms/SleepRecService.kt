@@ -376,7 +376,7 @@ class SleepRecService : Service() {
             }
             val db = JSONArray(); val zc = JSONArray()
             for (i in 0 until n) { db.put(clip[i].db); zc.put(clip[i].z) }
-            val m = JSONObject().put("id", id).put("t", start).put("len", n * 0.05).put("snd", Math.round(active * 5) / 100.0).put("peak", Math.round(peak * 10) / 10.0).put("floor", Math.round(floor * 10) / 10.0).put("db", db).put("zc", zc)
+            val m = JSONObject().put("id", id).put("t", start).put("len", n * 0.05).put("snd", Math.round(active * 5.0) / 100.0).put("peak", Math.round(peak * 10) / 10.0).put("floor", Math.round(floor * 10) / 10.0).put("db", db).put("zc", zc)
             File(dir, "$id.json").writeText(m.toString())
             File(dir, "$id.wav").delete()
             if (f.renameTo(File(dir, "$id.wav"))) { clips++; tidy(this) } else { File(dir, "$id.json").delete() }
