@@ -82,6 +82,8 @@ class NightService : Service(), SensorEventListener {
     // notes reminder: its own movement size, at most once every 5 min
     @Volatile private var rThr = 0.0
     private var lastRemind = 0L
+    // WBTB stay-up time over: one notification per stay-up
+    private var awakeNoteFor = 0L
     private var remPlayer: MediaPlayer? = null
     // silence after a shake: no alarm or cue begins before silentUntil
     private var silentUntil = 0L
@@ -189,6 +191,7 @@ class NightService : Service(), SensorEventListener {
         sessions.clear(); sessions.addAll(keep)
         saveSessions()
         if (p.has("awake")) Store.prefs(this).edit().putBoolean("nAwake", p.optBoolean("awake")).apply()
+        if (p.has("awake") && !p.optBoolean("awake")) { awakeNoteFor = 0L; try { (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(10) } catch (e: Exception) { } }
         val g = p.optInt("cueOnly", 0)
         if (g > 0 && coGap == 0) coNext = now + 1500
         coGap = g
@@ -241,6 +244,12 @@ class NightService : Service(), SensorEventListener {
         val ring = AlarmService.ringing
         val awake = Store.prefs(this).getBoolean("nAwake", false)
         val cueOff = p.optBoolean("cueOff", false)
+        // WBTB: the stay-up time is over
+        val aEnd = p.optLong("awakeEnd", 0L)
+        if (awake && aEnd > 0 && now >= aEnd && awakeNoteFor != aEnd) {
+            awakeNoteFor = aEnd
+            h.post { try { awakeOver() } catch (e: Exception) { err(this, "awakeOver", e) } }
+        }
         // cue-only session: random gaps, ignores phone moves
         if (coGap > 0) {
             if (now >= coNext) {
@@ -410,6 +419,32 @@ class NightService : Service(), SensorEventListener {
         h.post {
             try { remindNow() } catch (e: Exception) { err(this, "remind", e) }
         }
+    }
+
+    // ---- WBTB stay-up time over: a notification and a buzz, tap opens the app ----
+    private fun awakeOver() {
+        try {
+            val vib = if (Build.VERSION.SDK_INT >= 31) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                else @Suppress("DEPRECATION") (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+            vib.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 200, 300), intArrayOf(0, 200, 0, 200), -1))
+        } catch (e: Exception) { }
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (nm.getNotificationChannel("awakeover") == null) {
+            val ch = NotificationChannel("awakeover", "Stay-up time over", NotificationManager.IMPORTANCE_HIGH)
+            ch.setShowBadge(false)
+            ch.description = "Tells you when the WBTB stay-up time is over"
+            nm.createNotificationChannel(ch)
+        }
+        val open = PendingIntent.getActivity(this, 10, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, "awakeover")
+            .setSmallIcon(R.drawable.ic_fg)
+            .setContentTitle("Stay-up time is over")
+            .setContentText("Time to go back to bed. Tap to open the app.")
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        try { nm.notify(10, n) } catch (e: Exception) { err(this, "awakeOverNote", e) }
+        Store.event(this, "awake", "awakeover", System.currentTimeMillis())
     }
 
     private fun remindNow() {

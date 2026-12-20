@@ -37,6 +37,21 @@ class AlarmService : Service() {
         @Volatile var curKind: String = ""
         @Volatile var startedAt = 0L
         @Volatile var mutedUntil = 0L
+        // how long this ring has played (quiet spells not counted) and how much of it was the slow rise
+        @Volatile var playedMs = 0L
+        @Volatile var rampMs = 0L
+        @Volatile var riseSec = 0
+        @Volatile var segStart = 0L
+        @Volatile var segQuiet = false
+        // [played ms, slow-rise ms] up to now
+        fun ringStats(): LongArray {
+            var pl = playedMs; var rp = rampMs
+            if (ringing && !segQuiet && segStart > 0) {
+                val d = (System.currentTimeMillis() - segStart).coerceAtLeast(0L)
+                pl += d; rp += minOf(d, riseSec * 1000L)
+            }
+            return longArrayOf(pl, rp)
+        }
     }
 
     private var player: MediaPlayer? = null
@@ -111,6 +126,7 @@ class AlarmService : Service() {
 
     private fun startRinging(fadeSec: Int, loop: Long) {
         ringing = true; muted = false
+        playedMs = 0L; rampMs = 0L; riseSec = fadeSec; segStart = System.currentTimeMillis(); segQuiet = false
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         try { if (wake?.isHeld == true) wake?.release() } catch (e: Exception) { }
         val wbtb = curKind == "wbtb"
@@ -179,6 +195,7 @@ class AlarmService : Service() {
         val pl = player ?: return
         if (ms <= 0) return
         muted = true
+        if (!segQuiet) { val d = (System.currentTimeMillis() - segStart).coerceAtLeast(0L); playedMs += d; rampMs += minOf(d, riseSec * 1000L); segQuiet = true }
         mutedUntil = System.currentTimeMillis() + ms
         Store.event(this, curId, "mute", System.currentTimeMillis(), mutedUntil.toString())
         h.removeCallbacks(unmute)
@@ -188,6 +205,7 @@ class AlarmService : Service() {
 
     private val unmute = Runnable {
         muted = false; mutedUntil = 0L; started = System.currentTimeMillis(); startedAt = started
+        segStart = started; segQuiet = false
         try { player?.seekTo(0); player?.start() } catch (e: Exception) { }
     }
 

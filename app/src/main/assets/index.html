@@ -438,15 +438,15 @@ main>p,main>h1{color:var(--textB)}
       <div class="tgrp">
       <div>
         <div class="row"><span class="val" id="fadeT"></span></div>
-        <input id="fade" type="range" min="0" max="100" step="5" aria-label="Slow rise seconds">
+        <input id="fade" type="range" min="0" max="200" step="5" aria-label="Slow rise seconds">
       </div>
       <div>
         <div class="row"><span class="val" id="holdT"></span></div>
-        <input id="hold" type="range" min="0" max="60" step="5" aria-label="Seconds held at full volume">
+        <input id="hold" type="range" min="0" max="200" step="5" aria-label="Seconds held at full volume">
       </div>
       <div>
         <div class="row"><span class="val" id="outT"></span></div>
-        <input id="out" type="range" min="0" max="100" step="5" aria-label="Slow fade out seconds">
+        <input id="out" type="range" min="0" max="200" step="5" aria-label="Slow fade out seconds">
       </div>
       </div>
       <div class="cset hidden"><div class="row"><span class="val" id="deildMoveT"></span></div><input id="deildMove" type="range" min="0" max="30" step="1" aria-label="Minutes DEILD alarms stay quiet after the phone moves"></div>
@@ -495,7 +495,7 @@ main>p,main>h1{color:var(--textB)}
       </div></details>
       <details class="sec" id="secRegVol" open><summary>Volume and timing</summary><div class="secin">
       <div class="cset"><div class="row"><span class="val" id="regVolT"></span></div><input id="regVol" type="range" min="1" max="125" step="1" aria-label="Regular alarm volume"></div>
-      <div class="cset"><div class="row"><span class="val" id="regFadeT"></span></div><input id="regFade" type="range" min="0" max="120" step="5" aria-label="Regular alarm slow rise seconds"></div>
+      <div class="cset"><div class="row"><span class="val" id="regFadeT"></span></div><input id="regFade" type="range" min="0" max="240" step="5" aria-label="Regular alarm slow rise seconds"></div>
       <div class="cset"><div class="row"><span class="val" id="stayT"></span></div>
         <div class="stayWrap"><input id="stay" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Minutes to stay up after the regular alarm">
           <span class="stayMk" style="left:calc(14px + (100% - 28px) * 0.2437)"><span class="dot" style="background:#6f8f6f"></span>30</span>
@@ -761,6 +761,8 @@ main>p,main>h1{color:var(--textB)}
   <section id="ringing" class="card hidden">
     <div id="wbtbGuide" class="hidden">
       <h2 class="gTitle">Wake up</h2>
+      <div id="ringTime" class="c" style="font-size:20px;margin-top:6px"></div>
+      <div id="ringRamp" class="note c" style="font-size:12px;margin-top:2px"></div>
     </div>
     <p class="c" id="ringMsg">Stay still. Go back to sleep.</p>
     <button id="stop" class="ghost">Stop now</button>
@@ -1209,7 +1211,7 @@ main>p,main>h1{color:var(--textB)}
   // total ring time = slow rise + hold at full volume + slow fade out (never under 15 s or over 10 minutes)
   function fixTiming(){
     function cl(v,lo,hi){v=Math.round(+v);if(isNaN(v))v=lo;return Math.max(lo,Math.min(hi,v))}
-    S.fade=cl(S.fade,0,100);S.out=cl(S.out,0,100);S.hold=cl(S.hold,0,60);
+    S.fade=cl(S.fade,0,200);S.out=cl(S.out,0,200);S.hold=cl(S.hold,0,200);
     var maxHold=600-S.fade-S.out,minHold=15-S.fade-S.out;
     if(S.hold>maxHold)S.hold=maxHold;
     if(S.hold<minHold)S.hold=minHold;
@@ -3005,13 +3007,14 @@ main>p,main>h1{color:var(--textB)}
         if(natOn&&!r.pageRing){if(now-r.target<60000){if(!next||r.target<next.target)next=r;return}r.pageRing=true}
         if(now<silentUntil&&!testing){r.state='skipped';r.skipAt=now;r.shake=true;return}
         runs.forEach(function(o){if(o.state==='ring'){o.state='done';o.cut=true}});
-        r.state='ring';r.started=now;$('ringMsg').textContent=r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.';
+        r.state='ring';r.started=now;r.pl=0;r.rp=0;$('ringMsg').textContent=r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.';
         $('stop').textContent=r.a.reg?'I\u2019m awake and ready':'Stop now';$('stop').classList.toggle('ghost',!r.a.reg);$('stop').classList.toggle('awakeBtn',!!r.a.reg);
         ring(r);
       }
       if(r.state==='ring'&&r.mutedUntil&&now>=r.mutedUntil){r.mutedUntil=0;r.started=now;$('ringMsg').textContent='Time to wake up. Tap the button when you are awake.';if(!(r.nat&&natOn))ring(r)}
       if(r.state==='ring'&&!r.a.reg&&now-r.started>(r.a.len+4)*1000){r.state='done';silent()}
       if(r.state==='ring')ringing=true;
+      if(r.state==='ring'&&r.a.reg){var rtE=$('ringTime'),rrE=$('ringRamp');if(rtE){var pl=r.pl||0,rp=r.rp||0;if(!r.mutedUntil){var d0=now-r.started;pl+=d0;rp+=Math.min(d0,(r.a.fade||0)*1000)}rtE.textContent='Ringing for '+fmtT(pl/1000);rrE.textContent=(r.a.fade>0)?fmtT(rp/1000)+' of that was the slow rise (still getting louder)':'No slow rise: full volume from the start'}}
       if(r.state==='wait'&&(!next||r.target<next.target))next=r;
     });
     planSessions(now);trainStep(now);sessionStep(now);catchStep(now);natSync(false);natPlan(false);
@@ -3986,7 +3989,7 @@ main>p,main>h1{color:var(--textB)}
     if(S.regList.length||'h' in r){
       if(typeof r.sound==='string')S.regSound=r.sound;
       if(typeof r.vol==='number')S.regVol=Math.max(1,Math.min(125,r.vol));
-      if(typeof r.fade==='number')S.regFade=Math.max(0,Math.min(120,r.fade));
+      if(typeof r.fade==='number')S.regFade=Math.max(0,Math.min(240,r.fade));
       if(typeof r.stay==='number')S.stay=Math.max(0.5,Math.min(120,r.stay));
     }
     if(typeof r.h==='number')S.regH=Math.max(0,Math.min(12,r.h));if(typeof r.m==='number')S.regM=Math.max(0,Math.min(59,r.m));
@@ -4179,7 +4182,7 @@ main>p,main>h1{color:var(--textB)}
   function natPlan(force){
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
     var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:RAMP0,gap:+S.cueGap||30,lo:GAPLO,hi:GAPHI,delay:+S.cueDelay||10,delayOn:delayOn(),dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
-      cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,pausedUntil:cuePausedUntil||0,
+      cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,awakeEnd:awakePh?(awakePh.from+awakePh.stay*60000):0,pausedUntil:cuePausedUntil||0,
       catches:practicing?[]:catchAt.slice(),catchVol:Math.max(.01,Math.min(1,(+S.catchVol||25)/100)),catchOk:!!natCatchOk,train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb||s.tc}).map(function(s){return [s.start,s.end]}),
       cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix,cw:natCw,
@@ -4206,12 +4209,12 @@ main>p,main>h1{color:var(--textB)}
       if(e.ev==='move'){if(e.t>lastMove)lastMove=e.t;shakeAt(e.t);return}
       if(!r)return;
       if(e.ev==='delay'){if(r.state==='wait'){r.target=+e.how;r.moveWait=(r.moveWait||0)+1}return}
-      if(e.ev==='mute'){if(r.state==='ring'){r.mutedUntil=+e.how;$('ringMsg').textContent='Quiet: the phone moved. Rings again at '+tm(r.mutedUntil)+'. Tap I\u2019m awake and ready when you are up.'}return}
+      if(e.ev==='mute'){if(r.state==='ring'){if(!r.mutedUntil){var dd=Math.max(0,e.t-r.started);r.pl=(r.pl||0)+dd;r.rp=(r.rp||0)+Math.min(dd,(r.a.fade||0)*1000)}r.mutedUntil=+e.how;$('ringMsg').textContent='Quiet: the phone moved. Rings again at '+tm(r.mutedUntil)+'. Tap I\u2019m awake and ready when you are up.'}return}
       if(e.ev==='end'&&e.how==='move'&&r.state==='ring')r.moveCut=e.t;
       if(e.ev==='ring'){
         if(r.state!=='wait'&&r.state!=='ring')return;
         runs.forEach(function(o){if(o!==r&&o.state==='ring'){o.state='done';o.cut=true}});
-        r.state='ring';r.started=e.t;r.rang=r.rang||e.t;r.nat=true;r.mutedUntil=0;
+        r.state='ring';r.started=e.t;r.rang=r.rang||e.t;r.nat=true;r.mutedUntil=0;if(!r.pl){r.pl=0;r.rp=0}
         $('ringMsg').textContent=r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.';
         $('stop').textContent=r.a.reg?'I\u2019m awake and ready':'Stop now';$('stop').classList.toggle('ghost',!r.a.reg);$('stop').classList.toggle('awakeBtn',!!r.a.reg);
         if(!r.a.reg&&!testing){var qx=Q.indexOf(r.a);if(qx>=0){Q.splice(qx,1);saveQ();renderQ()}}
@@ -4500,7 +4503,7 @@ main>p,main>h1{color:var(--textB)}
               if(Array.isArray(d.fav))FAV=d.fav.filter(keepSoundId);
               if(d.cue&&typeof d.cue==='object'&&(d.cue.rec||0)>=S.cueRec){var c=d.cue;if(typeof c.rec==='number')S.cueRec=c.rec;if(typeof c.gap==='number')S.cueGap=c.gap;if(typeof c.on==='boolean')S.cueOn=c.on;if(typeof c.vol==='number')S.cueVol=c.vol;if(typeof c.delay==='number')S.cueDelay=c.delay;if(typeof c.only==='number')S.cueOnlyGap=Math.max(15,Math.min(100,c.only));if(typeof c.dur==='number')S.cueDur=c.dur;if(typeof c.wbtb==='number')S.cueWbtb=c.wbtb;if(typeof c.prac==='number')S.cuePrac=c.prac;if(typeof c.fadecue==='boolean')S.cueFade=c.fadecue;if(typeof c.move==='number')S.cueMovePause=c.move;if(typeof c.awake==='number')S.cueAwakePause=c.awake;if(c.tune==='A'||c.tune==='B')S.cueTune=c.tune;save()}
               if(Array.isArray(d.signs)){SIGNS=d.signs.filter(function(x){return typeof x==='string'&&x}).slice(0,60);try{localStorage.setItem('deild_signs',JSON.stringify(SIGNS))}catch(e){}if(typeof drawSigns==='function')drawSigns()}
-              if(d.reg&&typeof d.reg==='object'){var rg=d.reg;if(typeof rg.h==='number')S.regH=Math.max(0,Math.min(12,rg.h));if(typeof rg.m==='number')S.regM=Math.max(0,Math.min(59,rg.m));if(typeof rg.sound==='string')S.regSound=rg.sound;if(typeof rg.vol==='number')S.regVol=Math.max(1,Math.min(125,rg.vol));if(typeof rg.fade==='number')S.regFade=Math.max(0,Math.min(120,rg.fade));if(typeof rg.stay==='number')S.stay=Math.max(1,Math.min(120,rg.stay));if(Array.isArray(rg.list))S.regList=normRegList(rg.list);else if(typeof rg.on==='boolean')S.regList=rg.on?normRegList([S.regH*60+S.regM]):[];S.regOn=S.regList.length>0;if(typeof renderQ==='function')renderQ()}
+              if(d.reg&&typeof d.reg==='object'){var rg=d.reg;if(typeof rg.h==='number')S.regH=Math.max(0,Math.min(12,rg.h));if(typeof rg.m==='number')S.regM=Math.max(0,Math.min(59,rg.m));if(typeof rg.sound==='string')S.regSound=rg.sound;if(typeof rg.vol==='number')S.regVol=Math.max(1,Math.min(125,rg.vol));if(typeof rg.fade==='number')S.regFade=Math.max(0,Math.min(240,rg.fade));if(typeof rg.stay==='number')S.stay=Math.max(1,Math.min(120,rg.stay));if(Array.isArray(rg.list))S.regList=normRegList(rg.list);else if(typeof rg.on==='boolean')S.regList=rg.on?normRegList([S.regH*60+S.regM]):[];S.regOn=S.regList.length>0;if(typeof renderQ==='function')renderQ()}
               if(Array.isArray(d.lo)){LO=d.lo.filter(function(x){return x&&typeof x.id==='string'&&typeof x.name==='string'&&Array.isArray(x.q)}).slice(0,20);LOCUR=(typeof d.loCur==='string'&&loById(d.loCur))?d.loCur:'';try{localStorage.setItem('deild_lo',JSON.stringify(LO));localStorage.setItem('deild_lo_cur',LOCUR)}catch(e){}if(typeof renderLO==='function')renderLO()}
               if(Array.isArray(d.order)){ORDER=d.order.filter(function(x){return typeof x==='string'});try{localStorage.setItem('deild_order',JSON.stringify(ORDER))}catch(e){}}
               if(typeof d.notes==='string'&&d.notes&&!notesTouched&&!$('notes').value){NOTES=d.notes;$('notes').value=d.notes;try{localStorage.setItem('deild_notes',d.notes)}catch(e){}}

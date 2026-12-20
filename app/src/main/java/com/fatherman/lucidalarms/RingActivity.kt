@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -18,6 +20,8 @@ import java.util.Date
 
 // Full-screen alarm shown over the lock screen.
 class RingActivity : Activity() {
+    private val tickH = Handler(Looper.getMainLooper())
+    private var ticker: Runnable? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
@@ -51,7 +55,24 @@ class RingActivity : Activity() {
             setPadding(0, 40, 0, 40)
             setOnClickListener { if (wbtb) turnOff() else { stopRing(null); finish() } }
         }
-        col.addView(moon); col.addView(time); col.addView(label); col.addView(note)
+        col.addView(moon); col.addView(time); col.addView(label)
+        if (wbtb) {
+            // how long it has been ringing, and how much of that was the slow rise
+            val rt = TextView(this).apply { textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, 6, 0, 0) }
+            val rr = TextView(this).apply { textSize = 12f; setTextColor(Color.parseColor("#9AA3D6")); gravity = Gravity.CENTER; setPadding(0, 2, 0, 14) }
+            col.addView(rt); col.addView(rr)
+            fun m(ms: Long): String { val s = ms / 1000; return (s / 60).toString() + ":" + (s % 60).toString().padStart(2, '0') }
+            val tick = object : Runnable {
+                override fun run() {
+                    val st = AlarmService.ringStats()
+                    rt.text = "Ringing for " + m(st[0])
+                    rr.text = if (AlarmService.riseSec > 0) m(st[1]) + " of that was the slow rise (still getting louder)" else "No slow rise: full volume from the start"
+                    tickH.postDelayed(this, 1000)
+                }
+            }
+            ticker = tick; tickH.post(tick)
+        }
+        col.addView(note)
         col.addView(stop, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         setContentView(col)
     }
@@ -82,6 +103,7 @@ class RingActivity : Activity() {
     }
 
     override fun onDestroy() {
+        ticker?.let { tickH.removeCallbacks(it) }
         if (AlarmService.ringScreen?.get() === this) AlarmService.ringScreen = null
         super.onDestroy()
     }
