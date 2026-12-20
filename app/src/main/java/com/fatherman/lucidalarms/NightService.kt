@@ -331,7 +331,9 @@ class NightService : Service(), SensorEventListener {
         val f2 = Store.fileOf(this, "cue2")
         var f = if (mix > 0 && f2.exists() && Math.random() < mix) f2 else Store.fileOf(this, "cue")
         // up to 4 cue sounds, each with its own share (a random slot is split evenly over its list)
-        val cw = cfg.optJSONArray("cw")
+        // practice cues (kind "train") use their own shares, which leave out reality-check sounds
+        val tw = if (kind == "train") cfg.optJSONArray("tw") else null
+        val cw = if (tw != null && tw.length() > 0) tw else cfg.optJSONArray("cw")
         if (cw != null && cw.length() > 0) {
             var tot = 0.0
             for (i in 0 until cw.length()) tot += cw.optDouble(i, 0.0)
