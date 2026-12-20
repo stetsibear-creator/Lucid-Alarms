@@ -208,7 +208,7 @@ details>summary{cursor:pointer;font-size:18px;font-weight:600}
 .secin{gap:26px!important}.cuein{gap:24px!important}.card{gap:18px}
 .tgrp{display:flex;flex-direction:column;gap:6px}
 .defRow{flex-wrap:nowrap;gap:6px}.defRow button{flex:1;min-width:0;padding:8px 4px;font-size:14px}
-#lagCard input[type=number]{width:60px;min-width:0;padding:10px 6px;text-align:center}#lagCard .stepB{width:36px;min-width:36px}
+#lagCard{margin-top:18px}#lagCard input[type=number]{width:60px;min-width:0;padding:10px 6px;text-align:center}#lagCard .stepB{width:36px;min-width:36px}
 #awRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#awRow span:first-child{font-size:15px;white-space:normal;flex:1 1 auto;min-width:0;line-height:1.25}#awRow input{width:52px;min-width:0;flex:none;padding:8px 2px;text-align:center}#awRow .stepB{width:36px;min-width:36px}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--tw:28px;--a:0;--b:0}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) 0,var(--accent) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),color-mix(in srgb,var(--accent) 30%,transparent) calc(var(--tw)/2 + (100% - var(--tw))*var(--a)),color-mix(in srgb,var(--accent) 30%,transparent) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) calc(var(--tw)/2 + (100% - var(--tw))*var(--b)),rgba(190,198,230,.22) 100%)}
@@ -630,10 +630,22 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this card does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
       </div></details>
     </section>
-    <section class="card" id="recCard">
+    <section class="card" id="lagCard">
+      <div class="row" id="lagRow"><span>I fall asleep in about</span><input id="lag" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Minutes to fall asleep"><span>min</span></div>
+      <div class="row" id="lagPre"><span class="note">Quick:</span><input class="lagP" data-i="0" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 1"><input class="lagP" data-i="1" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 2"><input class="lagP" data-i="2" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 3"><span class="note">min</span></div>
+      <p class="note" id="lagTip" style="margin:2px 0 0;font-size:12px">Double tap a time to edit it.</p>
+    </section>
+    <section class="card" id="shakeCard">
+      <details class="sec" id="secShake" open><summary>Night phone settings</summary><div class="secin">
+      <p class="note">Movement starts this silence: no alarm or cue begins until it ends. A ringing alarm keeps ringing until you turn it off.</p>
+      <div class="cset"><div class="row"><span class="val" id="shSilT"></span></div><input id="shSil" type="range" min="0" max="120" step="1" data-snap="5" aria-label="Minutes of silence after movement"></div>
+      <div class="cset mvBox"><div class="row"><span class="val mvSensT"></span></div><input class="mvSens" type="range" min="1" max="10" step="1" aria-label="How small a move counts (shared)"><div class="row" style="gap:10px;align-items:center"><button class="ghost small mvTest" style="flex:none">Test (15 s)</button><span class="note mvOut"></span></div></div>
+      <p class="note defStat" id="stShake"></p>
+      <div class="row defRow"><button class="ghost small" id="shSaveDef">Save as default</button><button class="ghost small" id="shResetDef">Load default</button><button class="ghost small" id="revShake">Revert</button></div>
+      <div class="cset" id="reopenBox"><div class="row"><span class="val" id="rsT"></span></div><input id="rsRange" type="range" min="0" max="36" step="1" aria-label="Seconds before the app reopens itself"><p class="note">While your alarms run, if you go to another app, this app reopens itself after this many seconds. Not saved in loadouts.</p></div>
       <details id="recBox"><summary id="recSum">Sleep sounds</summary><div class="cuein">
       <label class="chk"><input type="checkbox" id="recOn"><span>Save loud sounds while I sleep (talking, snoring)</span></label>
-      <p class="note" style="margin:0">While a sleep session runs, the phone listens through its microphone and saves a short clip whenever something loud happens. Quiet stretches are not saved. Clips stay on this phone and are deleted after 14 days. Listening starts at your fall-asleep time, and stops while a cue, alarm or reminder plays and while you are up after WBTB.</p>
+      
       <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="5" step="1" aria-label="How loud a sound must be to be saved"></div>
       <p class="note" id="recMic" style="margin:0"></p>
       <button class="ghost small" id="recAsk" style="align-self:flex-start">Allow microphone</button>
@@ -642,20 +654,6 @@ main>p,main>h1{color:var(--textB)}
       <button class="ghost small" id="recDelAll" style="align-self:flex-start">Delete all clips</button>
       <details class="why"><summary>How the guess works</summary><p>The label is a rough guess, not a recording of what you said. Talking shows up as many short bursts with a brighter sound; snoring as longer, deeper bursts a few seconds apart. Coughs, a partner, a fan or the street can be mislabelled, so play the clip to check. This is my own simple rule, not a tested method.</p></details>
       </div></details>
-    </section>
-    <section class="card" id="lagCard">
-      <div class="row" id="lagRow"><span>I fall asleep in about</span><input id="lag" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Minutes to fall asleep"><span>min</span></div>
-      <div class="row" id="lagPre"><span class="note">Quick:</span><input class="lagP" data-i="0" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 1"><input class="lagP" data-i="1" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 2"><input class="lagP" data-i="2" type="number" min="0" max="120" step="1" inputmode="numeric" aria-label="Quick fall-asleep time 3"><span class="note">min</span></div>
-      <p class="note" id="lagTip" style="margin:2px 0 0;font-size:12px">Double tap a time to edit it.</p>
-    </section>
-    <section class="card" id="shakeCard">
-      <details class="sec" id="secShake" open><summary>Silence and reopen</summary><div class="secin">
-      <p class="note">Movement starts this silence: no alarm or cue begins until it ends. A ringing alarm keeps ringing until you turn it off.</p>
-      <div class="cset"><div class="row"><span class="val" id="shSilT"></span></div><input id="shSil" type="range" min="0" max="120" step="1" data-snap="5" aria-label="Minutes of silence after movement"></div>
-      <div class="cset mvBox"><div class="row"><span class="val mvSensT"></span></div><input class="mvSens" type="range" min="1" max="10" step="1" aria-label="How small a move counts (shared)"><div class="row" style="gap:10px;align-items:center"><button class="ghost small mvTest" style="flex:none">Test (15 s)</button><span class="note mvOut"></span></div></div>
-      <p class="note defStat" id="stShake"></p>
-      <div class="row defRow"><button class="ghost small" id="shSaveDef">Save as default</button><button class="ghost small" id="shResetDef">Load default</button><button class="ghost small" id="revShake">Revert</button></div>
-      <div class="cset" id="reopenBox"><div class="row"><span class="val" id="rsT"></span></div><input id="rsRange" type="range" min="0" max="36" step="1" aria-label="Seconds before the app reopens itself"><p class="note">While your alarms run, if you go to another app, this app reopens itself after this many seconds. Not saved in loadouts.</p></div>
       </div></details>
     </section>
     <section class="card" id="alarmsCard">
