@@ -40,7 +40,7 @@ class SleepRecService : Service() {
         @Volatile var clips = 0
         @Volatile var err = ""
         @Volatile var quietUntil = 0L
-        @Volatile var sens = 3
+        @Volatile var sens = 5
         @Volatile var from = 0L
         // clip settings in 50 ms frames (the page sends seconds)
         @Volatile var startFr = 2       // a sound must last this long to start a clip
@@ -139,12 +139,12 @@ class SleepRecService : Service() {
 
         // sensitivity and clip settings from the page (night plan or test screen), in seconds
         fun applyCfg(r: JSONObject) {
-            sens = r.optInt("sens", sens).coerceIn(1, 5)
-            startFr = fr(r, "start", 0.1, 1, 20)
+            sens = r.optInt("sens", sens).coerceIn(1, 9)
+            startFr = fr(r, "start", 0.1, 1, 60)
             minFr = fr(r, "minRec", 3.0, 0, 1200)
             tailFr = fr(r, "tail", 3.0, 1, 1200)
-            maxFr = fr(r, "max", 40.0, 200, 2400)
-            preFr = maxOf(fr(r, "pre", 2.0, 10, 100), startFr + 2)
+            maxFr = fr(r, "max", 40.0, 100, 6000)
+            preFr = maxOf(fr(r, "pre", 2.0, 10, 200), startFr + 2)
         }
 
         // the page's night plan carries rec: {on, sens, from, start, minRec, tail, max, pre}
@@ -225,8 +225,8 @@ class SleepRecService : Service() {
         var active = 0
         var preN = 0
         var endMute = false
-        fun margin(): Double = doubleArrayOf(20.0, 16.0, 12.0, 9.0, 6.0)[SleepRecService.sens.coerceIn(1, 5) - 1]
-        fun absMin(): Double = doubleArrayOf(-35.0, -40.0, -45.0, -48.0, -52.0)[SleepRecService.sens.coerceIn(1, 5) - 1]
+        fun margin(): Double = doubleArrayOf(28.0, 24.0, 20.0, 16.0, 12.0, 9.0, 6.0, 4.0, 3.0)[SleepRecService.sens.coerceIn(1, 9) - 1]
+        fun absMin(): Double = doubleArrayOf(-28.0, -31.0, -35.0, -40.0, -45.0, -48.0, -52.0, -56.0, -60.0)[SleepRecService.sens.coerceIn(1, 9) - 1]
         fun ready(): Boolean = calib >= 100
         fun trigger(): Double = maxOf(floor + margin(), absMin())
         // frames of the finished clip worth keeping

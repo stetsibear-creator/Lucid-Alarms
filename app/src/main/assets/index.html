@@ -324,6 +324,7 @@ main>p,main>h1{color:var(--textB)}
 #thWheel{touch-action:none;border-radius:50%;display:block;margin:0 auto;max-width:100%}
 #thVal{touch-action:none;display:block;margin:0 auto;border-radius:12px;max-width:100%}
 .thHex{text-align:center;font-size:15px;color:var(--text)}
+#signCard{margin-top:7px}#sndCard{margin-top:-8px}#noteCard{margin-top:-8px}
 </style>
 </head>
 <body>
@@ -652,13 +653,8 @@ main>p,main>h1{color:var(--textB)}
       <details id="recBox"><summary id="recSum">Sleep sounds</summary><div class="cuein">
       <label class="chk"><input type="checkbox" id="recOn"><span>Save loud sounds while I sleep (talking, snoring)</span></label>
       
-      <p class="note" id="recSumLine" style="margin:0"></p>
-      <button class="ghost small" id="recTestBtn" style="align-self:flex-start">Test sounds and settings</button>
-      <p class="note" id="recMic" style="margin:0"></p>
-      <button class="ghost small" id="recAsk" style="align-self:flex-start">Allow microphone</button>
-      <p class="note" id="recCount" style="margin:0"></p>
+      <button class="cueOnlyBtn" id="recTestBtn" style="padding:17px 14px">Test sounds and settings</button>
       <button class="ghost small" id="recDelAll" style="align-self:flex-start">Delete all unlocked clips</button>
-      <details class="why"><summary>How the guess works</summary><p>The label is a rough guess, not a recording of what you said. Talking shows up as many short bursts with a brighter sound; snoring as longer, deeper bursts a few seconds apart. Coughs, a partner, a fan or the street can be mislabelled, so play the clip to check. This is my own simple rule, not a tested method.</p></details>
       </div></details>
       </div></details>
     </section>
@@ -713,23 +709,18 @@ main>p,main>h1{color:var(--textB)}
   <div id="catchOv" class="hidden" role="button" tabindex="0" aria-label="Tap once if you caught a dream image"><p>Say out loud what you were just seeing.<br>Tap once if you caught something.</p></div>
   <div id="recTestOv" class="hidden" role="dialog" aria-label="Sleep sounds test and settings"><div class="rtIn">
     <h2 style="margin:0">Sound test</h2>
-    <p class="note" style="margin:0">Make noises near the phone. The bar is how loud it is now. The orange line is where recording would start. Nothing is saved here.</p>
+    <p class="note" style="margin:0">Make noises near the phone. Recording starts at the orange line.</p>
     <p class="note" id="rtMsg" style="margin:0"></p>
     <button class="ghost small hidden" id="rtAllow" style="align-self:flex-start">Allow microphone</button>
     <div id="rtBar"><div id="rtFill"></div><div id="rtFloor"></div><div id="rtTrig"></div></div>
-    <div class="row" style="justify-content:space-between"><span class="note" id="rtLvl" style="margin:0"></span><b id="rtState"></b></div>
-    <p class="note" style="margin:0">0 dB is the loudest the microphone can hear, so quiet sounds are big negative numbers like -60.</p>
-    <b class="csTitle">What it would save</b>
-    <div id="rtEv" style="display:flex;flex-direction:column;gap:6px"></div>
-    <button class="ghost small" id="rtClr" style="align-self:flex-start">Clear list</button>
+    <p id="rtGreen" class="hidden" style="margin:0;color:#52d273;font-weight:700">Would be recording now</p>
     <b class="csTitle">Settings</b>
-    <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="5" step="1" aria-label="How loud a sound must be to be saved"></div>
-    <div class="cset"><div class="row"><span class="val" id="recStartT"></span></div><input id="recStartR" type="range" min="1" max="10" step="1" aria-label="Seconds a sound must last to start a clip"></div>
-    <div class="cset"><div class="row"><span class="val" id="recPreT"></span></div><input id="recPreR" type="range" min="5" max="50" step="5" aria-label="Seconds kept from before the sound"></div>
-    <div class="cset"><div class="row"><span class="val" id="recMinT"></span></div><input id="recMinR" type="range" min="0" max="30" step="1" aria-label="Fewest seconds a clip runs after it starts"></div>
-    <div class="cset"><div class="row"><span class="val" id="recTailT"></span></div><input id="recTailR" type="range" min="1" max="30" step="1" aria-label="Seconds to keep recording after the last sound"></div>
-    <p class="note" style="margin:0">If another sound comes inside that time, the clip keeps going and the time starts again from the newest sound.</p>
-    <div class="cset"><div class="row"><span class="val" id="recMaxT"></span></div><input id="recMaxR" type="range" min="10" max="120" step="5" aria-label="Longest clip in seconds"></div>
+    <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="9" step="1" aria-label="How loud a sound must be to be saved"></div>
+    <div class="cset"><div class="row"><span class="val" id="recStartT"></span></div><input id="recStartR" type="range" min="1" max="60" step="1" aria-label="Seconds a sound must last to start a clip"></div>
+    <div class="cset"><div class="row"><span class="val" id="recPreT"></span></div><input id="recPreR" type="range" min="1" max="20" step="1" aria-label="Seconds kept from before the sound"></div>
+    <div class="cset"><div class="row"><span class="val" id="recMinT"></span></div><input id="recMinR" type="range" min="0" max="60" step="1" aria-label="Fewest seconds a clip runs after it starts"></div>
+    <div class="cset"><div class="row"><span class="val" id="recTailT"></span></div><input id="recTailR" type="range" min="1" max="60" step="1" aria-label="Seconds to keep recording after the last sound"></div>
+    <div class="cset"><div class="row"><span class="val" id="recMaxT"></span></div><input id="recMaxR" type="range" min="5" max="300" step="5" aria-label="Longest clip in seconds"></div>
     <button id="rtDone">Done</button>
   </div></div>
   <section id="running" class="card hidden">
@@ -1249,7 +1240,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={recOn:false,recSens:3,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={recOn:false,recSens:3,recLvl:5,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -3557,7 +3548,7 @@ main>p,main>h1{color:var(--textB)}
   catchPaint();
 
   // ---------- sleep sounds: loud clips saved by the phone while a night runs ----------
-  var recSt={},recStAt=0,recLab={},recPlayId='',recPlayT=null,recArm='',RSENS=['Only very loud sounds','Loud sounds','Normal','Quiet sounds too','Very quiet sounds too'];
+  var recSt={},recStAt=0,recLab={},recPlayId='',recPlayT=null,recArm='',RSENS=['Only extremely loud sounds','Only very loud sounds','Only loud sounds','Fairly loud sounds','Normal','Quiet sounds too','Very quiet sounds too','Nearly every sound','Every little sound'];
   function recStatus(force){
     var now=Date.now();if(!NAT||typeof NAT.status!=='function')return recSt;
     if(force||now-recStAt>4000){try{recSt=JSON.parse(NAT.status())||{}}catch(e){recSt={}}recStAt=now}
@@ -3639,7 +3630,7 @@ main>p,main>h1{color:var(--textB)}
   }
   function recBuild(host,c){
     host.innerHTML='';
-    if(!c.length){var p=document.createElement('p');p.className='note';p.style.margin='0';p.textContent=NAT?'No sounds saved yet.':'Sounds are saved by the phone app only.';host.appendChild(p);return}
+    if(!c.length)return;
     var days={},order=[];
     c.forEach(function(x){var k=recDayKey(x.t);if(!days[k]){days[k]=[];order.push(k)}days[k].push(x)});
     order.forEach(function(k){
@@ -3656,27 +3647,22 @@ main>p,main>h1{color:var(--textB)}
     var c=NAT&&typeof NAT.recList==='function'?recClips():[],n=c.length;
     var t='Sounds'+(n?' ('+n+')':'');$('sndSum').textContent=t;$('sndLogSum').textContent=t;
     $('recDelAll').classList.toggle('hidden',!n);
-    $('recCount').textContent=(n?n+' clip'+(n===1?'':'s')+' saved. ':'No clips saved yet. ')+'Find them in Sounds at the top of the home screen and in the Activity log. Locked clips are kept; the rest are deleted after 10 days.';
     if($('sndBox').open)recBuild($('sndHome'),c);
     if($('sndLog').open)recBuild($('sndAct'),c);
   }
   function recPaint(){
     if(!$('recOn'))return;
-    if(S.recSens<1||S.recSens>5||isNaN(S.recSens))S.recSens=3;
+    if(isNaN(S.recLvl)||S.recLvl<1||S.recLvl>9)S.recLvl=5;
     $('recOn').checked=!!S.recOn;$('recSum').textContent='Sleep sounds '+(S.recOn?'(on)':'(off)');
-    $('recSens').value=S.recSens;$('recSensT').textContent='Saves: '+RSENS[S.recSens-1];recSetPaint();
-    var t='',ask=false;
-    if(!NAT||typeof NAT.recList!=='function')t='Works in the phone app only.';
-    else{var st=recStatus(true);if(st.mic)t='Microphone allowed.';else{t='The microphone is not allowed yet. Tap the button, then Allow.';ask=true}}
-    $('recMic').textContent=t;$('recAsk').classList.toggle('hidden',!ask);
+    $('recSens').value=S.recLvl;$('recSensT').textContent='Saves: '+RSENS[S.recLvl-1];recSetPaint();
     recRender();
   }
-  function recSave(){touched=true;save();recPaint();if(typeof natPlan==='function')natPlan(false);recCfgPush()}
+  function recSave(){touched=true;save();recPaint();if(typeof natPlan==='function')natPlan(false);recCfgPush();if(window.permRepaint)window.permRepaint()}
   function recNum(v,d,lo,hi){v=+v;if(isNaN(v))v=d;return Math.max(lo,Math.min(hi,v))}
-  function recCfg(){return {sens:Math.max(1,Math.min(5,Math.round(+S.recSens||3))),start:recNum(S.recStart,.1,.1,1),minRec:recNum(S.recMin,3,0,30),tail:recNum(S.recTail,3,1,30),max:recNum(S.recMax,40,10,120),pre:recNum(S.recPre,2,.5,5)}}
+  function recCfg(){return {sens:Math.max(1,Math.min(9,Math.round(+S.recLvl||5))),start:recNum(S.recStart,.1,.05,3),minRec:recNum(S.recMin,3,0,60),tail:recNum(S.recTail,3,1,60),max:recNum(S.recMax,40,5,300),pre:recNum(S.recPre,2,.5,10)}}
   function recCfgPush(){if(rtOn&&NAT&&typeof NAT.recTestCfg==='function'){try{NAT.recTestCfg(JSON.stringify(recCfg()))}catch(e){}}}
-  var RSET=[['recStart','recStartR','recStartT',10,function(v){return 'Start when a sound lasts: '+v.toFixed(1)+' s'}],
-    ['recPre','recPreR','recPreT',10,function(v){return 'Keep from before the sound: '+v.toFixed(1)+' s'}],
+  var RSET=[['recStart','recStartR','recStartT',20,function(v){return 'Start when a sound lasts: '+(+v.toFixed(2))+' s'}],
+    ['recPre','recPreR','recPreT',2,function(v){return 'Keep from before the sound: '+(+v.toFixed(1))+' s'}],
     ['recMin','recMinR','recMinT',1,function(v){return 'Record at least: '+v+' s after it starts'}],
     ['recTail','recTailR','recTailT',1,function(v){return 'Keep recording after the last sound: '+v+' s'}],
     ['recMax','recMaxR','recMaxT',1,function(v){return 'Longest clip: '+v+' s'}]];
@@ -3684,11 +3670,10 @@ main>p,main>h1{color:var(--textB)}
     var c=recCfg();
     S.recStart=c.start;S.recPre=c.pre;S.recMin=c.minRec;S.recTail=c.tail;S.recMax=c.max;
     RSET.forEach(function(r){var v=S[r[0]];$(r[1]).value=Math.round(v*r[3]);$(r[2]).textContent=r[4](v)});
-    $('recSumLine').textContent='Saves: '+RSENS[S.recSens-1]+'. Clips end '+S.recTail+' s after the last sound.';
   }
   RSET.forEach(function(r){$(r[1]).oninput=function(){S[r[0]]=(+this.value)/r[3];recSave()}});
   // ---- test screen: live loudness from the phone, same detector as the night recorder ----
-  var rtOn=false,rtTimer=null,rtEvN=0;
+  var rtOn=false,rtTimer=null,rtLoudAt=0;
   function rtX(db){return Math.max(0,Math.min(100,(db+80)/80*100))+'%'}
   function rtMsg(t,ask){$('rtMsg').textContent=t;$('rtAllow').classList.toggle('hidden',!ask)}
   function rtStop(){rtOn=false;clearInterval(rtTimer);rtTimer=null;try{if(NAT&&NAT.recTestStop)NAT.recTestStop()}catch(e){}}
@@ -3702,7 +3687,7 @@ main>p,main>h1{color:var(--textB)}
     if(r==='nomic'){rtMsg('The microphone is not allowed yet. Tap the button, then Allow.',true);return}
     if(r==='busy'){rtMsg('The test is off while tonight\'s listening runs.',false);return}
     if(r!=='ok'){rtMsg('The test could not start ('+r+').',false);return}
-    rtMsg('Listening. Quiet for 5 s first so it can measure the room.',false);rtOn=true;
+    rtMsg('Measuring the room...',false);rtOn=true;rtLoudAt=0;$('rtGreen').classList.add('hidden');
     rtTimer=setInterval(rtPoll,100);
   }
   function rtPoll(){
@@ -3711,23 +3696,16 @@ main>p,main>h1{color:var(--textB)}
     if(typeof o.lvl!=='number')return;
     $('rtFill').style.width=rtX(o.lvl);$('rtFill').style.background=o.rec?'#52d273':'#6c8cff';
     $('rtFloor').style.left=rtX(o.floor);$('rtTrig').style.left=rtX(o.trig);
-    $('rtLvl').textContent='Now '+Math.round(o.lvl)+' dB. Room '+Math.round(o.floor)+' dB. Starts at '+Math.round(o.trig)+' dB.';
-    $('rtState').textContent=!o.ready?'Measuring the room...':(o.rec?'Would be recording':'Quiet');
-    if(o.ready&&$('rtMsg').textContent.indexOf('Listening')===0)rtMsg('Ready. Make some noise.',false);
-    (o.ev||[]).forEach(function(e){
-      var d=document.createElement('div');d.className='q';var tt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
-      d.textContent=e.ok?(tt+'  Would save a '+e.len.toFixed(1)+' s clip (sound '+e.sound.toFixed(1)+' s, peak '+Math.round(e.peak)+' dB)'):(tt+'  Too short to keep (only '+e.sound.toFixed(1)+' s of sound)');
-      var L=$('rtEv');L.insertBefore(d,L.firstChild);while(L.children.length>8)L.removeChild(L.lastChild);
-    });
+    if(!o.ready)rtMsg('Measuring the room...',false);else if($('rtMsg').textContent.indexOf('Measuring')===0)rtMsg('',false);
+    var now=Date.now();if(o.ready&&(o.rec||o.lvl>o.trig))rtLoudAt=now;
+    $('rtGreen').classList.toggle('hidden',!(rtLoudAt&&now-rtLoudAt<2000));
   }
-  $('recTestBtn').onclick=function(){$('recTestOv').classList.remove('hidden');$('rtEv').innerHTML='';recSetPaint();rtStart()};
+  $('recTestBtn').onclick=function(){$('recTestOv').classList.remove('hidden');recSetPaint();rtStart()};
   $('rtAllow').onclick=function(){try{NAT.recAsk()}catch(e){}setTimeout(function(){recStatus(true);if(recSt.mic)rtStart();recPaint()},3000);setTimeout(function(){recStatus(true);if(!rtOn&&recSt.mic)rtStart();recPaint()},8000)};
   $('rtDone').onclick=rtClose;
-  $('rtClr').onclick=function(){$('rtEv').innerHTML=''};
   document.addEventListener('visibilitychange',function(){if(document.hidden&&rtOn)rtStop()});
-  $('recOn').onchange=function(){S.recOn=this.checked;if(S.recOn&&NAT&&typeof NAT.recAsk==='function'&&!recStatus(true).mic){try{NAT.recAsk()}catch(e){}setTimeout(recPaint,2500);setTimeout(recPaint,7000)}recSave()};
-  $('recSens').oninput=function(){S.recSens=+this.value;recSave()};
-  $('recAsk').onclick=function(){try{NAT.recAsk()}catch(e){}setTimeout(recPaint,2500);setTimeout(recPaint,7000)};
+  $('recOn').onchange=function(){S.recOn=this.checked;if(S.recOn&&NAT&&typeof NAT.recAsk==='function'&&!recStatus(true).mic){try{NAT.recAsk()}catch(e){}setTimeout(recPaint,2500);setTimeout(recPaint,7000);setTimeout(function(){if(window.permRepaint)window.permRepaint()},2500)}recSave()};
+  $('recSens').oninput=function(){S.recLvl=+this.value;recSave()};
   $('recBox').addEventListener('toggle',function(){if(this.open)recPaint()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)recPaint()});
   function recClick(e){
@@ -5074,15 +5052,16 @@ main>p,main>h1{color:var(--textB)}
     var CH=[['notif','Notifications on'],['full','Full-screen alarm allowed'],['exact','Exact alarms allowed'],['battery','Battery: Unrestricted'],['overlay','Appear on top allowed']];
     function st(){try{return JSON.parse(N.status())}catch(e){return {}}}
     // banner at the top: shows whenever a needed phone setting is off (an update can switch Full-screen off)
-    var BAD={notif:'Notifications are off',full:'Full-screen alarm is off',exact:'Exact alarms are off',battery:'Battery is not set to Unrestricted',overlay:'Appear on top is off (needed to reopen the app)'};
+    var BAD={mic:'Microphone is off (needed for Sleep sounds)',notif:'Notifications are off',full:'Full-screen alarm is off',exact:'Exact alarms are off',battery:'Battery is not set to Unrestricted',overlay:'Appear on top is off (needed to reopen the app)'};
+    var micTried=false;
     function paintBanner(){
-      var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');
+      var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');if(S.recOn&&o.mic===false)bad.unshift(['mic']);
       if(o.ver){var v=$('verLine');v.textContent='Lucid Alarms v'+o.ver;v.classList.remove('hidden')}
       $('permBanner').classList.toggle('hidden',!bad.length);L.innerHTML='';
       bad.forEach(function(c){var r=document.createElement('div');r.className='pRow';var sp=document.createElement('span');sp.textContent=BAD[c[0]];r.appendChild(sp);var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);r.appendChild(b);L.appendChild(r)});
     }
-    $('permList').addEventListener('click',function(e){var w=e.target.getAttribute&&e.target.getAttribute('data-nat');if(w)N.openSetting(w)});
-    paintBanner();setInterval(paintBanner,15000);
+    $('permList').addEventListener('click',function(e){var w=e.target.getAttribute&&e.target.getAttribute('data-nat');if(!w)return;if(w==='mic'){if(!micTried){micTried=true;try{N.recAsk()}catch(x){}setTimeout(paintBanner,3000)}else N.openSetting('app')}else N.openSetting(w)});
+    window.permRepaint=paintBanner;paintBanner();setInterval(paintBanner,15000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(paintBanner,300)});
     window.addEventListener('focus',function(){setTimeout(paintBanner,300)});
   })();
