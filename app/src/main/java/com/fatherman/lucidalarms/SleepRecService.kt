@@ -33,9 +33,6 @@ class SleepRecService : Service() {
         const val NID = 12
         const val RATE = 16000          // microphone rate; clips are saved at half of it (8000 Hz, mono, 16-bit)
         const val FRAME = 800           // 50 ms at 16000 Hz
-        const val PRE = 40              // 2 s kept from before the sound began
-        const val HANG = 60             // 3 s of quiet ends a clip
-        const val MAXF = 800            // 40 s longest clip
         const val MAX_NIGHT = 100       // most clips saved per session
         const val KEEP_DAYS = 14L
         const val MAX_BYTES = 400L * 1024 * 1024
@@ -45,20 +42,116 @@ class SleepRecService : Service() {
         @Volatile var quietUntil = 0L
         @Volatile var sens = 3
         @Volatile var from = 0L
+        // clip settings in 50 ms frames (the page sends seconds)
+        @Volatile var startFr = 2       // a sound must last this long to start a clip
+        @Volatile var minFr = 60        // a clip runs at least this long after it starts
+        @Volatile var tailFr = 60       // a clip ends this long after the last sound; a new sound inside it extends the clip
+        @Volatile var maxFr = 800       // longest clip
+        @Volatile var preFr = 40        // kept from before the sound began
         @Volatile private var stopFlag = false
 
         // called while a cue, catch sound or reminder plays, so those are not recorded as sleep sounds
         fun quiet(ms: Long) { val u = System.currentTimeMillis() + ms; if (u > quietUntil) quietUntil = u }
 
+        // loudness of one 50 ms frame, dB below full scale
+        fun frameLevel(raw: ShortArray): Double {
+            var sum = 0.0
+            for (i in 0 until FRAME) { val v = raw[i].toDouble(); sum += v * v }
+            return 20 * log10(maxOf(sqrt(sum / FRAME), 1.0) / 32768.0)
+        }
+
+        // ---- test screen: the same detector, nothing is saved ----
+        @Volatile private var testFlag = false
+        @Volatile private var testPollAt = 0L
+        @Volatile private var tLvl = -90.0
+        @Volatile private var tFloor = -70.0
+        @Volatile private var tTrig = -50.0
+        @Volatile private var tReady = false
+        @Volatile private var tRec = false
+        @Volatile private var tErr = ""
+        private val tEv = ArrayList<JSONObject>()
+
+        fun testStart(c: Context, cfg: String): String {
+            if (!micOk(c)) return "nomic"
+            if (running) return "busy"
+            try { applyCfg(JSONObject(cfg)) } catch (e: Exception) { }
+            if (testFlag) { testPollAt = System.currentTimeMillis(); return "ok" }
+            testFlag = true; testPollAt = System.currentTimeMillis(); tErr = ""; tReady = false; tRec = false
+            synchronized(tEv) { tEv.clear() }
+            Thread { try { testLoop() } catch (e: Throwable) { tErr = e.javaClass.simpleName } finally { testFlag = false; tRec = false } }.start()
+            return "ok"
+        }
+
+        fun testCfg(cfg: String) { try { applyCfg(JSONObject(cfg)) } catch (e: Exception) { } }
+
+        fun testStop() { testFlag = false }
+
+        fun testPoll(): String {
+            testPollAt = System.currentTimeMillis()
+            val o = JSONObject().put("on", testFlag).put("lvl", tLvl).put("floor", tFloor).put("trig", tTrig).put("ready", tReady).put("rec", tRec).put("err", tErr)
+            val a = JSONArray()
+            synchronized(tEv) { tEv.forEach { a.put(it) }; tEv.clear() }
+            return o.put("ev", a).toString()
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun testLoop() {
+            val minBuf = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val ar = AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, RATE * 2))
+            if (ar.state != AudioRecord.STATE_INITIALIZED) { tErr = "microphone busy"; try { ar.release() } catch (e: Exception) { }; return }
+            ar.startRecording()
+            val raw = ShortArray(FRAME)
+            val det = Detector()
+            val lv = ArrayDeque<Double>()
+            var peak = -100.0
+            try {
+                while (testFlag && System.currentTimeMillis() - testPollAt < 6000) {
+                    var got = 0
+                    while (got < FRAME && testFlag) {
+                        val k = ar.read(raw, got, FRAME - got)
+                        if (k <= 0) { tErr = "read " + k; testFlag = false; break }
+                        got += k
+                    }
+                    if (got < FRAME) break
+                    val lvl = frameLevel(raw)
+                    val wasIn = det.inClip
+                    if (wasIn) { if (lvl > peak) peak = lvl } else { lv.addLast(lvl); while (lv.size > preFr) lv.removeFirst() }
+                    val ev = det.step(lvl, false, true)
+                    tLvl = lvl; tFloor = det.floor; tTrig = det.trigger(); tReady = det.ready(); tRec = det.inClip
+                    if (ev == 1) { peak = -100.0; lv.forEach { if (it > peak) peak = it } }
+                    else if (ev == 2) {
+                        val o = JSONObject().put("len", det.keep() * 0.05).put("sound", det.active * 0.05).put("peak", Math.round(peak * 10) / 10.0).put("ok", det.active >= 4)
+                        synchronized(tEv) { tEv.add(o) }
+                        lv.clear()
+                    }
+                }
+            } finally {
+                try { ar.stop() } catch (e: Exception) { }
+                try { ar.release() } catch (e: Exception) { }
+            }
+        }
+
         fun micOk(c: Context): Boolean = Build.VERSION.SDK_INT < 23 || c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
         fun dir(c: Context): File = File(Store.dir(c).parentFile, "clips").apply { mkdirs() }
 
-        // the page's night plan carries rec: {on, sens, from}
+        private fun fr(r: JSONObject, k: String, def: Double, lo: Int, hi: Int): Int = Math.round(r.optDouble(k, def) / 0.05).toInt().coerceIn(lo, hi)
+
+        // sensitivity and clip settings from the page (night plan or test screen), in seconds
+        fun applyCfg(r: JSONObject) {
+            sens = r.optInt("sens", sens).coerceIn(1, 5)
+            startFr = fr(r, "start", 0.1, 1, 20)
+            minFr = fr(r, "minRec", 3.0, 0, 1200)
+            tailFr = fr(r, "tail", 3.0, 1, 1200)
+            maxFr = fr(r, "max", 40.0, 200, 2400)
+            preFr = maxOf(fr(r, "pre", 2.0, 10, 100), startFr + 2)
+        }
+
+        // the page's night plan carries rec: {on, sens, from, start, minRec, tail, max, pre}
         fun sync(c: Context, plan: JSONObject) {
             val r = plan.optJSONObject("rec")
             if (r != null && r.optBoolean("on", false)) {
-                sens = r.optInt("sens", 3).coerceIn(1, 5)
+                applyCfg(r)
                 from = r.optLong("from", 0L)
                 if (!running && micOk(c)) {
                     try {
@@ -111,6 +204,55 @@ class SleepRecService : Service() {
         }
     }
 
+    // the same detector runs the night recorder and the test screen
+    internal class Detector {
+        var floor = -70.0
+        var calib = 0
+        var loudRun = 0
+        var inClip = false
+        var n = 0
+        var n0 = 0
+        var lastLoud = 0
+        var active = 0
+        var preN = 0
+        var endMute = false
+        fun margin(): Double = doubleArrayOf(20.0, 16.0, 12.0, 9.0, 6.0)[SleepRecService.sens.coerceIn(1, 5) - 1]
+        fun absMin(): Double = doubleArrayOf(-35.0, -40.0, -45.0, -48.0, -52.0)[SleepRecService.sens.coerceIn(1, 5) - 1]
+        fun ready(): Boolean = calib >= 100
+        fun trigger(): Double = maxOf(floor + margin(), absMin())
+        // frames of the finished clip worth keeping
+        fun keep(): Int = if (endMute) minOf(n, lastLoud + 10) else minOf(n, lastLoud + SleepRecService.tailFr)
+        // 0 = nothing, 1 = a clip began (it already holds n frames), 2 = the clip ended
+        fun step(lvl: Double, muted: Boolean, canStart: Boolean): Int {
+            val margin = margin(); val absMin = absMin()
+            // background level: drops fast, rises slowly; the first 5 s only measure it
+            if (!inClip && !muted) {
+                if (calib < 100) { floor = if (calib == 0) lvl else floor * 0.9 + lvl * 0.1; calib++ }
+                else floor = if (lvl < floor) floor * 0.8 + lvl * 0.2 else floor + (lvl - floor) * 0.003
+            }
+            val loud = calib >= 100 && lvl > floor + margin && lvl > absMin
+            if (!inClip) {
+                preN = minOf(preN + 1, SleepRecService.preFr)
+                loudRun = if (!muted && loud) loudRun + 1 else 0
+                if (loudRun >= SleepRecService.startFr && canStart) {
+                    inClip = true; n = preN; n0 = n; lastLoud = n; active = loudRun; loudRun = 0
+                    return 1
+                }
+                return 0
+            }
+            n++
+            if (!muted && lvl > floor + margin * 0.6 && lvl > absMin - 3) { lastLoud = n; active++ }
+            val tooLong = n >= SleepRecService.maxFr
+            if (muted || tooLong || (n - lastLoud >= SleepRecService.tailFr && n - n0 >= SleepRecService.minFr)) {
+                endMute = muted
+                if (tooLong) floor = maxOf(floor, lvl - margin * 0.5)
+                inClip = false; preN = 0; loudRun = 0
+                return 2
+            }
+            return 0
+        }
+    }
+
     private class Fr(val s: ShortArray, val db: Int, val z: Int)
 
     private var wake: PowerManager.WakeLock? = null
@@ -159,12 +301,7 @@ class SleepRecService : Service() {
         val raw = ShortArray(FRAME)
         val pre = ArrayDeque<Fr>()
         val clip = ArrayList<Fr>()
-        var inClip = false
-        var loudRun = 0
-        var lastLoud = 0
-        var active = 0
-        var floor = -70.0
-        var calib = 0
+        val det = Detector()
         var clipStart = 0L
         var peak = -100.0
         try {
@@ -180,56 +317,35 @@ class SleepRecService : Service() {
                 if (AlarmService.ringing) quiet(4000)
                 val muted = now < quietUntil || now < from || Store.prefs(this).getBoolean("nAwake", false)
                 // loudness (dB below full scale) and a zero-crossing count on the 8000 Hz copy
-                var sum = 0.0
-                for (i in 0 until FRAME) { val v = raw[i].toDouble(); sum += v * v }
-                val lvl = 20 * log10(maxOf(sqrt(sum / FRAME), 1.0) / 32768.0)
+                val lvl = frameLevel(raw)
                 val d = ShortArray(FRAME / 2)
                 for (i in d.indices) d[i] = ((raw[2 * i].toInt() + raw[2 * i + 1].toInt()) / 2).toShort()
                 var zc = 0
                 for (i in 1 until d.size) if ((d[i] >= 0) != (d[i - 1] >= 0)) zc++
                 val fr = Fr(d, Math.round(lvl * 10).toInt(), Math.round(zc * 100.0 / d.size).toInt())
-                val si = sens.coerceIn(1, 5) - 1
-                val margin = doubleArrayOf(20.0, 16.0, 12.0, 9.0, 6.0)[si]
-                val absMin = doubleArrayOf(-35.0, -40.0, -45.0, -48.0, -52.0)[si]
-                // background level: drops fast, rises slowly; the first 5 s only measure it
-                if (!inClip && !muted) {
-                    if (calib < 100) { floor = if (calib == 0) lvl else floor * 0.9 + lvl * 0.1; calib++ }
-                    else floor = if (lvl < floor) floor * 0.8 + lvl * 0.2 else floor + (lvl - floor) * 0.003
-                }
-                val loud = calib >= 100 && lvl > floor + margin && lvl > absMin
-                if (!inClip) {
-                    pre.addLast(fr); while (pre.size > PRE) pre.removeFirst()
-                    if (!muted && loud) loudRun++ else loudRun = 0
-                    if (loudRun >= 2 && clips < MAX_NIGHT) {
-                        inClip = true; clip.clear(); clip.addAll(pre); clipStart = now - clip.size * 50L
-                        lastLoud = clip.size; active = loudRun; peak = -100.0
-                        clip.forEach { if (it.db / 10.0 > peak) peak = it.db / 10.0 }
-                        loudRun = 0
-                    }
-                } else {
-                    clip.add(fr)
-                    if (lvl > peak) peak = lvl
-                    if (!muted && lvl > floor + margin * 0.6 && lvl > absMin - 3) { lastLoud = clip.size; active++ }
-                    val quietFor = clip.size - lastLoud
-                    val tooLong = clip.size >= MAXF
-                    if (muted || quietFor >= HANG || tooLong) {
-                        save(clip, lastLoud, active, clipStart, peak, floor)
-                        if (tooLong) floor = maxOf(floor, lvl - margin * 0.5)
-                        inClip = false; clip.clear(); pre.clear(); loudRun = 0
-                    }
+                val wasIn = det.inClip
+                if (wasIn) { clip.add(fr); if (lvl > peak) peak = lvl }
+                else { pre.addLast(fr); while (pre.size > preFr) pre.removeFirst() }
+                val ev = det.step(lvl, muted, clips < MAX_NIGHT)
+                if (ev == 1) {
+                    clip.clear(); clip.addAll(pre); clipStart = now - clip.size * 50L
+                    peak = -100.0; clip.forEach { if (it.db / 10.0 > peak) peak = it.db / 10.0 }
+                } else if (ev == 2) {
+                    save(clip, det.keep(), det.active, clipStart, peak, det.floor)
+                    clip.clear(); pre.clear()
                 }
             }
-            if (inClip && clip.isNotEmpty()) save(clip, lastLoud, active, clipStart, peak, floor)
+            if (det.inClip && clip.isNotEmpty()) save(clip, minOf(clip.size, det.lastLoud + 10), det.active, clipStart, peak, det.floor)
         } finally {
             try { ar.stop() } catch (e: Exception) { }
             try { ar.release() } catch (e: Exception) { }
         }
     }
 
-    // keep up to 1 s after the last loud frame; clips with under 0.2 s of real sound are thrown away
-    private fun save(clip: List<Fr>, lastLoud: Int, active: Int, start: Long, peak: Double, floor: Double) {
+    // keepN frames are saved; clips with under 0.2 s of real sound are thrown away
+    private fun save(clip: List<Fr>, keepN: Int, active: Int, start: Long, peak: Double, floor: Double) {
         if (active < 4) return
-        val n = minOf(clip.size, lastLoud + 20)
+        val n = minOf(clip.size, keepN)
         val id = start.toString()
         val dir = dir(this)
         try {

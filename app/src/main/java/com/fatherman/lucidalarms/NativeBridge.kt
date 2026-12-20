@@ -128,7 +128,7 @@ class NativeBridge(private val act: Activity) {
                     testPlayer?.release()
                     testPlayer = android.media.MediaPlayer().apply {
                         setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                        setDataSource(f.absolutePath); prepare()
+                        setDataSource(f.absolutePath); prepare(); SleepRecService.quiet(this.duration + 3000L)
                         val g = (v * v).toFloat().coerceIn(0f, 1f); setVolume(g, g)
                         setOnCompletionListener { MediaVol.restore(act) }
                         MediaVol.max(act); start()
@@ -197,7 +197,7 @@ class NativeBridge(private val act: Activity) {
                 am.setStreamVolume(android.media.AudioManager.STREAM_ALARM, am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM), 0)
                 alarmTest = android.media.MediaPlayer().apply {
                     setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                    setDataSource(f.absolutePath); prepare()
+                    setDataSource(f.absolutePath); prepare(); SleepRecService.quiet(this.duration + 3000L)
                     setOnCompletionListener { endAlarmTest() }
                     start()
                 }
@@ -296,6 +296,19 @@ class NativeBridge(private val act: Activity) {
     @JavascriptInterface
     fun recList(): String = try { SleepRecService.list(act).toString() } catch (e: Exception) { "[]" }
 
+    // test screen: live loudness through the same detector, nothing saved
+    @JavascriptInterface
+    fun recTestStart(cfg: String): String = try { SleepRecService.testStart(act, cfg) } catch (e: Exception) { "error" }
+
+    @JavascriptInterface
+    fun recTestCfg(cfg: String) { SleepRecService.testCfg(cfg) }
+
+    @JavascriptInterface
+    fun recTestPoll(): String = try { SleepRecService.testPoll() } catch (e: Exception) { "{}" }
+
+    @JavascriptInterface
+    fun recTestStop() { SleepRecService.testStop() }
+
     // one clip's loudness numbers (per 50 ms) for labelling
     @JavascriptInterface
     fun recFrames(id: String): String = SleepRecService.frames(act, id)
@@ -310,7 +323,7 @@ class NativeBridge(private val act: Activity) {
                 clipPlayer?.release()
                 clipPlayer = android.media.MediaPlayer().apply {
                     setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                    setDataSource(f.absolutePath); prepare()
+                    setDataSource(f.absolutePath); prepare(); SleepRecService.quiet(this.duration + 3000L)
                     setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (clipPlayer === mp) clipPlayer = null }
                     start()
                 }

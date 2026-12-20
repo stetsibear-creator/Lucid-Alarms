@@ -10,6 +10,7 @@ import android.os.Looper
 object Beep {
     fun on(c: Context): Boolean = NightService.plan(c).optBoolean("test", false)
     fun play() {
+        SleepRecService.quiet(1500)
         try {
             val tg = ToneGenerator(AudioManager.STREAM_ALARM, 90)
             tg.startTone(ToneGenerator.TONE_PROP_BEEP, 250)

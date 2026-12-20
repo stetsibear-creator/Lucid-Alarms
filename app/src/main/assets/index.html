@@ -224,7 +224,7 @@ input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in s
 #relagRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#relagRow span:first-child{font-size:15px}#relagRow input,#lagRow input,#timerBox input,#regTimeRow input{flex:none}#relagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#relagRow .stepB{width:34px;min-width:34px;padding:6px 0}
 #lagPre{flex-wrap:nowrap;gap:5px;margin-top:10px}#lagPre input{width:48px;min-width:0;padding:8px 2px;text-align:center}#lagPre input.on{border-color:var(--accT);box-shadow:0 0 0 1px var(--accent)}
 #cuePractice{background:#22887d!important;box-shadow:none!important;margin-top:28px}
-#regCard,#cueCard,#catchCard{margin-top:-10px}#catchOv{position:fixed;inset:0;background:#000;z-index:9000;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:rgba(255,255,255,.28);font-size:16px;line-height:1.5}#catchOv.hidden{display:none}
+#regCard,#cueCard,#catchCard{margin-top:-10px}#recTestOv{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:18px}#recTestOv.hidden{display:none}#recTestOv .rtIn{display:flex;flex-direction:column;gap:16px;max-width:560px;margin:0 auto;padding-bottom:40px}#rtBar{position:relative;height:38px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}#rtFill{height:100%;width:0;background:#6c8cff}#rtFloor{position:absolute;top:0;bottom:0;width:2px;background:#8a93b8}#rtTrig{position:absolute;top:0;bottom:0;width:4px;background:#ff8a3d}#catchOv{position:fixed;inset:0;background:#000;z-index:9000;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:rgba(255,255,255,.28);font-size:16px;line-height:1.5}#catchOv.hidden{display:none}
 #cueOnlyWrap{display:flex;flex-direction:column;gap:2px;margin-top:-14px}
 #cueOnlyT{font-size:12px;color:#6fa8a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qS{min-width:0!important;padding:6px 9px!important;position:relative}.qS::after{content:'';position:absolute;top:-7px;bottom:-7px;left:-5px;right:-5px}
@@ -646,7 +646,8 @@ main>p,main>h1{color:var(--textB)}
       <details id="recBox"><summary id="recSum">Sleep sounds</summary><div class="cuein">
       <label class="chk"><input type="checkbox" id="recOn"><span>Save loud sounds while I sleep (talking, snoring)</span></label>
       
-      <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="5" step="1" aria-label="How loud a sound must be to be saved"></div>
+      <p class="note" id="recSumLine" style="margin:0"></p>
+      <button class="ghost small" id="recTestBtn" style="align-self:flex-start">Test sounds and settings</button>
       <p class="note" id="recMic" style="margin:0"></p>
       <button class="ghost small" id="recAsk" style="align-self:flex-start">Allow microphone</button>
       <div class="row" style="justify-content:space-between"><b class="csTitle" id="recHd">Saved clips</b></div>
@@ -705,6 +706,27 @@ main>p,main>h1{color:var(--textB)}
     <button id="pStop" class="ghost">End session</button>
   </section>
   <div id="catchOv" class="hidden" role="button" tabindex="0" aria-label="Tap once if you caught a dream image"><p>Say out loud what you were just seeing.<br>Tap once if you caught something.</p></div>
+  <div id="recTestOv" class="hidden" role="dialog" aria-label="Sleep sounds test and settings"><div class="rtIn">
+    <h2 style="margin:0">Sound test</h2>
+    <p class="note" style="margin:0">Make noises near the phone. The bar is how loud it is now. The orange line is where recording would start. Nothing is saved here.</p>
+    <p class="note" id="rtMsg" style="margin:0"></p>
+    <button class="ghost small hidden" id="rtAllow" style="align-self:flex-start">Allow microphone</button>
+    <div id="rtBar"><div id="rtFill"></div><div id="rtFloor"></div><div id="rtTrig"></div></div>
+    <div class="row" style="justify-content:space-between"><span class="note" id="rtLvl" style="margin:0"></span><b id="rtState"></b></div>
+    <p class="note" style="margin:0">0 dB is the loudest the microphone can hear, so quiet sounds are big negative numbers like -60.</p>
+    <b class="csTitle">What it would save</b>
+    <div id="rtEv" style="display:flex;flex-direction:column;gap:6px"></div>
+    <button class="ghost small" id="rtClr" style="align-self:flex-start">Clear list</button>
+    <b class="csTitle">Settings</b>
+    <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="5" step="1" aria-label="How loud a sound must be to be saved"></div>
+    <div class="cset"><div class="row"><span class="val" id="recStartT"></span></div><input id="recStartR" type="range" min="1" max="10" step="1" aria-label="Seconds a sound must last to start a clip"></div>
+    <div class="cset"><div class="row"><span class="val" id="recPreT"></span></div><input id="recPreR" type="range" min="5" max="50" step="5" aria-label="Seconds kept from before the sound"></div>
+    <div class="cset"><div class="row"><span class="val" id="recMinT"></span></div><input id="recMinR" type="range" min="0" max="30" step="1" aria-label="Fewest seconds a clip runs after it starts"></div>
+    <div class="cset"><div class="row"><span class="val" id="recTailT"></span></div><input id="recTailR" type="range" min="1" max="30" step="1" aria-label="Seconds to keep recording after the last sound"></div>
+    <p class="note" style="margin:0">If another sound comes inside that time, the clip keeps going and the time starts again from the newest sound.</p>
+    <div class="cset"><div class="row"><span class="val" id="recMaxT"></span></div><input id="recMaxR" type="range" min="10" max="120" step="5" aria-label="Longest clip in seconds"></div>
+    <button id="rtDone">Done</button>
+  </div></div>
   <section id="running" class="card hidden">
     <div id="awakeBox" class="hidden">
       <div id="awNotes"></div>
@@ -1222,7 +1244,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={recOn:false,recSens:3,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={recOn:false,recSens:3,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -3598,14 +3620,67 @@ main>p,main>h1{color:var(--textB)}
     if(!$('recOn'))return;
     if(S.recSens<1||S.recSens>5||isNaN(S.recSens))S.recSens=3;
     $('recOn').checked=!!S.recOn;$('recSum').textContent='Sleep sounds '+(S.recOn?'(on)':'(off)');
-    $('recSens').value=S.recSens;$('recSensT').textContent='Saves: '+RSENS[S.recSens-1];
+    $('recSens').value=S.recSens;$('recSensT').textContent='Saves: '+RSENS[S.recSens-1];recSetPaint();
     var t='',ask=false;
     if(!NAT||typeof NAT.recList!=='function')t='Works in the phone app only.';
     else{var st=recStatus(true);if(st.mic)t='Microphone allowed.';else{t='The microphone is not allowed yet. Tap the button, then Allow.';ask=true}}
     $('recMic').textContent=t;$('recAsk').classList.toggle('hidden',!ask);
     if($('recBox').open)recRender();
   }
-  function recSave(){touched=true;save();recPaint();if(typeof natPlan==='function')natPlan(false)}
+  function recSave(){touched=true;save();recPaint();if(typeof natPlan==='function')natPlan(false);recCfgPush()}
+  function recNum(v,d,lo,hi){v=+v;if(isNaN(v))v=d;return Math.max(lo,Math.min(hi,v))}
+  function recCfg(){return {sens:Math.max(1,Math.min(5,Math.round(+S.recSens||3))),start:recNum(S.recStart,.1,.1,1),minRec:recNum(S.recMin,3,0,30),tail:recNum(S.recTail,3,1,30),max:recNum(S.recMax,40,10,120),pre:recNum(S.recPre,2,.5,5)}}
+  function recCfgPush(){if(rtOn&&NAT&&typeof NAT.recTestCfg==='function'){try{NAT.recTestCfg(JSON.stringify(recCfg()))}catch(e){}}}
+  var RSET=[['recStart','recStartR','recStartT',10,function(v){return 'Start when a sound lasts: '+v.toFixed(1)+' s'}],
+    ['recPre','recPreR','recPreT',10,function(v){return 'Keep from before the sound: '+v.toFixed(1)+' s'}],
+    ['recMin','recMinR','recMinT',1,function(v){return 'Record at least: '+v+' s after it starts'}],
+    ['recTail','recTailR','recTailT',1,function(v){return 'Keep recording after the last sound: '+v+' s'}],
+    ['recMax','recMaxR','recMaxT',1,function(v){return 'Longest clip: '+v+' s'}]];
+  function recSetPaint(){
+    var c=recCfg();
+    S.recStart=c.start;S.recPre=c.pre;S.recMin=c.minRec;S.recTail=c.tail;S.recMax=c.max;
+    RSET.forEach(function(r){var v=S[r[0]];$(r[1]).value=Math.round(v*r[3]);$(r[2]).textContent=r[4](v)});
+    $('recSumLine').textContent='Saves: '+RSENS[S.recSens-1]+'. Clips end '+S.recTail+' s after the last sound.';
+  }
+  RSET.forEach(function(r){$(r[1]).oninput=function(){S[r[0]]=(+this.value)/r[3];recSave()}});
+  // ---- test screen: live loudness from the phone, same detector as the night recorder ----
+  var rtOn=false,rtTimer=null,rtEvN=0;
+  function rtX(db){return Math.max(0,Math.min(100,(db+80)/80*100))+'%'}
+  function rtMsg(t,ask){$('rtMsg').textContent=t;$('rtAllow').classList.toggle('hidden',!ask)}
+  function rtStop(){rtOn=false;clearInterval(rtTimer);rtTimer=null;try{if(NAT&&NAT.recTestStop)NAT.recTestStop()}catch(e){}}
+  function rtClose(){rtStop();$('recTestOv').classList.add('hidden')}
+  function rtStart(){
+    if(!NAT||typeof NAT.recTestStart!=='function'){rtMsg('The test works in the phone app only.',false);return}
+    var st=recStatus(true);
+    if(st.rec){rtMsg('The test is off while tonight\'s listening runs.',false);return}
+    if(!st.mic){rtMsg('The microphone is not allowed yet. Tap the button, then Allow.',true);return}
+    var r='';try{r=NAT.recTestStart(JSON.stringify(recCfg()))}catch(e){r='error'}
+    if(r==='nomic'){rtMsg('The microphone is not allowed yet. Tap the button, then Allow.',true);return}
+    if(r==='busy'){rtMsg('The test is off while tonight\'s listening runs.',false);return}
+    if(r!=='ok'){rtMsg('The test could not start ('+r+').',false);return}
+    rtMsg('Listening. Quiet for 5 s first so it can measure the room.',false);rtOn=true;
+    rtTimer=setInterval(rtPoll,100);
+  }
+  function rtPoll(){
+    var o;try{o=JSON.parse(NAT.recTestPoll()||'{}')}catch(e){return}
+    if(o.err){rtMsg('The test stopped ('+o.err+').',false);rtStop();return}
+    if(typeof o.lvl!=='number')return;
+    $('rtFill').style.width=rtX(o.lvl);$('rtFill').style.background=o.rec?'#52d273':'#6c8cff';
+    $('rtFloor').style.left=rtX(o.floor);$('rtTrig').style.left=rtX(o.trig);
+    $('rtLvl').textContent='Now '+Math.round(o.lvl)+' dB. Room '+Math.round(o.floor)+' dB. Starts at '+Math.round(o.trig)+' dB.';
+    $('rtState').textContent=!o.ready?'Measuring the room...':(o.rec?'Would be recording':'Quiet');
+    if(o.ready&&$('rtMsg').textContent.indexOf('Listening')===0)rtMsg('Ready. Make some noise.',false);
+    (o.ev||[]).forEach(function(e){
+      var d=document.createElement('div');d.className='q';var tt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
+      d.textContent=e.ok?(tt+'  Would save a '+e.len.toFixed(1)+' s clip (sound '+e.sound.toFixed(1)+' s, peak '+Math.round(e.peak)+' dB)'):(tt+'  Too short to keep (only '+e.sound.toFixed(1)+' s of sound)');
+      var L=$('rtEv');L.insertBefore(d,L.firstChild);while(L.children.length>8)L.removeChild(L.lastChild);
+    });
+  }
+  $('recTestBtn').onclick=function(){$('recTestOv').classList.remove('hidden');$('rtEv').innerHTML='';recSetPaint();rtStart()};
+  $('rtAllow').onclick=function(){try{NAT.recAsk()}catch(e){}setTimeout(function(){recStatus(true);if(recSt.mic)rtStart();recPaint()},3000);setTimeout(function(){recStatus(true);if(!rtOn&&recSt.mic)rtStart();recPaint()},8000)};
+  $('rtDone').onclick=rtClose;
+  $('rtClr').onclick=function(){$('rtEv').innerHTML=''};
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&rtOn)rtStop()});
   $('recOn').onchange=function(){S.recOn=this.checked;if(S.recOn&&NAT&&typeof NAT.recAsk==='function'&&!recStatus(true).mic){try{NAT.recAsk()}catch(e){}setTimeout(recPaint,2500);setTimeout(recPaint,7000)}recSave()};
   $('recSens').oninput=function(){S.recSens=+this.value;recSave()};
   $('recAsk').onclick=function(){try{NAT.recAsk()}catch(e){}setTimeout(recPaint,2500);setTimeout(recPaint,7000)};
@@ -4359,7 +4434,7 @@ main>p,main>h1{color:var(--textB)}
       catches:practicing?[]:catchAt.slice(),catchVol:Math.max(.01,Math.min(1,(+S.catchVol||25)/100)),catchOk:!!natCatchOk,train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb||s.tc}).map(function(s){return [s.start,s.end]}),
       cueOnly:(practicing&&CO&&natCueOk)?Math.max(15,S.cueOnlyGap||45):0,mix:natMix,cw:natCw,tw:natTw,
-      rec:{on:!!S.recOn&&!practicing,sens:Math.max(1,Math.min(5,Math.round(+S.recSens||3))),from:nightT0||0},remind:!!S.remOn&&natRemOk&&silentNight&&!practicing,rThr:MVTHR[Math.max(1,Math.min(10,Math.round(+S.remSens||4)))-1],rVol:Math.max(.01,Math.min(1,(+S.remVol||40)/100)),rGap:Math.max(1,Math.min(60,+S.remGap||5))};
+      rec:Object.assign({on:!!S.recOn&&!practicing,from:nightT0||0},recCfg()),remind:!!S.remOn&&natRemOk&&silentNight&&!practicing,rThr:MVTHR[Math.max(1,Math.min(10,Math.round(+S.remSens||4)))-1],rVol:Math.max(.01,Math.min(1,(+S.remVol||40)/100)),rGap:Math.max(1,Math.min(60,+S.remGap||5))};
     var j=JSON.stringify(p);if(!force&&j===natPlanSig)return;natPlanSig=j;
     var rs='';try{rs=NAT.nightPlan(j)}catch(e){rs='bridge'}if(rs!=='ok')natWarn('night:'+rs);
   }

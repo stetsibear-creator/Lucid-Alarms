@@ -462,6 +462,7 @@ class NightService : Service(), SensorEventListener {
                     setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                     setDataSource(f.absolutePath)
                     prepare()
+                    SleepRecService.quiet(this.duration + 3000L)
                     val v = cfg.optDouble("rVol", 0.4); val g = (v * v).toFloat().coerceIn(0f, 1f)
                     setVolume(g, g)
                     setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (remPlayer === mp) remPlayer = null; MediaVol.restore(this@NightService) }

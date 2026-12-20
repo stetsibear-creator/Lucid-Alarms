@@ -9,6 +9,7 @@ import android.os.Build
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val now = System.currentTimeMillis()
+        SleepRecService.quiet(5000)
         val due = Store.takeDue(context, now)
         if (due.isEmpty()) return
         // if more than one is due at once, ring the latest; the older ones are skipped
