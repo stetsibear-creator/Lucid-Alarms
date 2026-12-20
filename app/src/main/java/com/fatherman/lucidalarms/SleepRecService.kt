@@ -65,6 +65,7 @@ class SleepRecService : Service() {
         @Volatile private var tLvl = -90.0
         @Volatile private var tFloor = -70.0
         @Volatile private var tTrig = -50.0
+        @Volatile private var tLow = -53.0
         @Volatile private var tReady = false
         @Volatile private var tRec = false
         @Volatile private var tErr = ""
@@ -87,7 +88,7 @@ class SleepRecService : Service() {
 
         fun testPoll(): String {
             testPollAt = System.currentTimeMillis()
-            val o = JSONObject().put("on", testFlag).put("lvl", tLvl).put("floor", tFloor).put("trig", tTrig).put("ready", tReady).put("rec", tRec).put("err", tErr)
+            val o = JSONObject().put("on", testFlag).put("lvl", tLvl).put("floor", tFloor).put("trig", tTrig).put("low", tLow).put("ready", tReady).put("rec", tRec).put("err", tErr)
             val a = JSONArray()
             synchronized(tEv) { tEv.forEach { a.put(it) }; tEv.clear() }
             return o.put("ev", a).toString()
@@ -116,7 +117,7 @@ class SleepRecService : Service() {
                     val wasIn = det.inClip
                     if (wasIn) { if (lvl > peak) peak = lvl } else { lv.addLast(lvl); while (lv.size > preFr) lv.removeFirst() }
                     val ev = det.step(lvl, false, true)
-                    tLvl = lvl; tFloor = det.floor; tTrig = det.trigger(); tReady = det.ready(); tRec = det.inClip
+                    tLvl = lvl; tFloor = det.floor; tTrig = det.trigger(); tLow = det.low(); tReady = det.ready(); tRec = det.inClip
                     if (ev == 1) { peak = -100.0; lv.forEach { if (it > peak) peak = it } }
                     else if (ev == 2) {
                         val o = JSONObject().put("len", det.keep() * 0.05).put("sound", det.active * 0.05).put("peak", Math.round(peak * 10) / 10.0).put("ok", det.active >= 4)
@@ -223,15 +224,16 @@ class SleepRecService : Service() {
         var active = 0
         var preN = 0
         var endMute = false
-        var firstEnd = -1   // frame where the first sound ended (-1 while it goes on)
-        var bonus = 0       // frames added after a second hit: 10 s, once
-        var hitRun = 0
+        var deadline = 0    // the clip ends when it reaches this frame
+        var quietRun = 0
         fun margin(): Double = doubleArrayOf(28.0, 24.0, 20.0, 16.0, 13.0, 10.0, 8.0, 6.0, 4.0, 3.0)[SleepRecService.sens.coerceIn(1, 10) - 1]
         fun absMin(): Double = doubleArrayOf(-28.0, -31.0, -35.0, -40.0, -43.0, -47.0, -51.0, -55.0, -58.0, -62.0)[SleepRecService.sens.coerceIn(1, 10) - 1]
         fun ready(): Boolean = calib >= 100
         fun trigger(): Double = maxOf(floor + margin(), absMin())
+        // the lower line: once a clip runs, every sound that reaches it adds the chosen time
+        fun low(): Double = maxOf(floor + margin() * 0.6, absMin() - 3)
         // frames of the finished clip worth keeping
-        fun keep(): Int = if (endMute) minOf(n, lastLoud + 10) else minOf(n, lastLoud + SleepRecService.tailFr + bonus)
+        fun keep(): Int = if (endMute) minOf(n, lastLoud + 10) else n
         // 0 = nothing, 1 = a clip began (it already holds n frames), 2 = the clip ended
         fun step(lvl: Double, muted: Boolean, canStart: Boolean): Int {
             val margin = margin(); val absMin = absMin()
@@ -245,23 +247,23 @@ class SleepRecService : Service() {
                 preN = minOf(preN + 1, SleepRecService.preFr)
                 loudRun = if (!muted && loud) loudRun + 1 else 0
                 if (loudRun >= SleepRecService.startFr && canStart) {
-                    inClip = true; n = preN; n0 = n; lastLoud = n; active = loudRun; loudRun = 0; firstEnd = -1; bonus = 0; hitRun = 0
+                    inClip = true; n = preN; n0 = n; lastLoud = n; active = loudRun; loudRun = 0; deadline = n + SleepRecService.tailFr; quietRun = 0
                     return 1
                 }
                 return 0
             }
             n++
-            val keepLvl = !muted && lvl > floor + margin * 0.6 && lvl > absMin - 3
-            if (keepLvl) active++
-            if (firstEnd < 0) {
-                if (keepLvl) lastLoud = n else if (n - lastLoud >= 10) firstEnd = lastLoud
-            } else {
-                // a second sound that would start a clip adds 10 s, once; more sounds add nothing
-                hitRun = if (!muted && loud) hitRun + 1 else 0
-                if (hitRun >= SleepRecService.startFr && bonus == 0) bonus = 200
-            }
+            val keepLvl = !muted && lvl > low()
+            if (keepLvl) {
+                active++
+                // a new hit (after at least 0.5 s below the lower line) adds the chosen time to the end
+                if (quietRun >= 10) deadline += SleepRecService.tailFr
+                // a sound that goes on is never cut off
+                if (deadline < n + SleepRecService.tailFr) deadline = n + SleepRecService.tailFr
+                lastLoud = n; quietRun = 0
+            } else quietRun++
             val tooLong = n >= SleepRecService.maxFr
-            if (muted || tooLong || n - lastLoud >= SleepRecService.tailFr + bonus) {
+            if (muted || tooLong || n >= deadline) {
                 endMute = muted
                 if (tooLong) floor = maxOf(floor, lvl - margin * 0.5)
                 inClip = false; preN = 0; loudRun = 0

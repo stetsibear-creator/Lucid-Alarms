@@ -224,7 +224,7 @@ input[type=range].drag::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in s
 #relagRow{flex-wrap:nowrap!important;gap:5px;white-space:nowrap}#relagRow span:first-child{font-size:15px}#relagRow input,#lagRow input,#timerBox input,#regTimeRow input{flex:none}#relagRow input{width:52px;min-width:0;padding:8px 2px;text-align:center}#relagRow .stepB{width:34px;min-width:34px;padding:6px 0}
 #lagPre{flex-wrap:nowrap;gap:5px;margin-top:10px}#lagPre input{width:48px;min-width:0;padding:8px 2px;text-align:center}#lagPre input.on{border-color:var(--accT);box-shadow:0 0 0 1px var(--accent)}
 #cuePractice{background:#22887d!important;box-shadow:none!important;margin-top:28px}
-#regCard,#cueCard,#catchCard{margin-top:-10px}#recTestOv{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:18px}#recTestOv.hidden{display:none}#recTestOv .rtIn{display:flex;flex-direction:column;gap:16px;max-width:560px;margin:0 auto;padding-bottom:40px}#rtBar{position:relative;height:38px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}#rtFill{height:100%;width:0;background:#6c8cff}#rtFloor{position:absolute;top:0;bottom:0;width:2px;background:#8a93b8}#rtTrig{position:absolute;top:0;bottom:0;width:4px;background:#ff8a3d}#catchOv{position:fixed;inset:0;background:#000;z-index:9000;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:rgba(255,255,255,.28);font-size:16px;line-height:1.5}#catchOv.hidden{display:none}
+#regCard,#cueCard,#catchCard{margin-top:-10px}#recTestOv{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:18px}#recTestOv.hidden{display:none}#recTestOv .rtIn{display:flex;flex-direction:column;gap:16px;max-width:560px;margin:0 auto;padding-bottom:40px}#rtBar{position:relative;height:38px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}#rtFill{height:100%;width:0;background:#6c8cff}#rtFloor{position:absolute;top:0;bottom:0;width:2px;background:#8a93b8}#rtTrig{position:absolute;top:0;bottom:0;width:4px;background:#ff8a3d}#rtLow{position:absolute;top:0;bottom:0;width:2px;background:#ffd166;opacity:.85}#catchOv{position:fixed;inset:0;background:#000;z-index:9000;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:rgba(255,255,255,.28);font-size:16px;line-height:1.5}#catchOv.hidden{display:none}
 #cueOnlyWrap{display:flex;flex-direction:column;gap:2px;margin-top:-14px}
 #cueOnlyT{font-size:12px;color:#6fa8a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qS{min-width:0!important;padding:6px 9px!important;position:relative}.qS::after{content:'';position:absolute;top:-7px;bottom:-7px;left:-5px;right:-5px}
@@ -659,7 +659,7 @@ main>p,main>h1{color:var(--textB)}
     <div class="cset"><div class="row"><span class="val" id="recStartT"></span></div><input id="recStartR" type="range" min="1" max="60" step="1" aria-label="Seconds a sound must last to start a clip"></div>
     <div class="cset"><div class="row"><span class="val" id="recPreT"></span></div><input id="recPreR" type="range" min="1" max="20" step="1" aria-label="Seconds kept from before the sound"></div>
     <div class="cset"><div class="row"><span class="val" id="recTailT"></span></div><input id="recTailR" type="range" min="1" max="60" step="1" aria-label="Seconds to keep recording after the last sound"></div>
-    <p class="note" style="margin:0">A second loud sound while recording adds 10 s, once.</p>
+    <p class="note" style="margin:0">Once recording, every sound that passes the lower line adds this much time, up to the longest clip.</p>
     <div class="cset"><div class="row"><span class="val" id="recMaxT"></span></div><input id="recMaxR" type="range" min="5" max="300" step="5" aria-label="Longest clip in seconds"></div>
       <p class="note defStat" id="stRec"></p>
       <div class="row defRow"><button class="ghost small" id="recSaveDef">Save as default</button><button class="ghost small" id="recResetDef">Load default</button><button class="ghost small" id="revRec">Revert</button></div>
@@ -719,10 +719,10 @@ main>p,main>h1{color:var(--textB)}
   <div id="catchOv" class="hidden" role="button" tabindex="0" aria-label="Tap once if you caught a dream image"><p>Say out loud what you were just seeing.<br>Tap once if you caught something.</p></div>
   <div id="recTestOv" class="hidden" role="dialog" aria-label="Sleep sounds sensitivity test"><div class="rtIn">
     <h2 style="margin:0">Sound test</h2>
-    <p class="note" style="margin:0">Make noises near the phone. Recording starts at the orange line.</p>
+    <p class="note" style="margin:0">Make noises near the phone. Recording starts at the orange line. Once recording, the yellow line (lower) keeps adding time.</p>
     <p class="note" id="rtMsg" style="margin:0"></p>
     <button class="ghost small hidden" id="rtAllow" style="align-self:flex-start">Allow microphone</button>
-    <div id="rtBar"><div id="rtFill"></div><div id="rtFloor"></div><div id="rtTrig"></div></div>
+    <div id="rtBar"><div id="rtFill"></div><div id="rtFloor"></div><div id="rtLow"></div><div id="rtTrig"></div></div>
     <p id="rtGreen" class="hidden" style="margin:0;color:#52d273;font-weight:700">Would be recording now</p>
     <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="10" step="1" aria-label="How loud a sound must be to be saved"></div>
     <p class="note" style="margin:0">1 = only the loudest sounds are saved. 10 = every little sound is saved. Changes save when you tap Done.</p>
@@ -3710,7 +3710,7 @@ main>p,main>h1{color:var(--textB)}
     if(o.err){rtMsg('The test stopped ('+o.err+').',false);rtStop();return}
     if(typeof o.lvl!=='number')return;
     $('rtFill').style.width=rtX(o.lvl);$('rtFill').style.background=o.rec?'#52d273':'#6c8cff';
-    $('rtFloor').style.left=rtX(o.floor);$('rtTrig').style.left=rtX(o.trig);
+    $('rtFloor').style.left=rtX(o.floor);$('rtTrig').style.left=rtX(o.trig);if(typeof o.low==='number')$('rtLow').style.left=rtX(o.low);
     if(!o.ready)rtMsg('Measuring the room...',false);else if($('rtMsg').textContent.indexOf('Measuring')===0)rtMsg('',false);
     var now=Date.now();if(o.ready&&(o.rec||o.lvl>o.trig))rtLoudAt=now;
     $('rtGreen').classList.toggle('hidden',!(rtLoudAt&&now-rtLoudAt<2000));
