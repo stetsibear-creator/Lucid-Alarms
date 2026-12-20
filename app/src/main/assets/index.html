@@ -2413,6 +2413,7 @@ main>p,main>h1{color:var(--textB)}
   function line(r){
     var t=tm(r.target)+' - '+(r.a.reg?'WBTB alarm: ':'')+(r.nm||dispName(byId(r.a.sound)))+(r.a.vol?' ('+r.a.vol+'% volume)':'');
     if(r.state==='skipped')t+=r.held?' - skipped: the WBTB alarm was still ringing at '+tm(r.skipAt):r.shake?' - skipped: silent after movement ('+tm(r.skipAt)+')':r.skipWhy==='off'?' - skipped: the phone was off or restarting then':r.skipWhy==='late'?' - skipped: another alarm was due at the same moment':' - skipped: you tapped I\u2019m awake at '+tm(r.skipAt);
+    else if(r.state==='missed'&&r.unans)t+=' - MISSED: rang '+mins(r.missedBy)+' and you did not tap I\u2019m awake and ready, so it stopped and the night went on';
     else if(r.state==='missed')t+=r.closed?' - the app was closed at this time, and the phone sent no record of it':' - MISSED: the phone paused this page, and it only woke '+mins(r.missedBy)+' after this alarm';
     else if(r.rang){var late=Math.round((r.rang-r.target)/1000);t+=' - rang '+tm(r.rang)+(late>1?' ('+late+' s late)':' (on time)')+(r.cut?', then cut off by the next alarm':'')}
     else if(r.state==='removed')t+=' - you removed it at '+tm(r.removedAt);
@@ -4628,6 +4629,7 @@ main>p,main>h1{color:var(--textB)}
       }else if(e.ev==='end'){
         if(r.state!=='ring')return;
         r.state='done';if(e.how==='cut')r.cut=true;
+        if(r.a.reg&&e.how==='unanswered'){r.state='missed';r.unans=true;r.missedBy=Math.max(0,e.t-(r.rang||r.started||e.t))}
         if(r.a.reg&&e.how==='turnoff')startAwake(e.t);
       }else if(e.ev==='skip'){
         if(r.state==='wait'){r.state='skipped';r.skipAt=e.t;r.skipWhy=e.how;if(e.how==='held')r.held=true;if(e.how==='shake')r.shake=true}

@@ -31,6 +31,7 @@ class AlarmService : Service() {
         const val ACTION_MUTE = "com.fatherman.lucidalarms.MUTE"
         const val CH = "ring_alarm"
         const val NID = 7
+        const val WBTB_GIVEUP_MS = 12 * 60 * 1000L
         var ringScreen: WeakReference<RingActivity>? = null
         @Volatile var ringing = false
         @Volatile var curId: String? = null
@@ -174,8 +175,10 @@ class AlarmService : Service() {
         } catch (e: Exception) { }
         started = System.currentTimeMillis(); startedAt = started; mutedUntil = 0L
         h.post(fadeStep)
-        // DEILD and test never ring longer than 10 min; WBTB rings until it is turned off
+        // DEILD and test never ring longer than 10 min; WBTB rings until it is turned off,
+        // or stops after 12 min without "I'm awake and ready" and counts as missed (the night goes on)
         if (!wbtb) h.postDelayed({ stopAll("done") }, 10 * 60 * 1000L)
+        else { val s0 = startedAt; h.postDelayed({ if (ringing && curKind == "wbtb" && startedAt == s0) stopAll("unanswered") }, WBTB_GIVEUP_MS) }
     }
 
     private val fadeStep = object : Runnable {
