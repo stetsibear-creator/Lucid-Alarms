@@ -267,7 +267,12 @@ class NightService : Service(), SensorEventListener {
             if (at <= lastTrainAt || at > now) continue
             lastTrainAt = at
             if (now - at > 20000 || ring || awake || cueOff) continue
-            play(vol, "train")
+            // practice cues rise from the quiet handle (first cue) to the loud handle (last cue)
+            val first = tr.getLong(0)
+            val span = tr.getLong(tr.length() - 1) - first
+            val fr = if (span > 0) ((at - first).toDouble() / span).coerceIn(0.0, 1.0) else 0.0
+            val r0 = p.optDouble("ramp0", .6)
+            play(minOf(1.0, vol * (r0 + (1 - r0) * fr)), "train")
         }
         // extra single cues
         val ex = p.optJSONArray("extra") ?: JSONArray()
