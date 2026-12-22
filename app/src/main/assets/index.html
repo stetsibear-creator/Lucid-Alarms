@@ -2367,7 +2367,7 @@ main>p,main>h1{color:var(--textB)}
     var bx=$('nightVol');if(!bx)return;bx.classList.toggle('hidden',!S.cueOn||cueOffTonight);
     var hi=cv(),lo=cvLo(),sh=cueSet||S.cueVol,sl=cueSetLo||S.cueVolLo;
     var rng=function(a,b){return a===b?b+'%':a+'% to '+b+'%'},at=function(v){return 'calc(14px + (100% - 28px) * '+((v-1)/99)+')'};
-    if(!$('nvDual').querySelector('input.drag')){$('nvRange').value=hi;$('nvLo').value=lo}
+    [['nvRange',hi],['nvLo',lo]].forEach(function(x){var el=$(x[0]);if(!el.classList.contains('drag'))el.value=x[1]});
     $('nvNow').textContent=rng(lo,hi);$('nvSet').textContent=rng(sl,sh);
     var f=$('nvFill');f.style.left=((lo-1)/99*100)+'%';f.style.width=((hi-lo)/99*100)+'%';
     $('nvTick').style.left=at(sh);$('nvTickLo').style.left=at(sl);
