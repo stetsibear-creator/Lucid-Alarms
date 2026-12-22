@@ -73,7 +73,7 @@ button.star[aria-pressed=true]{color:#ffd166}
 #howCard{padding:12px 16px}
 details.src>summary,details.why>summary{font-size:11px;font-weight:400;color:var(--muted);cursor:pointer}
 details.src p,details.why p{font-size:11px;line-height:1.4;margin-top:6px}
-details.src{margin-top:2px}
+details.src{margin-top:2px}details.nts{align-self:flex-start;margin:0}details.nts>summary{padding:3px 8px 3px 0}details.nts p{margin:4px 0 0!important}
 a.ext{color:inherit;text-decoration:underline dotted}
 #endNotes,#endAwake{position:fixed;inset:0;z-index:250;background:var(--bg);overflow-x:hidden;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
 #endNotes .enIn{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto;height:100%;min-height:560px;text-align:center}
@@ -428,7 +428,7 @@ main>p,main>h1{color:var(--textB)}
       <p class="note">Every time you hear it, do a reality check. The same teal sounds can play in your dream cues at night, so the habit carries into dreams. It uses the teal sounds in the Dream cue sound list (all 4 built-in ones if you picked none), in the shares you set there. Phone app only.</p>
       <div class="cset"><b class="note">Active hours, every day</b><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">From</span><input type="time" id="dcStart" aria-label="Daytime cues start at"></div><div class="row" style="gap:8px;align-items:center"><span class="note" style="width:52px;flex:none">Until</span><input type="time" id="dcEnd" aria-label="Daytime cues stop at"></div></div>
       <div class="cset"><div class="row"><span class="val" id="dcGapT"></span></div><div class="note">Shortest gap</div><input id="dcLo" type="range" min="1" max="240" step="1" aria-label="Shortest minutes between daytime cues"><div class="note">Longest gap</div><input id="dcHi" type="range" min="1" max="240" step="1" aria-label="Longest minutes between daytime cues"></div>
-      <p class="note" id="dcSndT" style="margin:0"></p>
+      <details class="src nts"><summary>Notes</summary><p class="note" id="dcSndT" style="margin:0"></p></details>
       <div class="cset"><div class="row"><span class="val" id="dcVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="dcHear" style="flex:none">Hear it</button><input id="dcVol" type="range" min="1" max="100" step="1" aria-label="Daytime cue volume" style="flex:1;min-width:0;width:auto"></div></div>
       <div class="cset"><b class="note">Quiet times: no cue on these days and hours</b><div id="dcQ" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div><button class="ghost small" id="dcQAdd" style="margin-top:6px">Add a quiet time</button><p class="note" style="margin:6px 0 0">Same start and end = the whole day. Ends after midnight (like 22:00 to 06:00) works too.</p></div>
       <p class="note" id="dcStat"></p>
@@ -469,7 +469,7 @@ main>p,main>h1{color:var(--textB)}
       <p class="note" id="holdCueNote" style="margin:0"></p>
       <div class="cset hidden"><div class="row"><span class="val" id="deildMoveT"></span></div><input id="deildMove" type="range" min="0" max="30" step="1" aria-label="Minutes DEILD alarms stay quiet after the phone moves"></div>
       <div class="hidden"><div class="row"><span class="val" id="awAlT"></span></div><input id="awAl" type="range" min="0" max="180" step="1" data-snap="5" aria-label="Minutes to skip alarms after I am awake"></div>
-      <p class="note" id="volNote">Set your phone’s volume to the highest, then set the loudness here.</p>
+      <details class="src nts"><summary>Notes</summary><p class="note" id="volNote">Set your phone’s volume to the highest, then set the loudness here.</p></details>
       <p class="note defStat" id="stDeild"></p>
       <div class="row defRow"><button class="ghost small" id="saveDef">Save as default</button><button class="ghost small" id="resetDef">Load default</button><button class="ghost small" id="revDef">Revert</button></div>
       </div></details>
@@ -586,20 +586,20 @@ main>p,main>h1{color:var(--textB)}
         <div class="row"><span class="val" id="cueDurT"></span></div>
         <input id="cueDur" class="hidden" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Minutes of cueing after it starts">
         <div class="dual" id="cueDurDual"><div class="dTrack"><div class="dFill" id="cueDurFill"></div></div><input id="cueDurLo" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Cue length early in the night"><input id="cueDurHi" type="range" min="1" max="120" step="1" data-snap="5" aria-label="Cue length late in the night"></div>
-        <p class="note" style="margin:0">Left end: early in the night (1 h 30 asleep). Right end: late (7 h 30 asleep). In between it grows evenly. Used for every cue window: after DEILD alarms, after WBTB, and set-time cues.</p>
+        <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Left end: early in the night (1 h 30 asleep). Right end: late (7 h 30 asleep). In between it grows evenly. Used for every cue window: after DEILD alarms, after WBTB, and set-time cues.</p></details>
         <div class="chips"><button class="chip" data-set="cueDur" data-v="60">Best: 60 min</button><button class="chip" data-set="cueDur" data-v="40">40 min</button><button class="chip" data-set="cueDur" data-v="90">90 min</button></div>
       </div>
       <div class="cset">
         <div class="row"><span class="val" id="cueGapT"></span></div>
         <div id="cueGapWrap" style="position:relative;padding-top:20px"><b id="cueGapMid" style="position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;pointer-events:none"></b><div class="dual" id="cueGapDual"><div class="dTrack"><div class="dFill" id="cueGapFill"></div></div><input id="cueGapLo" type="range" min="0" max="100" step="1" aria-label="Shortest gap between night cues"><input id="cueGapHi" type="range" min="0" max="100" step="1" aria-label="Longest gap between night cues"></div></div>
-        <p class="note">Left handle: the shortest gap. Right handle: the longest. Each gap is picked at random between them, so the cues are never evenly spaced and are hard to predict.</p>
+        <details class="src nts"><summary>Notes</summary><p class="note">Left handle: the shortest gap. Right handle: the longest. Each gap is picked at random between them, so the cues are never evenly spaced and are hard to predict.</p></details>
       </div>
       <div class="cset">
         <div class="row"><span class="val" id="cueVolT"></span></div>
         <div class="dual" id="cueVolDual"><div class="dTrack"><div class="dFill" id="cueVolFill"></div></div><input id="cueVolLo" type="range" min="1" max="100" step="1" aria-label="Quietest cue volume"><input id="cueVol" type="range" min="1" max="100" step="1" aria-label="Loudest cue volume"></div>
-        <p class="note" style="margin:0">Left handle: the quiet start of each cue session. Right handle: the loud end it rises to. Move either one.</p>
+        <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Left handle: the quiet start of each cue session. Right handle: the loud end it rises to. Move either one.</p>
         <p class="note" style="margin:0">Bluetooth or wired headphones: the app leaves the phone's media volume where you set it, and these % are a share of it (set it with the volume buttons before sleep). On the phone speaker the app turns media volume to max during each cue.</p>
-        <p class="note" style="margin:0">My suggestion (a guess; no study compares cue volumes): put the right handle just under the level that wakes you, and the left handle at the quietest level you can still hear awake with the phone face down. The home study picked a volume heard at the pillow that did not wake people.</p>
+        <p class="note" style="margin:0">My suggestion (a guess; no study compares cue volumes): put the right handle just under the level that wakes you, and the left handle at the quietest level you can still hear awake with the phone face down. The home study picked a volume heard at the pillow that did not wake people.</p></details>
       </div>
       </div>
       <div class="cset hidden">
@@ -640,7 +640,7 @@ main>p,main>h1{color:var(--textB)}
       <div class="cset"><div class="row"><span class="val">Prompt sound</span></div><select id="catchSnd" aria-label="Catch prompt sound"></select><p class="note" style="margin:0">To use your own clip, add it in Dream cue, Cue sounds ("Add my own cue", then Edit to trim it). It does not have to be ticked there.</p></div>
       <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="catchHear" style="flex:none">Hear it</button><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="Catch volume" style="flex:1;min-width:0;width:auto"></div></div>
       <label class="chk"><input type="checkbox" id="catchWb"><span>Also when I go back to sleep after WBTB</span></label>
-      <p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p>
+      <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p></details>
       <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this card does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
       </div></details>
     </section>
@@ -668,13 +668,13 @@ main>p,main>h1{color:var(--textB)}
     <div class="cset"><div class="row"><span class="val" id="recStartT"></span></div><input id="recStartR" type="range" min="1" max="60" step="1" aria-label="Seconds a sound must last to start a clip"></div>
     <div class="cset"><div class="row"><span class="val" id="recPreT"></span></div><input id="recPreR" type="range" min="1" max="20" step="1" aria-label="Seconds kept from before the sound"></div>
     <div class="cset"><div class="row"><span class="val" id="recTailT"></span></div><input id="recTailR" type="range" min="1" max="60" step="1" aria-label="Seconds to keep recording after the last sound"></div>
-    <p class="note" style="margin:0">Once recording, every sound that passes the lower line adds this much time, up to the longest clip.</p>
+    <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Once recording, every sound that passes the lower line adds this much time, up to the longest clip.</p></details>
     <div class="cset"><div class="row"><span class="val" id="recMaxT"></span></div><input id="recMaxR" type="range" min="5" max="300" step="5" aria-label="Longest clip in seconds"></div>
       <p class="note defStat" id="stRec"></p>
       <div class="row defRow"><button class="ghost small" id="recSaveDef">Save as default</button><button class="ghost small" id="recResetDef">Load default</button><button class="ghost small" id="revRec">Revert</button></div>
       <button class="ghost small" id="recDelAll" style="align-self:flex-start">Delete all unlocked clips</button>
       </div></details>
-      <div class="cset" id="reopenBox"><div class="row"><span class="val" id="rsT"></span></div><input id="rsRange" type="range" min="0" max="36" step="1" aria-label="Seconds before the app reopens itself"><p class="note">While your alarms run, if you go to another app, this app reopens itself after this many seconds. Not saved in loadouts.</p></div>
+      <div class="cset" id="reopenBox"><div class="row"><span class="val" id="rsT"></span></div><input id="rsRange" type="range" min="0" max="36" step="1" aria-label="Seconds before the app reopens itself"><details class="src nts"><summary>Notes</summary><p class="note">While your alarms run, if you go to another app, this app reopens itself after this many seconds. Not saved in loadouts.</p></details></div>
       </div></details>
     </section>
     <section class="card" id="alarmsCard">
@@ -734,9 +734,9 @@ main>p,main>h1{color:var(--textB)}
     <div id="rtBar"><div id="rtFill"></div><div id="rtFloor"></div><div id="rtLow"></div><div id="rtTrig"></div></div>
     <p id="rtGreen" class="hidden" style="margin:0;color:#52d273;font-weight:700">Would be recording now</p>
     <div class="cset"><div class="row"><span class="val" id="recSensT"></span></div><input id="recSens" type="range" min="1" max="10" step="1" aria-label="How loud a sound must be to be saved"></div>
-    <p class="note" style="margin:0">Orange line. 1 = only the loudest sounds start a clip. 10 = every little sound starts one. Changes save when you tap Done.</p>
+    <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Orange line. 1 = only the loudest sounds start a clip. 10 = every little sound starts one. Changes save when you tap Done.</p></details>
     <div class="cset"><div class="row"><span class="val" id="recKeepT"></span></div><input id="recKeep" type="range" min="1" max="10" step="1" aria-label="How quiet a sound can be and still keep a clip going"></div>
-    <p class="note" style="margin:0">Yellow line. 1 = only loud sounds keep a clip going. 10 = every little sound keeps it going.</p>
+    <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Yellow line. 1 = only loud sounds keep a clip going. 10 = every little sound keeps it going.</p></details>
     <button id="rtDone">Done</button>
   </div></div>
   <section id="running" class="card hidden">
@@ -787,7 +787,7 @@ main>p,main>h1{color:var(--textB)}
       <div id="nightVol" class="hidden" style="margin:14px 0 4px">
         <div class="row" style="justify-content:space-between"><b class="csTitle">Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
         <div style="position:relative"><div class="dual" id="nvDual"><div class="dTrack"><div class="dFill" id="nvFill"></div></div><input id="nvLo" type="range" min="1" max="100" step="1" aria-label="Quietest cue volume tonight"><input id="nvRange" type="range" min="1" max="100" step="1" aria-label="Loudest cue volume tonight"></div><div id="nvTickLo" class="nvTk" aria-hidden="true"></div><div id="nvTick" class="nvTk" aria-hidden="true"></div></div>
-        <p class="note" style="margin-top:6px">Marks = set when you started the alarms: <b id="nvSet">18% to 30%</b>. <button id="nvBack" class="ghost small hidden" style="margin-left:6px">Back to it</button></p>
+        <p class="note" style="margin-top:6px">Set at start: <b id="nvSet">18% to 30%</b>. <button id="nvBack" class="ghost small hidden" style="margin-left:6px">Back to it</button></p>
       </div>
       <div id="silBox" class="hidden" >
         <div class="row" style="justify-content:space-between"><b id="silT" class="csTitle">Not silent</b><span class="note" id="silMax"></span></div>
@@ -797,7 +797,7 @@ main>p,main>h1{color:var(--textB)}
       <div id="remBox" class="hidden">
         <b class="csTitle" id="remGapT">Reminder cooldown</b>
         <input id="remGapNight" type="range" min="1" max="60" step="1" aria-label="Minutes between notes reminders">
-        <p class="note" style="margin-top:6px">Least time between two reminders after you move.</p>
+        <details class="src nts"><summary>Notes</summary><p class="note" style="margin-top:6px">Least time between two reminders after you move.</p></details>
       </div>
       <div id="notesHome"></div><div id="notesBlk" style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
         <label for="notes" class="note">Notes</label>
