@@ -346,6 +346,7 @@ main>p,main>h1{color:var(--textB)}
     <h2>Cut your cue</h2>
     <p id="trimInfo"></p>
     <canvas id="trimWave" width="680" height="150" aria-hidden="true"></canvas>
+    <p class="val" id="trimNow" style="margin:-6px 0 0;min-height:1.3em;text-align:center"></p>
     <div class="cset"><div class="row" style="justify-content:space-between;align-items:center"><span class="val" id="trimST"></span><span><button class="ghost small trimN" data-tn="s,-0.1" aria-label="Start 0.1 s earlier">&#9664;</button> <button class="ghost small trimN" data-tn="s,0.1" aria-label="Start 0.1 s later">&#9654;</button></span></div><input id="trimS" type="range" min="0" max="10" step="0.1" aria-label="Where the cue starts"></div>
     <div class="cset"><div class="row" style="justify-content:space-between;align-items:center"><span class="val" id="trimET"></span><span><button class="ghost small trimN" data-tn="e,-0.1" aria-label="End 0.1 s earlier">&#9664;</button> <button class="ghost small trimN" data-tn="e,0.1" aria-label="End 0.1 s later">&#9654;</button></span></div><input id="trimE" type="range" min="0" max="10" step="0.1" aria-label="Where the cue ends"></div>
     <p class="val" id="trimLen" style="margin:0"></p>
@@ -3533,7 +3534,25 @@ main>p,main>h1{color:var(--textB)}
     if(!TRIM.extAsk){TRIM.extAsk=true;$('trimWarn').textContent='Warning: the sleep studies I found used cues of about 3 s or shorter. Over '+OWNMAX+' s is more likely to wake you or blend into the dream. Tap again to allow it anyway.';trimPaint();return}
     TRIM.ext=true;TRIM.extAsk=false;$('trimWarn').textContent='Longer than '+OWNMAX+' s is allowed now (up to '+OWNHARD+' s). You will be warned again when you save.';trimPaint();
   };
-  function trimStop(){try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}$('trimPlay').textContent='Play this part'}
+  var trimRaf=0;
+  function trimStop(){cancelAnimationFrame(trimRaf);try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}$('trimPlay').textContent='Play this part';$('trimNow').textContent='';if(TRIM)trimDraw()}
+  // while "Play this part" runs: a line on the picture and the second being heard
+  function trimFollow(from,len){
+    var born=Date.now(),phone=!!(NAT&&NAT.testPos),seen=false;
+    (function step(){
+      if(!TRIM||$('trimPlay').textContent!=='Stop')return;
+      var t=-1,done=false;
+      if(phone){var ms=NAT.testPos();if(ms>=0){t=ms/1000;seen=true}else if(ms===-2&&Date.now()-born>300)done=true}
+      else{t=snd.currentTime;seen=seen||t>0;done=snd.ended}
+      if(done||(seen&&t>=len)||Date.now()-born>len*1000+6000){trimStop();return}
+      if(t>=0){
+        trimDraw();var cv=$('trimWave'),x=cv.getContext('2d'),at=from+Math.min(t,len),px=Math.max(0,Math.min(cv.width-3,at/(TRIM.pcm.length/SR)*cv.width-1.5));
+        x.fillStyle='#fff';x.fillRect(px,0,3,cv.height);
+        $('trimNow').textContent='Listening at: '+trimFmt(at);
+      }
+      trimRaf=requestAnimationFrame(step);
+    })();
+  }
   function trimPart(){var a=Math.floor(TRIM.s*SR),b=Math.floor(TRIM.e*SR);return TRIM.pcm.slice(a,b)}
   function trimClose(){trimStop();TRIM=null;$('trimOv').classList.add('hidden');document.body.style.overflow=''}
   $('trimS').addEventListener('input',function(){if(TRIM)trimSet('s',+this.value)});
@@ -3544,7 +3563,7 @@ main>p,main>h1{color:var(--textB)}
     var p=ownFinish(trimPart()),n=p.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),ws=function(o,s){for(var q=0;q<s.length;q++)v.setUint8(o+q,s.charCodeAt(q))};
     ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
     var g=Math.max(.05,S.cueVol/100);g=g*g;for(var i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32767,Math.min(32767,Math.round(p[i]*g*32767))),true);
-    prevPlay(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));this.textContent='Stop';var me=this;setTimeout(function(){if(me.textContent==='Stop')me.textContent='Play this part'},n/SR*1000+800);
+    if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}prevPlay(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));this.textContent='Stop';trimFollow(TRIM.s,n/SR);
   };
   $('trimSave').onclick=function(){
     if(!TRIM)return;var ln=TRIM.e-TRIM.s;

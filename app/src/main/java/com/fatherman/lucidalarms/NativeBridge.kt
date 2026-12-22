@@ -142,6 +142,13 @@ class NativeBridge(private val act: Activity) {
         } catch (e: Exception) { "bad" }
     }
 
+    // where the test sound is right now, in ms (-1 = no player yet; -2 = it finished)
+    @JavascriptInterface
+    fun testPos(): Int {
+        val p = testPlayer ?: return -1
+        return try { if (!p.isPlaying && p.currentPosition >= p.duration - 60) -2 else p.currentPosition } catch (e: Exception) { -1 }
+    }
+
     @JavascriptInterface
     fun stopTestFile() {
         act.runOnUiThread {
