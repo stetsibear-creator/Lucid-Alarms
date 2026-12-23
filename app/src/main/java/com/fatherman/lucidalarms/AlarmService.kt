@@ -18,6 +18,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import java.lang.ref.WeakReference
+import org.json.JSONObject
 
 // Plays the alarm in the foreground so the phone cannot pause it.
 // DEILD: plays the song file once (rise, hold and fade-out are already in the file).
@@ -62,6 +63,15 @@ class AlarmService : Service() {
     private var fadeMs = 0L
     private var loopMs = 0L
     private var muted = false
+    private var night = 1f
+
+    // "Alarm volume tonight" (night screen): the page puts it in the night plan; same squared curve as the alarm %
+    private fun nightMul(): Float {
+        if (curKind != "deild" && curKind != "wbtb") return 1f
+        val a = try { JSONObject(Store.prefs(this).getString("nightPlan", "{}") ?: "{}").optDouble("alm", 1.0) } catch (e: Exception) { 1.0 }
+        val v = if (a.isNaN()) 1f else a.toFloat().coerceIn(0.1f, 1f)
+        return v * v
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -169,7 +179,8 @@ class AlarmService : Service() {
                 }
                 prepare()
                 val v0 = if (fadeMs > 0) 0.02f else 1f
-                setVolume(v0, v0)
+                night = nightMul()
+                setVolume(v0 * night, v0 * night)
                 start()
             }
         } catch (e: Exception) { }
@@ -188,7 +199,7 @@ class AlarmService : Service() {
             val t = System.currentTimeMillis() - started
             val x = (t.toFloat() / fadeMs).coerceIn(0f, 1f)
             val v = (0.02f + 0.98f * x * x).coerceIn(0f, 1f)
-            try { pl.setVolume(v, v) } catch (e: Exception) { }
+            try { pl.setVolume(v * night, v * night) } catch (e: Exception) { }
             if (x < 1f) h.postDelayed(this, 100)
         }
     }

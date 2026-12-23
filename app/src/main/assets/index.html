@@ -784,6 +784,7 @@ main>p,main>h1{color:var(--textB)}
         <p class="note" id="csHint" style="margin-top:8px"></p>
       </div>
       <div id="pracBox" class="hidden" style="margin:14px 0 4px"><button id="pracEnd" class="ghost" style="width:100%">End practice cues for tonight</button><p class="note hidden" id="pracMsg" style="margin:0">Practice cues are off for the rest of tonight.</p></div>
+      <div id="alVolBox" class="hidden"><div class="row" style="justify-content:space-between"><b class="csTitle">Alarm volume tonight</b><b id="alVolNow">100%</b></div><input id="alVol" type="range" min="10" max="100" step="1" value="100" aria-label="Alarm volume tonight"><details class="src nts"><summary>Notes</summary><p class="note" style="margin-top:6px">100% is each alarm at the volume you set. Lower turns every DEILD and WBTB alarm down together. Cue volume is separate.</p></details></div>
       <div id="nightVol" class="hidden" style="margin:14px 0 4px">
         <div class="row" style="justify-content:space-between"><b class="csTitle">Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
         <div style="position:relative"><div class="dual" id="nvDual"><div class="dTrack"><div class="dFill" id="nvFill"></div></div><input id="nvLo" type="range" min="1" max="100" step="1" aria-label="Quietest cue volume tonight"><input id="nvRange" type="range" min="1" max="100" step="1" aria-label="Loudest cue volume tonight"></div><div id="nvTickLo" class="nvTk" aria-hidden="true"></div><div id="nvTick" class="nvTk" aria-hidden="true"></div></div>
@@ -2359,11 +2360,18 @@ main>p,main>h1{color:var(--textB)}
   function show(id){['setup','running','ringing','practice'].forEach(function(s){$(s).classList.toggle('hidden',s!==id)});if(id==='setup')$('setup').style.display='flex';
     var g=$('wbtbGuide');if(g){var gon=id==='ringing'&&typeof runs!=='undefined'&&runs&&runs.some(function(r){return r.state==='ring'&&r.a.reg}),was=!g.classList.contains('hidden');g.classList.toggle('hidden',!gon);if(gon){if(!was)window.scrollTo(0,0)}}}
   function pad(n){return(n<10?'0':'')+n}
-  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0,catchAt=[],catchDone=[],catchSt={n:0,caught:0},lastCatchT=0,natCatchOk=false,catchOvT=null,pracOff=false,cueOvLo=null,cueSetLo=0;
+  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0,catchAt=[],catchDone=[],catchSt={n:0,caught:0},lastCatchT=0,natCatchOk=false,catchOvT=null,pracOff=false,cueOvLo=null,cueSetLo=0,alOv=100;
   function cv(){return cueOv==null?S.cueVol:cueOv}
   function cvLo(){volFix();return Math.min(cv(),cueOvLo==null?S.cueVolLo:cueOvLo)}
   var RAMP0=.6,GAPLO=.57,GAPHI=1.43;
   function rampN(){return Math.min(1,cvLo()/Math.max(1,cv()))}
+  // tonight's alarm volume: 100% = each alarm as set; lower turns every DEILD and WBTB alarm down together (not cues)
+  function alMul(){var v=Math.max(10,Math.min(100,alOv))/100;return v*v}
+  function paintAlVol(){
+    var bx=$('alVolBox');if(!bx)return;
+    bx.classList.toggle('hidden',!(active&&runs.some(function(r){return r.state==='wait'||r.state==='ring'})));
+    var el=$('alVol');if(!el.classList.contains('drag'))el.value=alOv;$('alVolNow').textContent=alOv+'%';
+  }
   function paintNightVol(){
     var bx=$('nightVol');if(!bx)return;bx.classList.toggle('hidden',!S.cueOn||cueOffTonight);
     var hi=cv(),lo=cvLo(),sh=cueSet||S.cueVol,sl=cueSetLo||S.cueVolLo;
@@ -2398,7 +2406,7 @@ main>p,main>h1{color:var(--textB)}
     if(!active||runLogged)return;
     lastSave=Date.now();
     var live={beat:lastSave,start:runStartAt,runs:runs.map(function(r){return {t:r.target,s:r.a.sound,nm:r.nm||dispName(byId(r.a.sound)),st:r.state,rang:r.rang||0,missedBy:r.missedBy||0,cut:!!r.cut,held:!!r.held,skipAt:r.skipAt||0,reg:!!r.a.reg,v:r.a.vol||0}}),pauses:pauses.slice(-20),hides:hides.slice(-40),train:cueStats.train,night:cueStats.night,wake:wakeOK};
-    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,catchAt:catchAt,catchDone:catchDone,catchSt:catchSt,cueOff:cueOffTonight,sn:silentNight,remOk:natRemOk,cueOv:cueOv,cueSet:cueSet,cueOvLo:cueOvLo,cueSetLo:cueSetLo,pracOff:pracOff,sil:silentUntil,silOff:silOffTonight,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,cw:natCw,tw:natTw,isTest:!$('testNote').classList.contains('hidden')};
+    if(!testing&&!practicing)live.full={runs:runs.map(function(r){var o={};for(var k in r)if(k!=='url')o[k]=r[k];return o}),nightT0:nightT0,awakePh:awakePh,sessions:sessions,TR:TR,extra:extraCues,catchAt:catchAt,catchDone:catchDone,catchSt:catchSt,cueOff:cueOffTonight,sn:silentNight,remOk:natRemOk,cueOv:cueOv,cueSet:cueSet,cueOvLo:cueOvLo,cueSetLo:cueSetLo,alOv:alOv,pracOff:pracOff,sil:silentUntil,silOff:silOffTonight,ign:shakeIgnoreUntil,silSetAt:silSetAt,silSetVal:silSetVal,adjLog:adjLog,slept:sleptBank,cpu:cuePausedUntil,apu:alarmPausedUntil,rpu:regPausedUntil,batt0:battStart,cueOk:natCueOk,mix:natMix,cw:natCw,tw:natTw,isTest:!$('testNote').classList.contains('hidden')};
     try{localStorage.setItem('deild_live',JSON.stringify(live))}catch(e){}
   }
   function hideLines(list){
@@ -2421,7 +2429,7 @@ main>p,main>h1{color:var(--textB)}
     setSession(false);
     if(wake){try{wake.release()}catch(e){}wake=null}
     try{localStorage.removeItem('deild_live')}catch(e){}
-    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
+    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;alOv=100;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
     cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
@@ -2801,7 +2809,7 @@ main>p,main>h1{color:var(--textB)}
   function startBedDing(){
     if(!ael||bedDing)return;
     bedUrl=bedTrack(dingAmp(S.regVol));bedDing=true;
-    ael.loop=true;ael.src=bedUrl;ael.play().catch(function(){});
+    ael.loop=true;ael.volume=1;ael.src=bedUrl;ael.play().catch(function(){});
   }
   function stopBedDing(){
     var u=bedUrl;bedUrl=null;bedDing=false;
@@ -2810,11 +2818,11 @@ main>p,main>h1{color:var(--textB)}
   }
   function silent(){
     if(bedDing){if(ael&&ael.paused)ael.play().catch(function(){});return}
-    if(ael&&silUrl){ael.loop=true;ael.src=silUrl;ael.play().catch(function(){})}
+    if(ael&&silUrl){ael.loop=true;ael.volume=1;ael.src=silUrl;ael.play().catch(function(){})}
   }
   function ring(r){
     if(!ael)return;
-    ael.loop=false;ael.src=r.url;
+    ael.loop=false;ael.volume=alMul();ael.src=r.url;
     var p=ael.play();
     if(p&&p.catch)p.catch(function(){
       $('ringMsg').textContent=r.a.reg?'The phone blocked the sound. Tap anywhere on the screen to start it.':'The phone blocked the sound. Tap Stop now, then start again.';
@@ -2954,7 +2962,7 @@ main>p,main>h1{color:var(--textB)}
     if(natOn&&natCueOk&&(kind==='train'||kind==='night'))return;
     if(!ael)return;
     var u=buildCue(vol,kind==='train'?cuePickP():cuePick()),old=cueUrl;cueUrl=u;
-    ael.loop=false;ael.src=u;
+    ael.loop=false;ael.volume=1;ael.src=u;
     var p=ael.play();if(p&&p.catch)p.catch(function(){});
     if(old)setTimeout(function(){try{URL.revokeObjectURL(old)}catch(e){}},4000);
     if(kind==='train')cueStats.train++;else cueStats.night++;
@@ -3133,7 +3141,7 @@ main>p,main>h1{color:var(--textB)}
       if(r.state==='ring'&&r.a.reg){var rtE=$('ringTime'),rrE=$('ringRamp');if(rtE){var pl=r.pl||0,rp=r.rp||0;if(!r.mutedUntil){var d0=now-r.started;pl+=d0;rp+=Math.min(d0,(r.a.fade||0)*1000)}rtE.textContent='Ringing for '+fmtT(pl/1000);rrE.textContent=(r.a.fade>0)?fmtT(rp/1000)+' of that was the slow rise (still getting louder)':'No slow rise: full volume from the start'}}
       if(r.state==='wait'&&(!next||r.target<next.target))next=r;
     });
-    planSessions(now);trainStep(now);sessionStep(now);catchStep(now);natSync(false);natPlan(false);
+    planSessions(now);trainStep(now);sessionStep(now);catchStep(now);natSync(false);natPlan(false);paintAlVol();
     if(now-lastSave>5000)saveLive();
     if(ringing){show('ringing')}
     else if(next){
@@ -3230,6 +3238,7 @@ main>p,main>h1{color:var(--textB)}
   $('nvRange').oninput=function(){var v=+this.value,l=cvLo();cueOv=v;cueOvLo=Math.min(l,v);paintNightVol();saveLive()};
   $('nvLo').oninput=function(){var v=+this.value,h=cv();cueOvLo=v;cueOv=Math.max(h,v);paintNightVol();saveLive()};
   $('nvBack').onclick=function(){cueOv=cueSet||null;cueOvLo=cueSetLo||null;paintNightVol();saveLive()};
+  $('alVol').oninput=function(){alOv=+this.value;paintAlVol();natPlan(false);saveLive()};
   $('cuePrac').oninput=function(){S.cuePrac=+this.value;cueSave()};
   $('cueDelay').oninput=function(){S.cueDelay=+this.value;cueSave()};
   $('cueWb').oninput=function(){S.cueWbtb=+this.value;cueSave()};
@@ -3599,7 +3608,7 @@ main>p,main>h1{color:var(--textB)}
     return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
   }
   function playCatch(){
-    if(!ael)return;var u=buildCatch(Math.max(.01,S.catchVol/100)),old=cueUrl;cueUrl=u;ael.loop=false;ael.src=u;
+    if(!ael)return;var u=buildCatch(Math.max(.01,S.catchVol/100)),old=cueUrl;cueUrl=u;ael.loop=false;ael.volume=1;ael.src=u;
     var pr=ael.play();if(pr&&pr.catch)pr.catch(function(){});if(old)setTimeout(function(){try{URL.revokeObjectURL(old)}catch(e){}},4000);
   }
   function catchShow(){var o=$('catchOv');o.classList.remove('hidden');clearTimeout(catchOvT);catchOvT=setTimeout(catchHide,90000)}
@@ -4636,7 +4645,7 @@ main>p,main>h1{color:var(--textB)}
   // the night plan: cue times and settings, move settings, awake, pauses (sent whenever any of it changes)
   function natPlan(force){
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
-    var p={cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:rampN(),gap:(gapFix(),S.cueGap),lo:S.cueGapLo/S.cueGap,hi:S.cueGapHi/S.cueGap,delay:+S.cueDelay||10,delayOn:delayOn(),dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
+    var p={alm:alOv/100,cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:rampN(),gap:(gapFix(),S.cueGap),lo:S.cueGapLo/S.cueGap,hi:S.cueGapHi/S.cueGap,delay:+S.cueDelay||10,delayOn:delayOn(),dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
       cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,awakeEnd:awakePh?(awakePh.from+awakePh.stay*60000):0,pausedUntil:cuePausedUntil||0,
       catches:practicing?[]:catchAt.slice(),catchVol:Math.max(.01,Math.min(1,(+S.catchVol||25)/100)),catchOk:!!natCatchOk,train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb||s.tc}).map(function(s){return [s.start,s.end]}),
@@ -5394,7 +5403,7 @@ main>p,main>h1{color:var(--textB)}
     var lv=window.__resumeLv,f=lv.full;window.__resumeLv=null;
     for(var w=0;w<600&&!READY;w++)await new Promise(function(r){setTimeout(r,100)});
     runs=f.runs;runStartAt=lv.start||lv.beat;nightT0=f.nightT0;awakePh=f.awakePh||null;sessions=f.sessions||[];TR=f.TR||null;extraCues=f.extra||[];catchAt=f.catchAt||[];catchDone=f.catchDone||[];catchSt=f.catchSt||{n:0,caught:0};
-    cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;silentNight=!!f.sn;natRemOk=!!f.remOk;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;cueOvLo=f.cueOvLo==null?null:f.cueOvLo;cueSetLo=f.cueSetLo||S.cueVolLo;pracOff=!!f.pracOff;
+    cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;silentNight=!!f.sn;natRemOk=!!f.remOk;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;cueOvLo=f.cueOvLo==null?null:f.cueOvLo;cueSetLo=f.cueSetLo||S.cueVolLo;alOv=f.alOv||100;pracOff=!!f.pracOff;
     silentUntil=f.sil||0;silOffTonight=!!f.silOff;shakeIgnoreUntil=f.ign||0;silSetAt=f.silSetAt||0;silSetVal=f.silSetVal||0;adjLog=f.adjLog||[];sleptBank=f.slept||0;
     cueStats={train:lv.train||0,night:lv.night||0};cuePausedUntil=f.cpu||0;alarmPausedUntil=f.apu||0;regPausedUntil=f.rpu||0;battStart=f.batt0==null?null:f.batt0;
     pauses=lv.pauses||[];hides=(lv.hides||[]).concat([{k:'shown',t:Date.now()}]);wakeOK=lv.wake;
