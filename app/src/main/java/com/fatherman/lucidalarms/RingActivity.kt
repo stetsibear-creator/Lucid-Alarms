@@ -41,16 +41,17 @@ class RingActivity : Activity() {
             text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
             textSize = 56f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         }
-        val title = when (AlarmService.curKind) { "wbtb" -> "WBTB alarm"; "deild" -> "DEILD alarm"; else -> "Lucid Alarms" }
+        val recall = AlarmService.curRecall
+        val title = when (AlarmService.curKind) { "wbtb" -> if (recall) "Dream recall alarm" else "WBTB alarm"; "deild" -> "DEILD alarm"; else -> "Lucid Alarms" }
         val msg = when (AlarmService.curKind) {
-            "wbtb" -> "Time to wake up. Tap the button when you are awake."
+            "wbtb" -> if (recall) "Tap the button and write your dream." else "Time to wake up. Tap the button when you are awake."
             "deild" -> "Stay still. Go back to sleep."
             else -> "Test alarm"
         }
         val label = TextView(this).apply { text = title; textSize = 20f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 10, 0, 10) }
         val note = TextView(this).apply { text = msg; textSize = 17f; setTextColor(Color.parseColor("#C9D0F0")); gravity = Gravity.CENTER; setPadding(0, 0, 0, 80) }
         val stop = Button(this).apply {
-            text = if (wbtb) "I'm awake and ready" else "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
+            text = if (wbtb) (if (recall) "I'm awake" else "I'm awake and ready") else "Stop"; textSize = 24f; setTextColor(Color.parseColor("#0F1B3D")); isAllCaps = false
             background = GradientDrawable().apply { cornerRadius = 60f; setColor(Color.parseColor("#8A94FF")) }
             setPadding(0, 40, 0, 40)
             setOnClickListener { if (wbtb) turnOff() else { stopRing(null); finish() } }

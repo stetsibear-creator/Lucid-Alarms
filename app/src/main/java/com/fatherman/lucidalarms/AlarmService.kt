@@ -37,6 +37,7 @@ class AlarmService : Service() {
         @Volatile var ringing = false
         @Volatile var curId: String? = null
         @Volatile var curKind: String = ""
+        @Volatile var curRecall = false
         @Volatile var startedAt = 0L
         @Volatile var mutedUntil = 0L
         // how long this ring has played (quiet spells not counted) and how much of it was the slow rise
@@ -91,6 +92,7 @@ class AlarmService : Service() {
         val kind = intent?.getStringExtra("kind") ?: "test"
         if (ringing) endCurrent("cut")
         curId = id; curKind = kind
+        curRecall = intent?.getBooleanExtra("recall", false) ?: false
         goForeground()
         startRinging(intent?.getIntExtra("fade", 30) ?: 30, intent?.getLongExtra("loop", 0L) ?: 0L)
         return START_NOT_STICKY
@@ -119,7 +121,7 @@ class AlarmService : Service() {
             this, 4, Intent(this, AlarmService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val text = when (curKind) { "wbtb" -> "WBTB alarm: time to wake up"; "deild" -> "Dream alarm: stay still, go back to sleep"; else -> "Test alarm ringing" }
+        val text = when (curKind) { "wbtb" -> if (curRecall) "Dream recall: write your dream" else "WBTB alarm: time to wake up"; "deild" -> "Dream alarm: stay still, go back to sleep"; else -> "Test alarm ringing" }
         val n = Notification.Builder(this, CH)
             .setSmallIcon(R.drawable.ic_fg)
             .setContentTitle("Lucid Alarms")
@@ -129,7 +131,7 @@ class AlarmService : Service() {
             .setOngoing(true)
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
-            .addAction(Notification.Action.Builder(null, if (wbtb) "I'm awake and ready" else "Stop", act).build())
+            .addAction(Notification.Action.Builder(null, if (wbtb) (if (curRecall) "I'm awake" else "I'm awake and ready") else "Stop", act).build())
             .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(NID, n)

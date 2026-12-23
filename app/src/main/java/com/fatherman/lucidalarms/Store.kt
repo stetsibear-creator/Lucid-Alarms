@@ -80,6 +80,7 @@ object Store {
                     put("id", safe(o.getString("id"))); put("at", o.getLong("at"))
                     put("kind", if (o.optString("kind") == "wbtb") "wbtb" else "deild")
                     put("fade", o.optInt("fade", 0)); put("loop", o.optLong("loop", 0L))
+                    put("recall", o.optBoolean("recall"))
                 })
             }
             save(c, keep)

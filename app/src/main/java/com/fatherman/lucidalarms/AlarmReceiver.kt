@@ -24,7 +24,7 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         // I'm up after the WBTB alarm: DEILD alarms wait (the app moves them later when I go back to sleep)
-        if (kind == "deild" && Store.prefs(context).getBoolean("nAwake", false) && now - Store.prefs(context).getLong("nAwakeAt", 0L) < 2 * 3600000L) {
+        if (kind == "deild" && Store.prefs(context).getBoolean("nAwake", false) && now - Store.prefs(context).getLong("nAwakeAt", 0L) < (if (Store.prefs(context).getBoolean("nRecall", false)) 15 * 60000L else 2 * 3600000L)) {
             pick.put("at", now + 5 * 60000L)
             Store.putBack(context, pick)
             return
@@ -38,6 +38,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val svc = Intent(context, AlarmService::class.java).setAction(AlarmService.ACTION_RING)
             .putExtra("id", pick.optString("id"))
             .putExtra("kind", kind)
+            .putExtra("recall", pick.optBoolean("recall"))
             .putExtra("fade", pick.optInt("fade", 0))
             .putExtra("loop", pick.optLong("loop", 0L))
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc) else context.startService(svc)
