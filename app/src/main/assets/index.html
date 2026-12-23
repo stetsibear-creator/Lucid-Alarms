@@ -227,7 +227,7 @@ input.seek{--tw:20px}.nvTk{position:absolute;top:0;bottom:0;width:3px;margin-lef
 #lagPre{flex-wrap:nowrap;gap:5px;margin-top:10px}#lagPre input{width:48px;min-width:0;padding:8px 2px;text-align:center}#lagPre input.on{border-color:var(--accT);box-shadow:0 0 0 1px var(--accent)}
 #cuePractice{background:#22887d!important;box-shadow:none!important;margin-top:28px}
 #regCard,#drCard,#cueCard,#catchCard{margin-top:-10px}#recTestOv{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:18px}#recTestOv.hidden{display:none}#recTestOv .rtIn{display:flex;flex-direction:column;gap:16px;max-width:560px;margin:0 auto;padding-bottom:40px}#rtBar{position:relative;height:38px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}#rtFill{height:100%;width:0;background:#6c8cff}#rtFloor{position:absolute;top:0;bottom:0;width:2px;background:#8a93b8}#rtTrig{position:absolute;top:0;bottom:0;width:4px;background:#ff8a3d}#rtLow{position:absolute;top:0;bottom:0;width:2px;background:#ffd166;opacity:.85}#catchOv{position:fixed;inset:0;background:#000;z-index:9000;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:rgba(255,255,255,.28);font-size:16px;line-height:1.5}#catchOv.hidden{display:none}
-#cueOnlyWrap{display:flex;flex-direction:column;gap:2px;margin-top:-14px}
+#vtBox:not(.hidden){display:flex;flex-direction:column;gap:14px}#vtStage{position:fixed;inset:0;z-index:20000;background:#000;overflow:hidden;touch-action:none;user-select:none}#vtStage.hidden{display:none}#vtRot{position:absolute}.vtEye{position:absolute}.vtEye svg{display:block;width:100%;height:100%}#cueOnlyWrap{display:flex;flex-direction:column;gap:2px;margin-top:-14px}
 #cueOnlyT{font-size:12px;color:#6fa8a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qS{min-width:0!important;padding:6px 9px!important;position:relative}.tri::before{content:'';display:inline-block;width:.7em;height:.7em;margin-right:.4em;background:currentColor;clip-path:polygon(18% 6%,18% 94%,92% 50%);transition:transform .15s}.tri[aria-expanded=true]::before{transform:rotate(90deg)}.qS::after{content:'';position:absolute;top:-7px;bottom:-7px;left:-5px;right:-5px}
 .qPanel{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(190,198,230,.3);border-radius:12px;padding:10px;margin-top:-4px}
@@ -642,6 +642,16 @@ main>p,main>h1{color:var(--textB)}
       <div class="row defRow"><button class="ghost small" id="cueSaveDef">Save as default</button><button class="ghost small" id="cueResetDef">Load default</button><button class="ghost small" id="revCue">Revert</button></div>
       <button id="cuePractice" class="cueOnlyBtn">Cue only session</button>
       <div id="cueOnlyWrap"><input id="cueOnlyGap" type="range" min="15" max="100" step="5" aria-label="Seconds between sounds in the cue only session"><div id="cueOnlyT"></div></div>
+      <button type="button" id="vtOpen" class="cueOnlyBtn tri" aria-expanded="false">Cue training picture</button>
+      <div id="vtBox" class="hidden">
+        <div class="cset"><div class="row"><span class="val" id="vtEyeT"></span></div><input id="vtEye" type="range" min="35" max="55" step="1" aria-label="Eye spacing for the headset"></div>
+        <div class="cset"><div class="row"><span class="val" id="vtDepthT"></span></div><input id="vtDepth" type="range" min="0" max="20" step="1" aria-label="Depth of the words"></div>
+        <div class="cset"><div class="row"><span class="val" id="vtGapT"></span></div><input id="vtGap" type="range" min="5" max="60" step="5" aria-label="Seconds between cues in training"></div>
+        <div class="row" style="flex-wrap:wrap;gap:10px"><button type="button" class="ghost small" id="vtPick">Use my own photo</button><button type="button" class="ghost small hidden" id="vtUnpick">Use the drawn bed</button><input type="file" id="vtFile" accept="image/*" style="display:none"></div>
+        <p class="note" id="vtMsg" style="margin:0"></p>
+        <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="ghost" id="vtPrev">Preview</button><button type="button" id="vtStart">Start training</button></div>
+        <details class="src nts"><summary>Notes</summary><p class="note">Do this while awake, with the phone sideways in your headset. The screen is black. Each time the cue sounds, the picture shows. Double tap the screen to end. Preview keeps the picture on with no sound: use it to set the eye spacing (until the two pictures look like one) and the depth. The sound and volume are your night cue's.</p></details>
+      </div>
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
       </div></details>
     </section>
@@ -847,6 +857,8 @@ main>p,main>h1{color:var(--textB)}
     <button id="stop" class="ghost">Stop now</button>
   </section>
 </main>
+
+<div id="vtStage" class="hidden" aria-label="Cue training picture. Double tap to end."><div id="vtRot"><div class="vtEye" id="vtL"></div><div class="vtEye" id="vtR"></div></div></div>
 
 <audio id="snd" playsinline></audio>
 
@@ -1294,7 +1306,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={drOn:false,drH:4,drM:30,drSnd:'heart',drVol:50,drFade:30,wakeAt:'',recOn:false,recSens:3,recLvl:5,recKeep:7,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueGapLo:null,cueGapHi:null,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={vtEye:44,vtDepth:10,vtGap:20,drOn:false,drH:4,drM:30,drSnd:'heart',drVol:50,drFade:30,wakeAt:'',recOn:false,recSens:3,recLvl:5,recKeep:7,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueGapLo:null,cueGapHi:null,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -3983,6 +3995,87 @@ main>p,main>h1{color:var(--textB)}
   function paintCueOnly(){var g=Math.max(15,Math.min(100,+S.cueOnlyGap||45));S.cueOnlyGap=g;$('cueOnlyGap').value=g;$('cueOnlyT').textContent='Gap: avg '+g+' s (random, '+Math.round(g*GAPLO)+' to '+Math.round(g*GAPHI)+' s)'}
   $('cueOnlyGap').oninput=function(){S.cueOnlyGap=+this.value;paintCueOnly();touched=true;save();pushPrefsSoon()};
   paintCueOnly();
+
+  // ---------- cue training picture: awake, phone sideways in a headset; black until the cue sounds ----------
+  var vt=null;
+  function vtPic(){try{return localStorage.getItem('lucid_vtpic')||''}catch(e){return ''}}
+  // one eye's picture; off shifts the nearer layers (left eye +, right eye -) so they seem closer
+  function vtScene(off,side){
+    var pic=vtPic(),g=function(k,body){return '<g transform="translate('+(off*k)+',0)">'+body+'</g>'};
+    var back=pic?'<image href="'+pic+'" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid slice"/>':
+      '<rect width="400" height="300" fill="#1c2450"/><rect y="228" width="400" height="72" fill="#3a2a22"/><rect x="262" y="34" width="96" height="86" rx="6" fill="#0b1030" stroke="#8d93b8" stroke-width="6"/><path d="M310 34V120M262 77H358" stroke="#8d93b8" stroke-width="4"/><circle cx="334" cy="57" r="13" fill="#f4e7b0"/><circle cx="286" cy="55" r="2" fill="#fff"/><circle cx="296" cy="100" r="2" fill="#fff"/><circle cx="342" cy="96" r="2" fill="#fff"/>';
+    var bed=pic?'':g(.5,'<rect x="40" y="112" width="30" height="150" rx="8" fill="#8a5a34"/><rect x="46" y="190" width="300" height="46" rx="12" fill="#e9e6f2"/><rect x="74" y="164" width="86" height="40" rx="18" fill="#fff" stroke="#b9bdd8" stroke-width="3"/><path d="M150 182Q250 160 346 184V238H150Z" fill="#6a74d9"/><path d="M150 182Q168 210 150 238" stroke="#aab1ff" stroke-width="12" fill="none"/><rect x="46" y="230" width="304" height="20" rx="4" fill="#8a5a34"/><rect x="56" y="248" width="14" height="26" fill="#6e4628"/><rect x="326" y="248" width="14" height="26" fill="#6e4628"/><rect x="340" y="160" width="20" height="78" rx="8" fill="#8a5a34"/>');
+    var words=g(1,'<text x="200" y="'+(pic?60:150)+'" text-anchor="middle" font-family="sans-serif" font-size="46" font-weight="700" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke">lucid dream</text>');
+    return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"><clipPath id="vtC'+side+'"><rect width="400" height="300" rx="22"/></clipPath><g clip-path="url(#vtC'+side+')">'+back+bed+words+'</g></svg>';
+  }
+  function vtLayout(){
+    if(!vt)return;
+    var vw=window.innerWidth,vh=window.innerHeight,por=vh>vw,W=por?vh:vw,H=por?vw:vh,r=$('vtRot').style;
+    r.width=W+'px';r.height=H+'px';r.left=((vw-W)/2)+'px';r.top=((vh-H)/2)+'px';r.transform=por?'rotate(90deg)':'none';
+    var sp=Math.max(35,Math.min(55,+S.vtEye||44))/100,w=Math.min(sp,1-sp)*W*.97,h=w*.75;
+    if(h>H*.92){h=H*.92;w=h/.75}
+    [['vtL',.5-sp/2],['vtR',.5+sp/2]].forEach(function(e){var s=$(e[0]).style;s.width=w+'px';s.height=h+'px';s.left=(W*e[1]-w/2)+'px';s.top=((H-h)/2)+'px'});
+  }
+  function vtShow(on){$('vtRot').style.visibility=on?'visible':'hidden'}
+  function vtPhone(on){try{if(window.LucidNative&&window.LucidNative.stage)window.LucidNative.stage(on)}catch(e){}}
+  function vtWait(ms){clearTimeout(vt.t);vt.t=setTimeout(vtCue,ms)}
+  function vtGapMs(){return Math.max(5,+S.vtGap||20)*(GAPLO+Math.random()*(GAPHI-GAPLO))*1000}
+  function vtCue(){
+    if(!vt)return;
+    var u=buildCue(cv()/100,cuePickP());
+    if(vt.url)URL.revokeObjectURL(vt.url);vt.url=u;vt.au.src=u;
+    var p=vt.au.play();if(p&&p.catch)p.catch(function(){if(vt){vtShow(false);vtWait(vtGapMs())}});
+  }
+  function vtRun(preview){
+    if(active||practicing||vt)return;
+    if(!preview&&!READY){$('vtMsg').textContent='Loading instruments... try again in a moment.';return}
+    $('vtMsg').textContent='';
+    vt={au:new Audio(),t:0,url:null,tap:0,wake:null};
+    $('vtL').innerHTML=vtScene(+S.vtDepth||0,'l');$('vtR').innerHTML=vtScene(-(+S.vtDepth||0),'r');
+    $('vtStage').classList.remove('hidden');vtPhone(true);vtLayout();vtShow(preview);
+    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){if(vt)vt.wake=l;else l.release()}).catch(function(){})}catch(e){}
+    if(!preview){
+      vt.au.onplaying=function(){if(vt)vtShow(true)};
+      vt.au.onended=vt.au.onerror=function(){if(vt){vtShow(false);vtWait(vtGapMs())}};
+      vtWait(8000);
+    }
+  }
+  function vtStop(){
+    if(!vt)return;
+    var v=vt;vt=null;clearTimeout(v.t);v.au.onplaying=v.au.onended=v.au.onerror=null;v.au.pause();
+    if(v.url)URL.revokeObjectURL(v.url);if(v.wake)try{v.wake.release()}catch(e){}
+    $('vtStage').classList.add('hidden');vtPhone(false);
+  }
+  function paintVt(){
+    var e=Math.max(35,Math.min(55,+S.vtEye||44)),d=Math.max(0,Math.min(20,+S.vtDepth||0)),g=Math.max(5,Math.min(60,+S.vtGap||20));
+    $('vtEye').value=e;$('vtEyeT').textContent='Eye spacing: '+e+'% of the screen';
+    $('vtDepth').value=d;$('vtDepthT').textContent=d?'Depth: '+d+' of 20':'Depth: flat';
+    $('vtGap').value=g;$('vtGapT').textContent='Gap: avg '+g+' s (random)';
+    $('vtUnpick').classList.toggle('hidden',!vtPic());
+  }
+  $('vtOpen').onclick=function(){var b=$('vtBox'),open=b.classList.contains('hidden');b.classList.toggle('hidden',!open);this.setAttribute('aria-expanded',open?'true':'false');paintVt()};
+  [['vtEye','vtEye'],['vtDepth','vtDepth'],['vtGap','vtGap']].forEach(function(p){$(p[0]).oninput=function(){S[p[1]]=+this.value;touched=true;save();paintVt()}});
+  $('vtPrev').onclick=function(){vtRun(true)};
+  $('vtStart').onclick=function(){vtRun(false)};
+  $('vtStage').addEventListener('click',function(){if(!vt)return;var n=Date.now();if(n-vt.tap<600)vtStop();else vt.tap=n});
+  window.addEventListener('resize',vtLayout);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')vtStop()});
+  $('vtPick').onclick=function(){$('vtFile').click()};
+  $('vtUnpick').onclick=function(){try{localStorage.removeItem('lucid_vtpic')}catch(e){}$('vtMsg').textContent='Using the drawn bed.';paintVt()};
+  $('vtFile').onchange=function(){
+    var f=this.files&&this.files[0];this.value='';if(!f)return;
+    var u=URL.createObjectURL(f),im=new Image(),bad=function(){URL.revokeObjectURL(u);$('vtMsg').textContent='Could not use that picture.'};
+    im.onerror=bad;
+    im.onload=function(){
+      try{
+        var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);localStorage.setItem('lucid_vtpic',c.toDataURL('image/jpeg',.85));
+        URL.revokeObjectURL(u);$('vtMsg').textContent='Using your photo.';paintVt();
+      }catch(e){bad()}
+    };
+    im.src=u;
+  };
+  paintVt();
   if($('matchSong'))$('matchSong').onclick=function(){
     var c=CUSTOM[S.sound];if(!c)return;
     S.hold=Math.max(0,Math.min(600,Math.ceil(c.dur))-S.fade-S.out);

@@ -5,11 +5,14 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Base64
+import android.view.View
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
@@ -228,6 +231,26 @@ class NativeBridge(private val act: Activity) {
 
     @JavascriptInterface
     fun stopTestAlarm() { act.runOnUiThread { endAlarmTest() } }
+
+    // the cue training picture: sideways, no system bars, screen stays on, media volume as for night cues
+    @Suppress("DEPRECATION")
+    @JavascriptInterface
+    fun stage(on: Boolean) {
+        act.runOnUiThread {
+            try {
+                if (on) {
+                    act.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    MediaVol.max(act)
+                } else {
+                    act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    MediaVol.restore(act)
+                }
+                act.window.decorView.systemUiVisibility = if (on) (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION) else 0
+            } catch (e: Exception) { NightService.err(act, "stage", e) }
+        }
+    }
 
     @JavascriptInterface
     fun nightEnd() {
