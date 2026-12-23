@@ -776,6 +776,14 @@ main>p,main>h1{color:var(--textB)}
     <p class="note" id="runInt" style="margin:8px 2px 0"></p>
     <div id="editGrp">
       <div id="asleepBlk"><div id="nbBig">0:00</div><div id="nbSub">asleep</div><div id="cdLine"></div></div>
+      <div id="slBox" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <button type="button" id="slOpen" class="ghost small tri" aria-expanded="false">Sleep left &#9200;</button>
+        <div id="slShow" class="hidden" style="text-align:center">
+          <div id="slBig" style="font-size:40px;font-weight:700;line-height:1.1"></div><div class="note" id="slSub"></div>
+          <div class="row" style="justify-content:center;gap:10px;margin-top:8px"><button type="button" id="slChange" class="ghost small tri" aria-expanded="false">Change</button><button type="button" id="slOff" class="ghost small">Turn off</button></div>
+        </div>
+        <div id="slPick" class="hidden row" style="justify-content:center;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">I get up at</span><input type="time" id="slTime" aria-label="Time I get up"><button type="button" id="slSet" class="small">Start</button></div>
+      </div>
       <div id="cantSleep">
         <b class="csTitle">Add time &#9203;</b>
         <p class="note" id="csNote" style="margin-top:8px">Using this restarts every alarm&rsquo;s countdown from the end of your new fall-asleep time.</p>
@@ -1271,7 +1279,7 @@ main>p,main>h1{color:var(--textB)}
   }
 
   // ---------- settings ----------
-  var S={recOn:false,recSens:3,recLvl:5,recKeep:7,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueGapLo:null,cueGapHi:null,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
+  var S={wakeAt:'',recOn:false,recSens:3,recLvl:5,recKeep:7,recStart:0.1,recMin:3,recTail:3,recMax:40,recPre:2,catchOn:false,catchFirst:5,catchN:3,catchGap:3,catchSnd:"A",catchVol:25,catchWb:true,cueOrder:[],cuePin:[],cueNames:{},cueKind:{},cuePracOn:true,cueDelayOn:true,cueWbOn:true,tcOn:null,rk:null,tcUntil:[],cueDurLo:null,cueDurHi:null,tcSel:[],tcCus:[],cueSlots:null,cueRnd:null,remOn:false,remSens:4,remVol:40,remLen:2,remGap:5,regVolT:{},sndLvl:{},sndAuto:{},lvMine:true,lvBuilt:false,intList:["Next time I'm dreaming, I will remember I'm dreaming."],intSel:0,mode:'timer',h:null,m:null,clock:'',sound:'lament',vol:70,fade:35,out:15,hold:5,len:55,lag:23,relag:10,lagPre:[10,20,30],enPre:[5,10,15],reopenSec:50,theme:null,rndD:[],rndR:[],regAwake:0,deildMove:5,regMove:0,moveSens:6,shakeSil:15,techDel:[],techMine:[],sameReg:false,regSnd:{},cueOn:true,cueVol:30,cueVolLo:null,holdCue:false,cueDelay:10,cueDur:60,cueGap:30,cueGapLo:null,cueGapHi:null,cueRec:0,cuePrac:0,cueMovePause:5,cueAwakePause:45,cueTune:'A',cueMixMain:'A',cueMixRare:'bm',awakeAlarm:45,volV:0,cueFade:false,regOn:false,regList:[],regH:5,regM:0,regSound:'',regVol:70,regFade:30,stay:30,cueWbtb:25,cueOnlyGap:45,sugT:[null,null,null,null,null],sugX:[],topN:4,regSugT:[null,null,null,null,null],dcOn:false,dcStart:540,dcEnd:1260,dcLo:25,dcHi:35,dcVol:40,dcQuiet:[]};
   var DEF={vol:70,fade:35,out:15,hold:5,awakeAlarm:45,at:0};
   try{var rd=JSON.parse(localStorage.getItem('deild_def'));if(rd){for(var kk in DEF)if(typeof rd[kk]==='number')DEF[kk]=rd[kk];if(typeof rd.hold!=='number'&&typeof rd.len==='number')DEF.hold=Math.max(0,rd.len-DEF.fade-DEF.out)}}catch(e){}
   S.vol=DEF.vol;S.fade=DEF.fade;S.out=DEF.out;S.hold=DEF.hold;S.awakeAlarm=DEF.awakeAlarm;
@@ -2372,6 +2380,22 @@ main>p,main>h1{color:var(--textB)}
     bx.classList.toggle('hidden',!(active&&runs.some(function(r){return r.state==='wait'||r.state==='ring'})));
     var el=$('alVol');if(!el.classList.contains('drag'))el.value=alOv;$('alVolNow').textContent=alOv+'%';
   }
+  // "Sleep left": time until my real wake-up (rung by another app; this only counts down). Only a button until used.
+  var slPick=false,slHome=false;
+  function slAt(){try{var w=JSON.parse(localStorage.getItem('lucid_wake'));return w&&(slHome||w.n===runStartAt)&&w.at>0?w.at:0}catch(e){return 0}}
+  function slClock(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+  function slPaint(){
+    if(!$('slBox'))return;
+    var at=slAt(),m=Math.max(0,Math.floor((at-Date.now())/60000));$('slBox').classList.toggle('hidden',slHome&&!at);
+    $('slOpen').classList.toggle('hidden',!!at);$('slShow').classList.toggle('hidden',!at);$('slPick').classList.toggle('hidden',!slPick);
+    [['slOpen',!at&&slPick],['slChange',!!at&&slPick]].forEach(function(x){$(x[0]).setAttribute('aria-expanded',x[1]?'true':'false')});
+    if(!at)return;
+    $('slBig').textContent=(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';
+    $('slSub').textContent=at>Date.now()?'of sleep left until '+slClock(at):'Your '+slClock(at)+' wake-up time has passed';
+  }
+  // if the app reloads after the night screen is gone (all alarms done), a running countdown shows at the top of home
+  function slGoHome(){slHome=true;if(!(slAt()>Date.now())){slHome=false;return}var t=$('setup');t.insertBefore($('slBox'),t.firstChild);slPaint();setInterval(function(){if(slHome)slPaint()},1000)}
+  function slBack(){if(!slHome)return;slHome=false;slPick=false;var a=$('asleepBlk');a.parentNode.insertBefore($('slBox'),a.nextSibling);$('slBox').classList.remove('hidden')}
   function paintNightVol(){
     var bx=$('nightVol');if(!bx)return;bx.classList.toggle('hidden',!S.cueOn||cueOffTonight);
     var hi=cv(),lo=cvLo(),sh=cueSet||S.cueVol,sl=cueSetLo||S.cueVolLo;
@@ -2429,7 +2453,7 @@ main>p,main>h1{color:var(--textB)}
     setSession(false);
     if(wake){try{wake.release()}catch(e){}wake=null}
     try{localStorage.removeItem('deild_live')}catch(e){}
-    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;alOv=100;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
+    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;alOv=100;slPick=false;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
     cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
@@ -3141,7 +3165,7 @@ main>p,main>h1{color:var(--textB)}
       if(r.state==='ring'&&r.a.reg){var rtE=$('ringTime'),rrE=$('ringRamp');if(rtE){var pl=r.pl||0,rp=r.rp||0;if(!r.mutedUntil){var d0=now-r.started;pl+=d0;rp+=Math.min(d0,(r.a.fade||0)*1000)}rtE.textContent='Ringing for '+fmtT(pl/1000);rrE.textContent=(r.a.fade>0)?fmtT(rp/1000)+' of that was the slow rise (still getting louder)':'No slow rise: full volume from the start'}}
       if(r.state==='wait'&&(!next||r.target<next.target))next=r;
     });
-    planSessions(now);trainStep(now);sessionStep(now);catchStep(now);natSync(false);natPlan(false);paintAlVol();
+    planSessions(now);trainStep(now);sessionStep(now);catchStep(now);natSync(false);natPlan(false);paintAlVol();slPaint();
     if(now-lastSave>5000)saveLive();
     if(ringing){show('ringing')}
     else if(next){
@@ -3239,6 +3263,14 @@ main>p,main>h1{color:var(--textB)}
   $('nvLo').oninput=function(){var v=+this.value,h=cv();cueOvLo=v;cueOv=Math.max(h,v);paintNightVol();saveLive()};
   $('nvBack').onclick=function(){cueOv=cueSet||null;cueOvLo=cueSetLo||null;paintNightVol();saveLive()};
   $('alVol').oninput=function(){alOv=+this.value;paintAlVol();natPlan(false);saveLive()};
+  $('slOpen').onclick=$('slChange').onclick=function(){slPick=!slPick;if(slPick)$('slTime').value=S.wakeAt||'';slPaint()};
+  $('slSet').onclick=function(){
+    var v=$('slTime').value,p=/^(\d\d):(\d\d)/.exec(v);if(!p){$('slTime').focus();return}
+    var d=new Date();d.setHours(+p[1],+p[2],0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+    S.wakeAt=v;save();try{localStorage.setItem('lucid_wake',JSON.stringify({n:runStartAt,at:d.getTime()}))}catch(e){}
+    slPick=false;slPaint();
+  };
+  $('slOff').onclick=function(){try{localStorage.removeItem('lucid_wake')}catch(e){}slPick=false;slPaint()};
   $('cuePrac').oninput=function(){S.cuePrac=+this.value;cueSave()};
   $('cueDelay').oninput=function(){S.cueDelay=+this.value;cueSave()};
   $('cueWb').oninput=function(){S.cueWbtb=+this.value;cueSave()};
@@ -4718,7 +4750,7 @@ main>p,main>h1{color:var(--textB)}
     if(AUD.pending>0){$('audioNote').textContent='Still getting your audio from your other devices. Try again in a moment.';return}
     for(var qi=0;qi<Q.length;qi++)if(/^u_/.test(Q[qi].sound)&&!CUSTOM[Q[qi].sound]){$('audioNote').textContent='One of your alarms uses an audio file that is not on this device yet. Wait a moment, or pick another sound.';return}
     starting=true;
-    resetAll();tcOffTonight=tcOff;silentNight=noAl;remShown=false;remPaint();
+    resetAll();slBack();tcOffTonight=tcOff;silentNight=noAl;remShown=false;remPaint();
     setupAudio();enableMotion();
     var isTest=(typeof TESTID!=='undefined')&&LOCUR===TESTID&&loSame(loNow(),TESTLO());
     var now=Date.now(),btn=$('start'),label=btn.textContent,list=Q.slice(),made=[];
@@ -4783,7 +4815,7 @@ main>p,main>h1{color:var(--textB)}
     var t=Date.now();runs.forEach(function(r){if(r.state==='wait'||r.state==='ring')r.cancelAt=t});
     endCueVol=cueOv!=null?cueOv:(cueSet||S.cueVol||30);
     var eaBf=HIST.map(function(h){return h.id});
-    logRun();resetAll();eaStart(eaBf);
+    logRun();resetAll();try{localStorage.removeItem('lucid_wake')}catch(e){}eaStart(eaBf);
   };
   // ---------- reopen lock (the phone side does the reopening) and the dream notes screen ----------
   var endCueVol=30,endTimerT=null,endCueT=null,endTarget=0,endDur=1,endRaf=0;
@@ -5399,6 +5431,7 @@ main>p,main>h1{color:var(--textB)}
     },true);
   })();
   // ---------- the app was closed or reloaded during a night: pick up where it left off ----------
+  if(!window.__resumeLv)slGoHome();
   if(window.__resumeLv)(async function(){
     var lv=window.__resumeLv,f=lv.full;window.__resumeLv=null;
     for(var w=0;w<600&&!READY;w++)await new Promise(function(r){setTimeout(r,100)});
