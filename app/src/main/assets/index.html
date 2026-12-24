@@ -147,7 +147,7 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 #nightBar.over .nbFill{background:#ff5a6a;opacity:.85}
 #asleepBlk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}
 #nbBig{font-size:68px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
-#nbSub{font-size:14px;color:var(--muted);text-align:center;line-height:1.1}#cdLine{font-size:12px;font-style:italic;color:var(--text);text-align:center}
+#nbSub{font-size:14px;color:var(--muted);text-align:center;line-height:1.1}.tmT{font-size:13px;font-weight:700;text-align:center;color:var(--muted)}#cdLine{font-size:18px;color:var(--text);text-align:center}
 .nbBtns{display:flex;gap:6px;justify-content:flex-end}
 .nbBtn{font-size:12px;padding:2px 7px;min-width:0;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--text);line-height:1.3}
 .nbBtn[aria-pressed=true]{background:#ffd166;color:#111;border-color:#ffd166}
@@ -707,7 +707,7 @@ main>p,main>h1{color:var(--textB)}
       <div id="lastRun" class="note" style="white-space:pre-line;display:none"></div>
       <p class="note hidden" id="qEmpty">No alarms yet. Pick the settings above, then tap Add this alarm.</p>
       <div id="queue" style="display:flex;flex-direction:column;gap:8px"></div>
-      <p class="note hidden" id="qDiffNote" style="margin:0">Volume Differs: that alarm&rsquo;s volume is not the one set in its toggle. Tap its \u266b, then \u2699, then &ldquo;Apply to all&rdquo; to give its volume to every alarm of that type.</p>
+      <p class="note hidden" id="qDiffNote" style="margin:0">Volume Differs: that alarm&rsquo;s volume is not the one set in its toggle. Tap its \u266b, then &ldquo;Apply to all&rdquo; to give its volume to every alarm of that type.</p>
       <details id="loBox"><summary id="loSum">Loadouts</summary>
         <div class="row" style="margin-top:10px"><input type="text" id="loName" class="signNew" maxlength="30" placeholder="Name these alarms" aria-label="Loadout name"><button class="small" id="loSave" style="min-width:0">Save</button></div>
         <p class="note warnLine" id="loMsg" style="margin:6px 0 0"></p>
@@ -769,7 +769,7 @@ main>p,main>h1{color:var(--textB)}
       <div id="awNotes"></div>
       <div class="wbBox">
         <b id="awTitle">You are up. Your dream alarms are paused.</b>
-        <div id="awakeTime">0:00</div>
+        <div class="tmT" id="awTimeT">Stay-up time</div><div id="awakeTime">0:00</div>
         <p class="note c" id="awakeSub"></p>
         <ol class="note" id="awSteps" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Stay up the whole time. Write the dream you just had in Notes (below).</li><li>Read your Dream signs.</li><li>In bed, do one technique, then fall asleep soon after:
           <details id="techBox"><summary id="techSum">Choose one</summary><div id="techList"></div>
@@ -798,16 +798,16 @@ main>p,main>h1{color:var(--textB)}
       <div class="signList" style="margin-top:10px"></div>
       <div class="signAddRow"><input type="text" class="signNew" maxlength="120" placeholder="Add a dream sign" aria-label="New dream sign"><button class="small signAdd">Add</button></div>
     </details>
-    <p class="note" id="runInt" style="margin:8px 2px 0"></p>
+    <p class="note" id="runInt" style="display:none"></p>
     <div id="editGrp">
-      <div id="asleepBlk"><div id="nbBig">0:00</div><div id="nbSub">asleep</div><div id="cdLine"></div></div>
+      <div id="asleepBlk"><div class="tmT">Time asleep</div><div id="nbBig">0:00</div><div id="nbSub">asleep</div><div class="tmT" id="cdT" style="margin-top:10px">Next alarm in</div><div id="cdLine"></div></div>
       <div id="slBox" style="display:flex;flex-direction:column;align-items:center;gap:8px">
         <button type="button" id="slOpen" class="ghost small tri" aria-expanded="false">Sleep left &#9200;</button>
         <div id="slShow" class="hidden" style="text-align:center">
-          <div id="slBig" style="font-size:40px;font-weight:700;line-height:1.1"></div><div class="note" id="slSub"></div>
+          <div class="tmT">Sleep left</div><div id="slBig" style="font-size:40px;font-weight:700;line-height:1.1"></div><div class="note" id="slSub"></div>
           <div class="row" style="justify-content:center;gap:10px;margin-top:8px"><button type="button" id="slChange" class="ghost small tri" aria-expanded="false">Change</button><button type="button" id="slOff" class="ghost small">Turn off</button></div>
         </div>
-        <div id="slPick" class="hidden row" style="justify-content:center;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">I get up at</span><input type="time" id="slTime" aria-label="Time I get up"><button type="button" id="slSet" class="small">Start</button></div>
+        <div id="slPick" class="hidden row" style="justify-content:center;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">I get up at</span><input type="text" inputmode="numeric" id="slTime" maxlength="5" autocomplete="off" placeholder="730" aria-label="Time I get up, type the numbers" style="font-size:28px;width:110px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit"><button type="button" id="slAp" class="ghost small" style="min-width:0" aria-label="Switch AM or PM">AM</button><button type="button" id="slSet" class="small">Start</button><div class="note" id="slPrev" style="width:100%;text-align:center"></div></div>
       </div>
       <div id="cantSleep">
         <b class="csTitle">Add time &#9203;</b>
@@ -820,7 +820,7 @@ main>p,main>h1{color:var(--textB)}
       <div id="alVolBox" class="hidden"><div class="row" style="justify-content:space-between"><b class="csTitle">Alarm volume tonight</b><b id="alVolNow">100%</b></div><input id="alVol" type="range" min="10" max="100" step="1" value="100" aria-label="Alarm volume tonight"><details class="src nts"><summary>Notes</summary><p class="note" style="margin-top:6px">100% is each alarm at the volume you set. Lower turns every DEILD and WBTB alarm down together. Cue volume is separate.</p></details></div>
       <div id="nightVol" class="hidden" style="margin:14px 0 4px">
         <div class="row" style="justify-content:space-between"><b class="csTitle">Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
-        <div style="position:relative"><div class="dual" id="nvDual"><div class="dTrack"><div class="dFill" id="nvFill"></div></div><input id="nvLo" type="range" min="1" max="100" step="1" aria-label="Quietest cue volume tonight"><input id="nvRange" type="range" min="1" max="100" step="1" aria-label="Loudest cue volume tonight"></div><div id="nvTickLo" class="nvTk" aria-hidden="true"></div><div id="nvTick" class="nvTk" aria-hidden="true"></div></div>
+        <div style="position:relative"><input id="nvRange" type="range" min="1" max="100" step="1" aria-label="Cue volume tonight, both ends together"><div id="nvTick" class="nvTk" aria-hidden="true"></div></div>
         <p class="note" style="margin-top:6px">Set at start: <b id="nvSet">18% to 30%</b>. <button id="nvBack" class="ghost small hidden" style="margin-left:6px">Back to it</button></p>
       </div>
       <div id="silBox" class="hidden" >
@@ -2005,13 +2005,13 @@ main>p,main>h1{color:var(--textB)}
   var QSOPEN='';
   function short2(n){var w=String(n||'').trim().split(/\s+/);return w.length>2?w.slice(0,2).join(' ')+'...':w.join(' ')}
   function sndNm(id){var o=byId(id);return o?short2(dispName(o)):'missing song'}
-  var QGOPEN='',QSIG='';
+  var QSIG='';
   function qRow(q,key,text,warn,rmAttr,rmVal,kind,cur,vol,base){
     var d=document.createElement('div');d.className='q'+(warn?' warn':'');
     var sp=document.createElement('span');
     if(vol!==base){var df=document.createElement('small');df.className='qDiff';df.textContent='Volume Differs';sp.appendChild(df)}
     sp.appendChild(document.createTextNode(text));d.appendChild(sp);
-    var sb=document.createElement('button');sb.className='ghost small qS tri';sb.textContent='♫';sb.setAttribute('data-qs',key);sb.setAttribute('aria-label','Change the song for this alarm');sb.setAttribute('aria-expanded',QSOPEN===key?'true':'false');d.appendChild(sb);
+    var sb=document.createElement('button');sb.className='ghost small qS';sb.textContent='♫';sb.setAttribute('data-qs',key);sb.setAttribute('aria-label','Change the song for this alarm');sb.setAttribute('aria-expanded',QSOPEN===key?'true':'false');d.appendChild(sb);
     var bt=document.createElement('button');bt.className='ghost small';bt.textContent='Remove';bt.setAttribute(rmAttr,rmVal);d.appendChild(bt);
     q.appendChild(d);
     if(QSOPEN!==key)return;
@@ -2021,21 +2021,19 @@ main>p,main>h1{color:var(--textB)}
     orderedSounds().forEach(function(x){var op=document.createElement('option');op.value=x.id;op.textContent=dispName(x);sel.appendChild(op)});
     sel.value=cur;
     var lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox" data-qall="'+key+'"><span>Also change all '+(kind==='d'?'DEILD':'WBTB')+' alarms</span>';
-    var hd=document.createElement('div');hd.className='qHead';
+    var hd=document.createElement('div');hd.className='qHead';hd.style.marginTop='10px';
     var ht=document.createElement('b');ht.textContent='Song for this alarm';hd.appendChild(ht);
-    var gb=document.createElement('button');gb.className='ghost small qS';gb.textContent='\u2699';gb.setAttribute('data-qg',key);gb.setAttribute('aria-label','Volume for this alarm');gb.setAttribute('aria-expanded',QGOPEN===key?'true':'false');hd.appendChild(gb);
-    pn.appendChild(hd);
-    if(QGOPEN===key){
+    {
       var vb=document.createElement('div');vb.className='qVol';
       var mx=kind==='r'?125:100,src=kind==='r'?'WBTB alarm':'DEILD alarm';
-      vb.innerHTML='<div class="row" style="justify-content:space-between"><b class="qVT"></b></div><input type="range" min="1" max="'+mx+'" step="1" data-qv="'+key+'" aria-label="Volume for this alarm"><button class="ghost small" data-qm="'+key+'"></button><button class="ghost small" data-qa="'+key+'"></button><p class="note" style="margin:0">Only this alarm, unless you tap Apply to all. The song&rsquo;s own level (\u2699 in the song list) still applies on top.</p>';
+      vb.innerHTML='<div class="row" style="justify-content:space-between"><b class="qVT"></b></div><input type="range" min="1" max="'+mx+'" step="1" data-qv="'+key+'" aria-label="Volume for this alarm"><button class="ghost small" data-qm="'+key+'"></button><button class="ghost small" data-qa="'+key+'"></button>';
       vb.querySelector('.qVT').textContent='This alarm\u2019s volume: '+vol+'%';vb.querySelector('[data-qv]').value=vol;
       var mb=vb.querySelector('[data-qm]');mb.textContent='Match the others ('+base+'%, from the '+src+' toggle)';mb.disabled=vol===base;
       var ab=vb.querySelector('[data-qa]'),kn=kind==='r'?'WBTB':'DEILD';ab.textContent='Apply '+vol+'% to all '+kn+' alarms';
-      ab.disabled=kind==='d'?Q.every(function(a){return a.vol===vol}):S.regList.every(function(t){return regVolFor(t)===vol});
+      ab.disabled=base===vol&&(kind==='d'?Q.every(function(a){return a.vol===vol}):S.regList.every(function(t){return regVolFor(t)===vol}));
       pn.appendChild(vb);
     }
-    pn.appendChild(sel);pn.appendChild(lb);q.appendChild(pn);
+    pn.appendChild(hd);pn.appendChild(sel);pn.appendChild(lb);q.appendChild(pn);
   }
   function cueRowTxt(){
     if(!S.cueOn)return 'Off';
@@ -2057,7 +2055,7 @@ main>p,main>h1{color:var(--textB)}
   $('queue').addEventListener('change',function(e){if(e.target&&e.target.id==='qCueOn'){S.cueOn=e.target.checked;cueSave()}if(e.target&&e.target.id==='qCatchOn'){S.catchOn=e.target.checked;catchSave()}});
   function renderQ(){
     var q=$('queue');q.innerHTML='';
-    var qsg=Q.length+'|'+S.regList.join(',');if(qsg!==QSIG){QSIG=qsg;QSOPEN='';QGOPEN=''}
+    var qsg=Q.length+'|'+S.regList.join(',');if(qsg!==QSIG){QSIG=qsg;QSOPEN=''}
     if(S.regVolT&&typeof S.regVolT==='object')for(var rvk in S.regVolT)if(S.regList.indexOf(+rvk)<0)delete S.regVolT[rvk];
     $('qEmpty').classList.toggle('hidden',!!(Q.length||S.regOn||S.drOn));
     qCueRow(q);qCatchRow(q);
@@ -2084,8 +2082,6 @@ main>p,main>h1{color:var(--textB)}
   $('queue').addEventListener('click',function(e){
     var k=e.target.getAttribute&&e.target.getAttribute('data-qs');
     if(k){QSOPEN=QSOPEN===k?'':k;renderQ();return}
-    var g=e.target.getAttribute&&e.target.getAttribute('data-qg');
-    if(g){QGOPEN=QGOPEN===g?'':g;renderQ();return}
     var m=e.target.getAttribute&&e.target.getAttribute('data-qm');
     if(m){qVolSet(m,m.charAt(0)==='d'?S.vol:S.regVol,true);return}
     var qa=e.target.getAttribute&&e.target.getAttribute('data-qa');
@@ -2093,8 +2089,8 @@ main>p,main>h1{color:var(--textB)}
   });
   function qVolAll(key){
     var v;
-    if(key.charAt(0)==='d'){var a0=Q[+key.slice(2)];if(!a0)return;v=a0.vol;Q.forEach(function(a){a.vol=v});saveQ()}
-    else{v=regVolFor(+key.slice(2));if(!S.regVolT||typeof S.regVolT!=='object')S.regVolT={};S.regList.forEach(function(t){if(v===S.regVol)delete S.regVolT[t];else S.regVolT[t]=v});touched=true;save()}
+    if(key.charAt(0)==='d'){var a0=Q[+key.slice(2)];if(!a0)return;v=a0.vol;Q.forEach(function(a){a.vol=v});S.vol=v;$('vol').value=v;save();paint();saveQ()}
+    else{v=regVolFor(+key.slice(2));if(!S.regVolT||typeof S.regVolT!=='object')S.regVolT={};S.regVol=v;S.regVolT={};touched=true;regSave();paint()}
     renderQ();
   }
   function qVolSet(key,v,redraw){
@@ -2422,7 +2418,7 @@ main>p,main>h1{color:var(--textB)}
     [['slOpen',!at&&slPick],['slChange',!!at&&slPick]].forEach(function(x){$(x[0]).setAttribute('aria-expanded',x[1]?'true':'false')});
     if(!at)return;
     $('slBig').textContent=(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';
-    $('slSub').textContent=at>Date.now()?'of sleep left until '+slClock(at):'Your '+slClock(at)+' wake-up time has passed';
+    $('slSub').textContent=at>Date.now()?'until '+slClock(at):'Your '+slClock(at)+' wake-up time has passed';
   }
   // if the app reloads after the night screen is gone (all alarms done), a running countdown shows at the top of home
   function slGoHome(){slHome=true;if(!(slAt()>Date.now())){slHome=false;return}var t=$('setup');t.insertBefore($('slBox'),t.firstChild);slPaint();setInterval(function(){if(slHome)slPaint()},1000)}
@@ -2430,11 +2426,11 @@ main>p,main>h1{color:var(--textB)}
   function paintNightVol(){
     var bx=$('nightVol');if(!bx)return;bx.classList.toggle('hidden',!S.cueOn||cueOffTonight);
     var hi=cv(),lo=cvLo(),sh=cueSet||S.cueVol,sl=cueSetLo||S.cueVolLo;
-    var rng=function(a,b){return a===b?b+'%':a+'% to '+b+'%'},at=function(v){return 'calc(14px + (100% - 28px) * '+((v-1)/99)+')'};
-    [['nvRange',hi],['nvLo',lo]].forEach(function(x){var el=$(x[0]);if(!el.classList.contains('drag'))el.value=x[1]});
+    var rng=function(a,b){return a===b?b+'%':a+'% to '+b+'%'},half=(hi-lo)/2,mn=Math.ceil(1+half),mx=Math.max(mn,Math.floor(100-half));
+    var el=$('nvRange');el.min=mn;el.max=mx;if(!el.classList.contains('drag'))el.value=Math.round((lo+hi)/2);
     $('nvNow').textContent=rng(lo,hi);$('nvSet').textContent=rng(sl,sh);
-    var f=$('nvFill');f.style.left=((lo-1)/99*100)+'%';f.style.width=((hi-lo)/99*100)+'%';
-    $('nvTick').style.left=at(sh);$('nvTickLo').style.left=at(sl);
+    
+    $('nvTick').style.left='calc(14px + (100% - 28px) * '+(mx>mn?Math.max(0,Math.min(1,((sl+sh)/2-mn)/(mx-mn))):0)+')';
     $('nvBack').classList.toggle('hidden',hi===sh&&lo===sl);
     paintPrac();
   }
@@ -2653,9 +2649,9 @@ main>p,main>h1{color:var(--textB)}
   function cdPaint(now){
     var l=$('cdLine');if(!l)return;
     var nx=0;runs.forEach(function(r){if(r.state==='wait'&&(!nx||r.target<nx))nx=r.target});
-    if(!nx){l.textContent='No alarm coming up';return}
+    $('cdT').classList.toggle('hidden',!nx);if(!nx){l.textContent='No alarm coming up';return}
     var m=Math.max(1,Math.ceil((nx-now)/60000)),h=Math.floor(m/60);
-    l.textContent=(h?h+' h '+(m%60)+' min':m+' min')+' until next alarm';
+    l.textContent=h?h+' h '+(m%60)+' min':m+' min';
   }
   function drawNight(now,force){
     var nb=$('nightBar');
@@ -2667,7 +2663,7 @@ main>p,main>h1{color:var(--textB)}
     nb.classList.toggle('over',over);$('asleepBlk').classList.toggle('over',over);
     var tm0=Math.floor(tot/60000);
     if(el<0&&!awakePh){$('nbBig').textContent=Math.floor(tm0/60)+':'+pad(tm0%60);$('nbSub').textContent='falling asleep '+Math.ceil(-el/60000)+'m'}
-    else{var mm=tm0;$('nbBig').textContent=Math.floor(mm/60)+':'+pad(mm%60);$('nbSub').textContent=awakePh?'awake (paused)':over?'10 h passed':'asleep'}
+    else{var mm=tm0;$('nbBig').textContent=Math.floor(mm/60)+':'+pad(mm%60);$('nbSub').textContent=awakePh?'awake (paused)':over?'10 h passed':''}
     cdPaint(now);
     var g=$('nbGraph'),W=g.clientWidth||300;
     function X(t){return Math.max(0,Math.min(1,(t-base)/span))}
@@ -3291,15 +3287,31 @@ main>p,main>h1{color:var(--textB)}
   $('cueVolLo').addEventListener('input',function(){var v=+this.value;volFix();S.cueVolLo=v;if(S.cueVol<v){S.cueVol=v;$('cueVol').value=v}volFix();save();volPaintT()});
   $('cueVol').addEventListener('input',function(){var v=+this.value;volFix();S.cueVol=v;if(S.cueVolLo>v){S.cueVolLo=v;$('cueVolLo').value=v}volFix();save();volPaintT()});
   ['cueVolLo','cueVol'].forEach(function(id){$(id).addEventListener('change',function(){cueSave()})});
-  $('nvRange').oninput=function(){var v=+this.value,l=cvLo();cueOv=v;cueOvLo=Math.min(l,v);paintNightVol();saveLive()};
-  $('nvLo').oninput=function(){var v=+this.value,h=cv();cueOvLo=v;cueOv=Math.max(h,v);paintNightVol();saveLive()};
+  $('nvRange').oninput=function(){var gap=cv()-cvLo(),lo=Math.max(1,Math.min(100-gap,Math.round(+this.value-gap/2)));cueOvLo=lo;cueOv=lo+gap;paintNightVol();saveLive()};
   $('nvBack').onclick=function(){cueOv=cueSet||null;cueOvLo=cueSetLo||null;paintNightVol();saveLive()};
   $('alVol').oninput=function(){alOv=+this.value;paintAlVol();natPlan(false);saveLive()};
-  $('slOpen').onclick=$('slChange').onclick=function(){slPick=!slPick;if(slPick)$('slTime').value=S.wakeAt||'';slPaint()};
+  // typed wake time: 730 = 7:30, 7 = 7:00, 13-23 = 24-hour
+  function slParse(){
+    var v=$('slTime').value.trim(),m=/^(\d{1,2})[:. ](\d{1,2})$/.exec(v),h,mi;
+    if(m){h=+m[1];mi=+m[2]}else if(/^\d{1,4}$/.test(v)){h=v.length<3?+v:+v.slice(0,-2);mi=v.length<3?0:+v.slice(-2)}else return null;
+    if(h>23||mi>59)return null;
+    if(h>=1&&h<=12)h=h%12+($('slAp').textContent==='PM'?12:0);
+    var d=new Date();d.setHours(h,mi,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+    return {d:d,v:pad(h)+':'+pad(mi)};
+  }
+  function slPrev(){var t=slParse(),m=t?Math.ceil((t.d.getTime()-Date.now())/60000):0;$('slPrev').textContent=t?slClock(t.d.getTime())+', in '+Math.floor(m/60)+' h '+(m%60)+' min':'Type the time, like 730'}
+  $('slOpen').onclick=$('slChange').onclick=function(){
+    slPick=!slPick;
+    if(slPick){var p=/^(\d\d):(\d\d)/.exec(S.wakeAt||''),h=p?+p[1]:0;$('slAp').textContent=p&&h>=12?'PM':'AM';$('slTime').value=p?(h%12||12)+':'+p[2]:'';slPrev()}
+    slPaint();
+  };
+  $('slTime').oninput=slPrev;
+  $('slTime').onfocus=function(){var el=this;setTimeout(function(){el.select()},0)};
+  $('slTime').onkeydown=function(e){if(e.key==='Enter'){this.blur();$('slSet').onclick()}};
+  $('slAp').onclick=function(){this.textContent=this.textContent==='AM'?'PM':'AM';slPrev()};
   $('slSet').onclick=function(){
-    var v=$('slTime').value,p=/^(\d\d):(\d\d)/.exec(v);if(!p){$('slTime').focus();return}
-    var d=new Date();d.setHours(+p[1],+p[2],0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
-    S.wakeAt=v;save();try{localStorage.setItem('lucid_wake',JSON.stringify({n:runStartAt,at:d.getTime()}))}catch(e){}
+    var t=slParse();if(!t){$('slTime').focus();return}
+    var d=t.d;S.wakeAt=t.v;save();try{localStorage.setItem('lucid_wake',JSON.stringify({n:runStartAt,at:d.getTime()}))}catch(e){}
     slPick=false;slPaint();
   };
   $('slOff').onclick=function(){try{localStorage.removeItem('lucid_wake')}catch(e){}slPick=false;slPaint()};
@@ -4444,7 +4456,7 @@ main>p,main>h1{color:var(--textB)}
     if(!awakePh)return;
     var up=now-awakePh.from,left=awakePh.stay*60000-up,rc=!!awakePh.recall;
     $('awTitle').textContent=rc?'Write your dream. Your dream alarms are paused.':'You are up. Your dream alarms are paused.';
-    $('awakeTime').style.display=rc?'none':'';$('awSteps').style.display=rc?'none':'flex';
+    $('awakeTime').style.display=$('awTimeT').style.display=rc?'none':'';$('awSteps').style.display=rc?'none':'flex';
     $('awakeTime').textContent=(left>=0?'':'+')+fmtT(Math.abs(left)/1000);
     $('awakeSub').textContent=rc?'Then tap the button. If you forget, the alarms resume after 10 min without typing.':left>=0?'left of the '+awakePh.stay+' min stay-up time. You have been up '+Math.floor(up/60000)+' min.':'past the '+awakePh.stay+' min stay-up time.';
     var mn=Math.max(1,Math.min(180,parseInt($('awLag').value)||1)),nx=nextWaiting();
@@ -4633,7 +4645,7 @@ main>p,main>h1{color:var(--textB)}
     L.appendChild(td);
   }
   function loApply(lo){
-    QSOPEN='';QGOPEN='';
+    QSOPEN='';
     Q.length=0;lo.q.slice(0,MAXQ).forEach(function(a){Q.push(JSON.parse(JSON.stringify(a)))});
     var r=lo.reg||{};S.regList=normRegList(Array.isArray(r.list)?r.list.slice():[]);
     if(S.regList.length||'h' in r){
@@ -4951,6 +4963,7 @@ main>p,main>h1{color:var(--textB)}
     if(noCue){cueOffTonight=true;$('cueOffTonight').checked=true;paintNightVol()}
     if(isTest&&TR){var tt0=Date.now();TR.events=[5,15,25,35,45].map(function(x,n){return {at:tt0+x*1000,kind:'cue',n:n+1}});TR.total=5;TR.end=tt0+55000}
     shakeIgnoreUntil=Date.now()+60000;testRun=isTest;
+    if(LOCUR){LOCUR='';loPersist();renderLO()}
     active=true;lastTick=Date.now();pauses=[];hides=[];keepAwake();upd();saveLive();tick=setInterval(upd,250);keepSet(true);lockSet(true);
   };
   [['add','add'],['addSug','sug'],['start','start'],['regAdd','reg'],['regSugGo','regsug']].forEach(function(pr){
