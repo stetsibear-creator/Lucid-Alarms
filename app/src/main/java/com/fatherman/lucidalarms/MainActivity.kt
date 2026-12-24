@@ -56,13 +56,14 @@ class MainActivity : Activity() {
                 return try {
                     val vid = params.acceptTypes.any { it.contains("video") }
                     val img = params.acceptTypes.any { it.contains("image") }
+                val aud = params.acceptTypes.any { it.contains("audio") }
                     val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        if (vid) { type = "*/*"; putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*")) } else type = if (img) "image/*" else "audio/*"
+                        if (vid && !aud) type = "video/*" else if (vid) { type = "*/*"; putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*")) } else type = if (img) "image/*" else "audio/*"
                         putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
                     }
                     Reopen.grace()
-                    startActivityForResult(Intent.createChooser(intent, if (vid) "Choose audio or video" else if (img) "Choose a picture" else "Choose audio"), chooserCode)
+                    startActivityForResult(Intent.createChooser(intent, if (vid && !aud) "Choose a video" else if (vid) "Choose audio or video" else if (img) "Choose a picture" else "Choose audio"), chooserCode)
                     true
                 } catch (e: Exception) {
                     chooser = null
