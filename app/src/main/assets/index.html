@@ -96,7 +96,7 @@ a.ext{color:inherit;text-decoration:underline dotted}
 #endNotes #enClose{width:100%;padding:20px;font-size:20px;margin-top:20px;background:#34c77b;color:#06210f}#endNotes #enClose.enSure{background:#e0354a;color:#fff}
 #endNotes #enNote{min-height:1.2em;margin:0;font-size:13px}
 .rWave{position:relative;align-self:stretch;width:100%;box-sizing:border-box;height:42px;border-radius:8px;background:#141a2e;border:1px solid #2a3150;touch-action:pan-y;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none}.rWave canvas{width:100%;height:100%;display:block}.rHead{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#fff;display:none;pointer-events:none}.rWave.on .rHead{display:block}
-#endAwake .eaIn{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding-top:40px;text-align:center}#eaMin{width:64px;min-width:0;padding:9px 2px;text-align:center;-moz-appearance:textfield;appearance:textfield}#eaMin::-webkit-inner-spin-button,#eaMin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#eaTime{width:150px;min-width:0;padding:9px 6px;text-align:center}#endAwake .enSpin button{min-width:0;width:44px;padding:9px 0;font-size:15px}#endAwake .eaOr{font-size:13px;color:var(--muted);margin:6px 0}#eaNote{min-height:2.4em;margin:0;font-size:13px}#eaDone{width:100%;padding:20px;font-size:20px;margin-top:14px;background:#34c77b;color:#06210f}
+#endAwake .eaIn{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:560px;margin:0 auto;min-height:100%;box-sizing:border-box;text-align:center}#endAwake .eaIn h2{margin-top:auto}#endAwake #eaNote{margin-bottom:auto}#eaDone{width:100%;flex:none}#eaMin{width:64px;min-width:0;padding:9px 2px;text-align:center;-moz-appearance:textfield;appearance:textfield}#eaMin::-webkit-inner-spin-button,#eaMin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#eaTime{width:150px;min-width:0;padding:9px 6px;text-align:center}#endAwake .enSpin button{min-width:0;width:44px;padding:9px 0;font-size:15px}#endAwake .eaOr{font-size:13px;color:var(--muted);margin:6px 0}#eaNote{min-height:2.4em;margin:0;font-size:13px}#eaDone{width:100%;padding:20px;font-size:20px;margin-top:14px;background:#34c77b;color:#06210f}
 #extAsk{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 #extAsk .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:320px;display:flex;flex-direction:column;gap:12px;font-size:15px}
 #noteLog>summary,#signBox>summary{font-size:16px}
@@ -4885,13 +4885,11 @@ main>p,main>h1{color:var(--textB)}
   $('ncBoth').onclick=function(){ncHide();startMode='both';$('start').onclick()};
   function ncShow(){
     var tc=!!(S.tcOn&&tcWindows().length),pr=pracOn(),m=$('ncMsg'),B=$('ncBoth'),T=$('ncTrain'),Y=$('ncYes');
-    B.classList.toggle('hidden',!(tc&&pr));T.classList.remove('hidden');Y.classList.remove('hidden');
-    if(tc){
-      if(pr){m.textContent='You have no alarms. Set-time cues and practice cues can play without them. What should play tonight?';T.textContent='Only practice cues';Y.textContent='No cues'}
-      else{m.textContent='You have no alarms. Only your set-time cues will play (practice is off). Continue?';B.classList.add('hidden');T.classList.add('hidden');Y.textContent='Start with set-time cues'}
-    }else if(pr){m.textContent=(S.tcOn?'You have no alarms and no set-time cues, so ':'Your cues are set to play after alarms, and you have none, so ')+'only practice cues will play (while you fall asleep). Continue?';T.textContent='With cues';Y.textContent='Without cues'}
-    else{m.textContent='You have no alarms and practice is off, so no cues will play tonight. Continue?';T.classList.add('hidden');Y.textContent='Start anyway'}
-    if(S.catchOn)m.textContent+=' Sleep-onset catches play either way.';
+    B.classList.toggle('hidden',!tc);T.classList.toggle('hidden',tc||!pr);Y.classList.remove('hidden');
+    if(tc){m.textContent='No alarms. Your set-time cues'+(pr?' and practice cues':'')+' still play at their own times.';B.textContent='Use all cues';Y.textContent='Skip all cues'}
+    else if(pr){m.textContent='No alarms, so only practice cues will play.';T.textContent='With practice cues';Y.textContent='Without practice cues'}
+    else{m.textContent='No alarms, so no cues will play.';Y.textContent='Start anyway'}
+    if(S.catchOn)m.textContent+=' Sleep-onset catches still play.';
     $('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,8000);
   }
   $('start').onclick=async function(){
@@ -4899,7 +4897,7 @@ main>p,main>h1{color:var(--textB)}
     var noAl=!Q.length&&!S.regOn&&!S.drOn;
     if(noAl&&!remShown){showRemCard();return}
     if(noAl&&S.cueOn&&!startMode&&((S.tcOn&&tcWindows().length)||pracOn()||!S.tcOn)){ncShow();return}
-    var noCue=noAl&&startMode==='nocue'&&!(S.tcOn&&tcWindows().length&&!pracOn()),tcOff=noAl&&startMode==='train'&&!!(S.tcOn&&tcWindows().length);startMode='';
+    var noCue=noAl&&startMode==='nocue',tcOff=noAl&&startMode==='train'&&!!(S.tcOn&&tcWindows().length);startMode='';
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     if(AUD.pending>0){$('audioNote').textContent='Still getting your audio from your other devices. Try again in a moment.';return}
     for(var qi=0;qi<Q.length;qi++)if(/^u_/.test(Q[qi].sound)&&!CUSTOM[Q[qi].sound]){$('audioNote').textContent='One of your alarms uses an audio file that is not on this device yet. Wait a moment, or pick another sound.';return}
@@ -5353,9 +5351,9 @@ main>p,main>h1{color:var(--textB)}
   $('remGapNight').oninput=function(){S.remGap=+this.value;touched=true;save();remPaint();if(typeof natPlan==='function')natPlan(false)};
   $('remHear').onclick=function(){try{prevPlay(buildRem(Math.max(.01,Math.min(1,(+S.remVol||40)/100))))}catch(e){}};
   function showRemCard(){
-    remShown=true;remPaint();var d=$('secRem');d.open=true;
+    var sb=$('start'),y0=sb.getBoundingClientRect().top,keep=function(){window.scrollBy({top:sb.getBoundingClientRect().top-y0,behavior:'instant'})};
+    remShown=true;remPaint();var d=$('secRem');d.open=true;keep();requestAnimationFrame(keep);
     setTimeout(function(){
-      try{d.scrollIntoView({block:'center'})}catch(e){}
       d.classList.remove('hlMain','hlSub');void d.offsetWidth;d.classList.add('hlMain');setTimeout(function(){d.classList.remove('hlMain')},2600);
       var lb=$('remOn').closest('label');if(lb){lb.classList.remove('chkHl');void lb.offsetWidth;lb.classList.add('chkHl');setTimeout(function(){lb.classList.remove('chkHl')},3700)}
     },450);
