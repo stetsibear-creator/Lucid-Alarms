@@ -178,7 +178,7 @@ select#cueTune option,select#cueMixMain option,select#cueMixRare option,select#r
 .secin{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 .wbBox{border:1.5px dashed rgba(190,198,230,.35);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
 #editGrp{margin-top:34px;padding:14px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(190,198,230,.15);display:flex;flex-direction:column;gap:16px}
-#editGrp #nightVol{margin:0!important}
+#editGrp #pracBox{margin:0!important}
 #editGrp>details,#editGrp>#notesBlk,#editGrp>#cantSleep{margin-top:0!important}
 .csTitle{font-size:18px;font-weight:800}
 #queue{border:1.5px solid #000;border-radius:12px;padding:10px;min-height:46px}
@@ -816,13 +816,8 @@ main>p,main>h1{color:var(--textB)}
         <p class="note" id="csMsg" style="margin-top:8px"></p>
         <p class="note" id="csHint" style="margin-top:8px"></p>
       </div>
+      <div id="alVolBox" class="hidden"><div class="row" style="justify-content:space-between"><b class="csTitle">Alarm volume tonight</b><b id="alVolNow">50%</b></div><input id="alVol" type="range" min="10" max="100" step="1" value="50" aria-label="Alarm volume tonight"><details class="src nts"><summary>Notes</summary><p class="note" style="margin-top:6px">50% is everything as you set it. Higher or lower changes all DEILD, WBTB and recall alarms and all cues together. Anything already at full volume may not get louder.</p></details></div>
       <div id="pracBox" class="hidden" style="margin:14px 0 4px"><button id="pracEnd" class="ghost" style="width:100%">End practice cues for tonight</button><p class="note hidden" id="pracMsg" style="margin:0">Practice cues are off for the rest of tonight.</p></div>
-      <div id="alVolBox" class="hidden"><div class="row" style="justify-content:space-between"><b class="csTitle">Alarm volume tonight</b><b id="alVolNow">100%</b></div><input id="alVol" type="range" min="10" max="100" step="1" value="100" aria-label="Alarm volume tonight"><details class="src nts"><summary>Notes</summary><p class="note" style="margin-top:6px">100% is each alarm at the volume you set. Lower turns every DEILD and WBTB alarm down together. Cue volume is separate.</p></details></div>
-      <div id="nightVol" class="hidden" style="margin:14px 0 4px">
-        <div class="row" style="justify-content:space-between"><b class="csTitle">Cue volume tonight</b><span><b id="nvNow">30%</b></span></div>
-        <div style="position:relative"><input id="nvRange" type="range" min="1" max="100" step="1" aria-label="Cue volume tonight, both ends together"><div id="nvTick" class="nvTk" aria-hidden="true"></div></div>
-        <p class="note" style="margin-top:6px">Set at start: <b id="nvSet">18% to 30%</b>. <button id="nvBack" class="ghost small hidden" style="margin-left:6px">Back to it</button></p>
-      </div>
       <div id="silBox" class="hidden" >
         <div class="row" style="justify-content:space-between"><b id="silT" class="csTitle">Not silent</b><span class="note" id="silMax"></span></div>
         <input id="silRange" type="range" min="0" max="900" step="1" value="0" aria-label="Silence left after movement">
@@ -2395,16 +2390,17 @@ main>p,main>h1{color:var(--textB)}
   function pad(n){return(n<10?'0':'')+n}
   function ringSay(r){return r.a.recall?'Dream recall: tap the button and write your dream.':r.a.reg?'Time to wake up. Tap the button when you are awake.':'Stay still. Go back to sleep.'}
   var drTyped=0;document.addEventListener('input',function(e){if(e.target&&e.target.id==='notes')drTyped=Date.now()});
-  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0,catchAt=[],catchDone=[],catchSt={n:0,caught:0},lastCatchT=0,natCatchOk=false,catchOvT=null,pracOff=false,cueOvLo=null,cueSetLo=0,alOv=100;
+  var battStart=null,runLogged=false,lastTick=0,pauses=[],hides=[],wakeOK=null,lastSave=0,alarmPausedUntil=0,regPausedUntil=0,awakeAt=0,nightT0=0,runStartAt=0,lastNight=0,extraCues=[],awakePh=null,cueOv=null,cueSet=0,sleptBank=0,catchAt=[],catchDone=[],catchSt={n:0,caught:0},lastCatchT=0,natCatchOk=false,catchOvT=null,pracOff=false,cueOvLo=null,cueSetLo=0,alOv=50;
   function cv(){return cueOv==null?S.cueVol:cueOv}
   function cvLo(){volFix();return Math.min(cv(),cueOvLo==null?S.cueVolLo:cueOvLo)}
   var RAMP0=.6,GAPLO=.57,GAPHI=1.43;
   function rampN(){return Math.min(1,cvLo()/Math.max(1,cv()))}
-  // tonight's alarm volume: 100% = each alarm as set; lower turns every DEILD and WBTB alarm down together (not cues)
-  function alMul(){var v=Math.max(10,Math.min(100,alOv))/100;return v*v}
+  // tonight's volume bar: 50 = everything as set; it scales every DEILD, WBTB and recall alarm and every cue together
+  function volK(){return Math.max(10,Math.min(100,alOv))/50}
+  function alMul(){var v=Math.min(1,volK());return v*v}
   function paintAlVol(){
     var bx=$('alVolBox');if(!bx)return;
-    bx.classList.toggle('hidden',!(active&&runs.some(function(r){return r.state==='wait'||r.state==='ring'})));
+    bx.classList.toggle('hidden',!(active&&((S.cueOn&&!cueOffTonight)||runs.some(function(r){return r.state==='wait'||r.state==='ring'}))));
     var el=$('alVol');if(!el.classList.contains('drag'))el.value=alOv;$('alVolNow').textContent=alOv+'%';
   }
   // "Sleep left": time until my real wake-up (rung by another app; this only counts down). Only a button until used.
@@ -2423,17 +2419,7 @@ main>p,main>h1{color:var(--textB)}
   // if the app reloads after the night screen is gone (all alarms done), a running countdown shows at the top of home
   function slGoHome(){slHome=true;if(!(slAt()>Date.now())){slHome=false;return}var t=$('setup');t.insertBefore($('slBox'),t.firstChild);slPaint();setInterval(function(){if(slHome)slPaint()},1000)}
   function slBack(){if(!slHome)return;slHome=false;slPick=false;var a=$('asleepBlk');a.parentNode.insertBefore($('slBox'),a.nextSibling);$('slBox').classList.remove('hidden')}
-  function paintNightVol(){
-    var bx=$('nightVol');if(!bx)return;bx.classList.toggle('hidden',!S.cueOn||cueOffTonight);
-    var hi=cv(),lo=cvLo(),sh=cueSet||S.cueVol,sl=cueSetLo||S.cueVolLo;
-    var rng=function(a,b){return a===b?b+'%':a+'% to '+b+'%'},half=(hi-lo)/2,mn=Math.ceil(1+half),mx=Math.max(mn,Math.floor(100-half));
-    var el=$('nvRange');el.min=mn;el.max=mx;if(!el.classList.contains('drag'))el.value=Math.round((lo+hi)/2);
-    $('nvNow').textContent=rng(lo,hi);$('nvSet').textContent=rng(sl,sh);
-    
-    $('nvTick').style.left='calc(14px + (100% - 28px) * '+(mx>mn?Math.max(0,Math.min(1,((sl+sh)/2-mn)/(mx-mn))):0)+')';
-    $('nvBack').classList.toggle('hidden',hi===sh&&lo===sl);
-    paintPrac();
-  }
+  function paintNightVol(){paintPrac()}
   // end practice cues for the rest of the night (button, and always after the WBTB wake-up)
   var pracArm=0;
   function paintPrac(){
@@ -2480,7 +2466,7 @@ main>p,main>h1{color:var(--textB)}
     setSession(false);
     if(wake){try{wake.release()}catch(e){}wake=null}
     try{localStorage.removeItem('deild_live')}catch(e){}
-    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;alOv=100;slPick=false;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
+    hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;alOv=50;slPick=false;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
     cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
@@ -3012,6 +2998,7 @@ main>p,main>h1{color:var(--textB)}
   function playCue(vol,kind){
     if(natOn&&natCueOk&&(kind==='train'||kind==='night'))return;
     if(!ael)return;
+    if(active)vol=Math.min(1,vol*volK());
     var u=buildCue(vol,kind==='train'?cuePickP():cuePick()),old=cueUrl;cueUrl=u;
     ael.loop=false;ael.volume=1;ael.src=u;
     var p=ael.play();if(p&&p.catch)p.catch(function(){});
@@ -3024,11 +3011,12 @@ main>p,main>h1{color:var(--textB)}
   function moveThr(){var k=Math.max(1,Math.min(10,Math.round(+S.moveSens||6)));return MVTHR[k-1]}
   // a shake: no alarm or cue begins until the silence ends (a ringing alarm keeps ringing)
   function shakeAt(t){
-    if(testing||silOffTonight||!(S.shakeSil>0)||t<shakeIgnoreUntil||(lastCatchT&&t-lastCatchT>=0&&t-lastCatchT<120000))return;
+    if(testing||silOffTonight||!(S.shakeSil>0)||fallingAsleep(t)||t<shakeIgnoreUntil||(lastCatchT&&t-lastCatchT>=0&&t-lastCatchT<120000))return;
     var full=S.shakeSil*60000;if(silentUntil-t>full*0.66)return;
     var u=t+full;if(u>silentUntil){silentUntil=u;if(!natOn&&ael&&!ringingNow())silent()}
   }
   function moveDuringRing(now){shakeAt(now)}
+  function fallingAsleep(t){return active&&!testRun&&(!!awakePh||t<nightT0)}
   function enableMotion(){
     if(motionOn)return;
     function attach(){
@@ -3287,8 +3275,6 @@ main>p,main>h1{color:var(--textB)}
   $('cueVolLo').addEventListener('input',function(){var v=+this.value;volFix();S.cueVolLo=v;if(S.cueVol<v){S.cueVol=v;$('cueVol').value=v}volFix();save();volPaintT()});
   $('cueVol').addEventListener('input',function(){var v=+this.value;volFix();S.cueVol=v;if(S.cueVolLo>v){S.cueVolLo=v;$('cueVolLo').value=v}volFix();save();volPaintT()});
   ['cueVolLo','cueVol'].forEach(function(id){$(id).addEventListener('change',function(){cueSave()})});
-  $('nvRange').oninput=function(){var gap=cv()-cvLo(),lo=Math.max(1,Math.min(100-gap,Math.round(+this.value-gap/2)));cueOvLo=lo;cueOv=lo+gap;paintNightVol();saveLive()};
-  $('nvBack').onclick=function(){cueOv=cueSet||null;cueOvLo=cueSetLo||null;paintNightVol();saveLive()};
   $('alVol').oninput=function(){alOv=+this.value;paintAlVol();natPlan(false);saveLive()};
   // typed wake time: 730 = 7:30, 7 = 7:00, 13-23 = 24-hour
   function slParse(){
@@ -4845,7 +4831,7 @@ main>p,main>h1{color:var(--textB)}
   // the night plan: cue times and settings, move settings, awake, pauses (sent whenever any of it changes)
   function natPlan(force){
     if(!NAT||!natOn||typeof NAT.nightPlan!=='function')return;
-    var p={alm:alOv/100,cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:rampN(),gap:(gapFix(),S.cueGap),lo:S.cueGapLo/S.cueGap,hi:S.cueGapHi/S.cueGap,delay:+S.cueDelay||10,delayOn:delayOn(),dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
+    var p={alm:volK(),cueOn:!!S.cueOn&&natCueOk,cueOff:!!cueOffTonight,vol:cv()/100,ramp0:rampN(),gap:(gapFix(),S.cueGap),lo:S.cueGapLo/S.cueGap,hi:S.cueGapHi/S.cueGap,delay:+S.cueDelay||10,delayOn:delayOn(),dur:+S.cueDur||60,durLo:S.cueDurLo,durHi:S.cueDurHi,t0:nightT0,base:sleptBank||0,
       cueMove:0,deildMove:0,regMove:0,sil:silOffTonight?0:(+S.shakeSil||0),silSet:silSetAt,silVal:silSetVal,ign:shakeIgnoreUntil,test:!!testRun,thr:moveThr(),awake:!!awakePh,awakeEnd:(awakePh&&!awakePh.recall)?(awakePh.from+awakePh.stay*60000):0,pausedUntil:cuePausedUntil||0,
       catches:practicing?[]:catchAt.slice(),catchVol:Math.max(.01,Math.min(1,(+S.catchVol||25)/100)),catchOk:!!natCatchOk,train:(TR&&!TR.done&&!practicing)?TR.events.map(function(e){return e.at}):[],extra:extraCues.slice(),
       sess:sessions.filter(function(s){return s.wb||s.tc}).map(function(s){return [s.start,s.end]}),
@@ -4983,7 +4969,7 @@ main>p,main>h1{color:var(--textB)}
     if(!cancelArmed){cancelArmed=true;b.textContent='Tap again to end the sleep session';setTimeout(function(){cancelArmed=false;b.textContent='End sleep session'},4000);return}
     cancelArmed=false;b.textContent='End sleep session';
     var t=Date.now();runs.forEach(function(r){if(r.state==='wait'||r.state==='ring')r.cancelAt=t});
-    endCueVol=cueOv!=null?cueOv:(cueSet||S.cueVol||30);
+    endCueVol=Math.min(100,(cueOv!=null?cueOv:(cueSet||S.cueVol||30))*volK());
     var eaBf=HIST.map(function(h){return h.id});
     logRun();resetAll();try{localStorage.removeItem('lucid_wake')}catch(e){}eaStart(eaBf);
   };
@@ -5316,11 +5302,12 @@ main>p,main>h1{color:var(--textB)}
   paintShake();
   function paintSil(){
     var box=$('silBox'),on=active&&S.shakeSil>0&&((S.cueOn&&!cueOffTonight)||runs.length>0);box.classList.toggle('hidden',!on);if(!on)return;
-    var now=Date.now(),left=Math.max(0,silentUntil-now),mx=Math.max(1,Math.round(S.shakeSil*60)),rg=$('silRange');
+    var now=Date.now(),fa=fallingAsleep(now);if(fa&&silentUntil>now){silentUntil=0;silSetAt=now;silSetVal=0;natPlan(false)}
+    var left=Math.max(0,silentUntil-now),mx=Math.max(1,Math.round(S.shakeSil*60)),rg=$('silRange');rg.disabled=fa;
     if(+rg.max!==mx)rg.max=mx;if(now-silTouch>1500)rg.value=Math.min(mx,Math.round(left/1000));
     var sec=Math.ceil(left/1000);$('silT').textContent=sec>0?'Silent for '+Math.floor(sec/60)+':'+pad(sec%60):'Not silent';
     var so=$('silOff');so.classList.toggle('off',silOffTonight);so.textContent=silOffTonight?'Movement silence: off for tonight':'Movement silence: on';
-    $('silMax').textContent=now<shakeIgnoreUntil?'Movement ignored for '+Math.ceil((shakeIgnoreUntil-now)/1000)+' s':'Full = '+fmtSil(+S.shakeSil)
+    $('silMax').textContent=fa?'Starts after your fall-asleep time':now<shakeIgnoreUntil?'Movement ignored for '+Math.ceil((shakeIgnoreUntil-now)/1000)+' s':'Full = '+fmtSil(+S.shakeSil)
   }
   $('silRange').addEventListener('input',function(){var t=Date.now();silTouch=t;silentUntil=t+(+this.value)*1000;shakeIgnoreUntil=t+30000;silSetAt=t;silSetVal=silentUntil;natPlan(false);paintSil()});
   $('silOff').onclick=function(){silOffTonight=!silOffTonight;natPlan(false);saveLive();paintSil()};
@@ -5611,7 +5598,7 @@ main>p,main>h1{color:var(--textB)}
     var lv=window.__resumeLv,f=lv.full;window.__resumeLv=null;
     for(var w=0;w<600&&!READY;w++)await new Promise(function(r){setTimeout(r,100)});
     runs=f.runs;runStartAt=lv.start||lv.beat;nightT0=f.nightT0;awakePh=f.awakePh||null;sessions=f.sessions||[];TR=f.TR||null;extraCues=f.extra||[];catchAt=f.catchAt||[];catchDone=f.catchDone||[];catchSt=f.catchSt||{n:0,caught:0};
-    cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;silentNight=!!f.sn;natRemOk=!!f.remOk;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;cueOvLo=f.cueOvLo==null?null:f.cueOvLo;cueSetLo=f.cueSetLo||S.cueVolLo;alOv=f.alOv||100;pracOff=!!f.pracOff;
+    cueOffTonight=!!f.cueOff;$('cueOffTonight').checked=cueOffTonight;silentNight=!!f.sn;natRemOk=!!f.remOk;cueOv=f.cueOv==null?null:f.cueOv;cueSet=f.cueSet||S.cueVol;cueOvLo=f.cueOvLo==null?null:f.cueOvLo;cueSetLo=f.cueSetLo||S.cueVolLo;alOv=f.alOv||50;pracOff=!!f.pracOff;
     silentUntil=f.sil||0;silOffTonight=!!f.silOff;shakeIgnoreUntil=f.ign||0;silSetAt=f.silSetAt||0;silSetVal=f.silSetVal||0;adjLog=f.adjLog||[];sleptBank=f.slept||0;
     cueStats={train:lv.train||0,night:lv.night||0};cuePausedUntil=f.cpu||0;alarmPausedUntil=f.apu||0;regPausedUntil=f.rpu||0;battStart=f.batt0==null?null:f.batt0;
     pauses=lv.pauses||[];hides=(lv.hides||[]).concat([{k:'shown',t:Date.now()}]);wakeOK=lv.wake;

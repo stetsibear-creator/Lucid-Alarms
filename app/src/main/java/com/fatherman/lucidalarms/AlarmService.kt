@@ -12,6 +12,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.media.audiofx.LoudnessEnhancer
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -66,12 +67,12 @@ class AlarmService : Service() {
     private var muted = false
     private var night = 1f
 
-    // "Alarm volume tonight" (night screen): the page puts it in the night plan; same squared curve as the alarm %
-    private fun nightMul(): Float {
-        if (curKind != "deild" && curKind != "wbtb") return 1f
+    // the night screen's volume bar (1.0 = as set), same squared curve as the alarm %
+    private var boost: LoudnessEnhancer? = null
+    private fun nightK(): Float {
+        if (curKind == "test") return 1f
         val a = try { JSONObject(Store.prefs(this).getString("nightPlan", "{}") ?: "{}").optDouble("alm", 1.0) } catch (e: Exception) { 1.0 }
-        val v = if (a.isNaN()) 1f else a.toFloat().coerceIn(0.1f, 1f)
-        return v * v
+        return if (a.isNaN()) 1f else a.toFloat().coerceIn(0.2f, 2f)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -181,7 +182,12 @@ class AlarmService : Service() {
                 }
                 prepare()
                 val v0 = if (fadeMs > 0) 0.02f else 1f
-                night = nightMul()
+                val k = nightK()
+                night = minOf(1f, k * k)
+                // above "as set": the player cannot pass 100%, so add gain (in millibels)
+                if (k > 1f) try {
+                    boost = LoudnessEnhancer(audioSessionId).apply { setTargetGain((2000 * kotlin.math.log10(k * k)).toInt()); enabled = true }
+                } catch (e: Exception) { }
                 setVolume(v0 * night, v0 * night)
                 start()
             }
@@ -230,6 +236,8 @@ class AlarmService : Service() {
         try { player?.stop() } catch (e: Exception) { }
         try { player?.release() } catch (e: Exception) { }
         player = null
+        try { boost?.release() } catch (e: Exception) { }
+        boost = null
     }
 
     // a newer alarm took over: end this one, keep the service running

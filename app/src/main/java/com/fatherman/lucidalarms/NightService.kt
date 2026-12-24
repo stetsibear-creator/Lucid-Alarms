@@ -332,6 +332,8 @@ class NightService : Service(), SensorEventListener {
 
     private fun playNow(v: Double, kind: String) {
         // a mix plays the rare cue about 15% of the time
+        // tonight's volume bar (1.0 = as set)
+        val k = cfg.optDouble("alm", 1.0).let { if (it.isNaN()) 1.0 else it.coerceIn(0.2, 2.0) }
         val mix = cfg.optDouble("mix", 0.0)
         val f2 = Store.fileOf(this, "cue2")
         var f = if (mix > 0 && f2.exists() && Math.random() < mix) f2 else Store.fileOf(this, "cue")
@@ -355,7 +357,7 @@ class NightService : Service(), SensorEventListener {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 setDataSource(f.absolutePath)
                 prepare()
-                val g = (v * v).toFloat().coerceIn(0f, 1f)
+                val g = (v * v * k * k).toFloat().coerceIn(0f, 1f)
                 setVolume(g, g)
                 setOnCompletionListener { mp -> try { mp.release() } catch (e: Exception) { }; if (cuePlayer === mp) cuePlayer = null; MediaVol.restore(this@NightService) }
                 MediaVol.max(this@NightService)
@@ -414,7 +416,9 @@ class NightService : Service(), SensorEventListener {
         if (now - lastMoveEvent > 5000) { lastMoveEvent = now; Store.event(this, "move", "move", now) }
         // a shake starts the silence (a ringing alarm keeps ringing until turned off)
         val sil = cfg.optDouble("sil", 0.0)
-        if (sil > 0 && now >= ignoreUntil && now - lastCatch > 120000) {
+        // not while falling asleep (before t0) or up for WBTB
+        val fallingAsleep = !cfg.optBoolean("test", false) && (now < cfg.optLong("t0", 0L) || Store.prefs(this).getBoolean("nAwake", false))
+        if (sil > 0 && !fallingAsleep && now >= ignoreUntil && now - lastCatch > 120000) {
             val full = (sil * 60000).toLong()
             val u = now + full
             // refill only once the silence has drained below 66% full
