@@ -54,7 +54,7 @@ button.star[aria-pressed=true]{color:#ffd166}
 .intList{display:flex;flex-direction:column;gap:8px}.intItem{display:flex;gap:8px;align-items:center}
 .intItem textarea{flex:1;min-width:0;width:auto;resize:none;overflow:hidden;line-height:1.35;align-self:stretch;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit}
 .intPick{white-space:nowrap;min-width:88px;text-align:center}.intPick.on{border-color:#7ee08a;color:#7ee08a}
-#howTo>summary::after,#howTo2>summary::after{content:' \1F4D6'}
+#howTo>summary::after,#howTo2>summary::after,#secDrHow>summary::after,#secCtHow>summary::after{content:' \1F4D6'}
 #signBox>summary::after,#runSign>summary::after{content:' \1F4AD'}
 #noteLog>summary::after{content:' \1F4DD'}
 #secSound>summary::after{content:' \1F3B5'}
@@ -68,7 +68,10 @@ button.star[aria-pressed=true]{color:#ffd166}
 #runAlarms>summary::after{content:' \1F514'}
 #cantSleep>summary::after{content:' \23F3'}
 .why>summary::after{content:' \1F52C'}
-#howTo>summary,#howTo2>summary,#runAlarms>summary{font-size:14px;font-weight:600}
+#howTo>summary,#howTo2>summary,#runAlarms>summary,#secDrHow>summary,#secCtHow>summary{font-size:14px;font-weight:600}
+#secDrHow .note,#secCtHow .note{font-size:13px;line-height:1.4}
+#secDrHow,#secCtHow{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0!important;align-self:flex-start}
+#secDrHow>summary,#secCtHow>summary{padding:0!important;min-height:0!important;border:0!important;background:none!important}
 #howTo .how h3,#howTo2 .how h3{font-size:14px;margin:12px 0 4px}
 #howTo .how p,#howTo .how li,#howTo2 .how p,#howTo2 .how li{font-size:13px;line-height:1.4}
 #howCard{padding:12px 16px}
@@ -633,7 +636,7 @@ main>p,main>h1{color:var(--textB)}
     </section>
     <section class="card" id="drCard">
       <details id="drBox"><summary id="drSum">Dream recall alarm (off)</summary><div class="cuein">
-      <details class="sec" id="secDrHow"><summary>Instructions</summary><div class="secin">
+      <details id="secDrHow"><summary>Instructions</summary><div class="secin">
       <p class="note" style="margin:0"><b>What it is:</b> One alarm that wakes you only so you can write down your dream. No technique, no cues.</p>
       <ol class="note" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Tick "Use the dream recall alarm", set the time, and start the night as usual.</li><li>When it rings, lie still a few seconds and go back over the dream.</li><li>Tap "I&rsquo;m awake". Notes opens. Write what you remember, even one detail.</li><li>Tap "I&rsquo;m going back to sleep".</li></ol>
       </div></details>
@@ -659,7 +662,7 @@ main>p,main>h1{color:var(--textB)}
     </section>
     <section class="card" id="catchCard">
       <details id="catchBox"><summary id="catchSum">TDI alarm (TDI-style)</summary><div class="cuein">
-      <details class="sec" id="secCtHow"><summary>Instructions</summary><div class="secin">
+      <details id="secCtHow"><summary>Instructions</summary><div class="secin">
       <p class="note" style="margin:0"><b>What it is:</b> Targeted Dream Incubation (TDI). A soft sound plays a few minutes after you fall asleep, to catch the dream-like pictures that start as you drift off. In MIT&rsquo;s studies it steered dreams toward a chosen theme; it is not tested for lucid dreams.</p>
       <ol class="note" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Before sleep, pick a theme (for example "tree") and tell yourself to think about it.</li><li>Tick "Use the TDI alarm", start the night, and close your eyes.</li><li>When the sound plays, keep your eyes closed and say out loud what you were seeing. If the app is on screen, tap the dark screen once.</li><li>Drift off again. In the morning, write what you remember in Notes.</li></ol>
       </div></details>
