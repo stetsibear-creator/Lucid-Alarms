@@ -70,6 +70,7 @@ button.star[aria-pressed=true]{color:#ffd166}
 .why>summary::after{content:' \1F52C'}
 #howTo>summary,#howTo2>summary,#runAlarms>summary,#secDrHow>summary,#secCtHow>summary{font-size:14px;font-weight:600}
 #secDrHow .note,#secCtHow .note{font-size:13px;line-height:1.4}
+#ctList .grip{touch-action:none}
 #secDrHow,#secCtHow{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0!important;align-self:flex-start}
 #secDrHow>summary,#secCtHow>summary{padding:0!important;min-height:0!important;border:0!important;background:none!important}
 #howTo .how h3,#howTo2 .how h3{font-size:14px;margin:12px 0 4px}
@@ -675,22 +676,22 @@ main>p,main>h1{color:var(--textB)}
       <label class="chk"><input type="checkbox" id="catchOn"><span>Use the TDI alarm</span></label>
       <select id="catchSnd" aria-label="TDI sound" style="display:none"></select>
       <details id="ctMgrBox"><summary id="ctMgrSum">Sound</summary><div class="secin">
-      <p class="note">Tap the circle to choose the sound. Play tests it at this alarm&rsquo;s volume.</p>
+      <p class="note">Tap the circle to choose the sound. Star = favorite. Drag the dots to reorder. Play tests it at this alarm&rsquo;s volume; &#9881; sets that sound&rsquo;s own level.</p>
       <div id="ctList" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" id="ctAddOwn" class="ghost">Add my own sound</button></div>
       </div></details>
       <details class="sec" id="secCtVol" open><summary>Volume and timing</summary><div class="secin">
       <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="TDI volume"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first sound"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of sounds"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between sounds"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first sound"><div class="chips"><button type="button" class="chip" data-ctk="catchFirst" data-ctv="3">Studied: 3 min</button><button type="button" class="chip" data-ctk="catchFirst" data-ctv="1">1 min</button><button type="button" class="chip" data-ctk="catchFirst" data-ctv="5">5 min</button></div></div>
+      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of sounds"><div class="chips"><button type="button" class="chip" data-ctk="catchN" data-ctv="5">Studied: 5</button><button type="button" class="chip" data-ctk="catchN" data-ctv="3">3</button><button type="button" class="chip" data-ctk="catchN" data-ctv="1">1</button></div></div>
+      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between sounds"><div class="chips"><button type="button" class="chip" data-ctk="catchGap" data-ctv="3">Default: 3 min</button><button type="button" class="chip" data-ctk="catchGap" data-ctv="2">2 min</button><button type="button" class="chip" data-ctk="catchGap" data-ctv="5">5 min</button></div></div>
       <label class="chk"><input type="checkbox" id="catchWb"><span>Also when I go back to sleep after WBTB</span></label>
       <div class="row"><button class="ghost small" id="catchHear">Hear it</button></div>
       <p class="note defStat" id="stCt"></p>
       <div class="row defRow"><button class="ghost small" id="ctSaveDef">Save as default</button><button class="ghost small" id="ctResetDef">Load default</button><button class="ghost small" id="ctRev">Revert</button></div>
       </div></details>
       <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p></details>
-      <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this alarm does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
+      <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this alarm does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset and woke people 1 to 5 minutes after it, about 5 times each in the 2023 study; that is where the Studied buttons come from. No study set a fixed gap, so the gap buttons are my guess. This app has no sensor, so times count from your fall-asleep estimate.</p></details>
       </div></details>
     </section>
     <section class="card" id="lagCard">
@@ -3711,22 +3712,52 @@ main>p,main>h1{color:var(--textB)}
     $('catchFirst').value=S.catchFirst;$('catchFirstT').textContent='First catch: '+S.catchFirst+' min after I fall asleep';
     $('catchN').value=S.catchN;$('catchNT').textContent='Catches: '+S.catchN;
     $('catchGap').value=S.catchGap;$('catchGapT').textContent='Gap between catches: about '+S.catchGap+' min (random, '+catchFm(S.catchGap*.67)+' to '+catchFm(S.catchGap*1.33)+' min)';
+    document.querySelectorAll('[data-ctk]').forEach(function(b){b.setAttribute('aria-pressed',String(S[b.getAttribute('data-ctk')]===+b.getAttribute('data-ctv')))});
     $('catchVol').value=S.catchVol;$('catchVolT').textContent='Catch volume: '+S.catchVol+'% (fades in)';
     var sel=$('catchSnd');if(document.activeElement!==sel){var ids=cueAllIds();sel.innerHTML='';ids.forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=(isRc(id)?'Reality check: ':'')+cueName(id);sel.appendChild(o)});if(ids.indexOf(S.catchSnd)<0){var o=document.createElement('option');o.value=S.catchSnd;o.textContent='My cue (loading...)';sel.appendChild(o)}sel.value=S.catchSnd}
-    var L=$('ctList'),cids=cueAllIds();L.innerHTML='';
-    cids.forEach(function(id){
-      var d=document.createElement('div');d.className='snd'+(id===S.catchSnd?' on':'');
-      d.innerHTML='<input type="radio" name="ctsnd" id="ct_'+id+'"><div class="mid"><label for="ct_'+id+'"><span class="nm">'+esc((isRc(id)?'Reality check: ':'')+cueName(id))+'</span></label></div><button type="button" class="ghost small">Play</button>';
-      var inp=d.querySelector('input');inp.checked=id===S.catchSnd;inp.onchange=function(){S.catchSnd=id;catchSave()};
-      d.querySelector('button').onclick=function(){if(!READY||active||practicing)return;var was=S.catchSnd;S.catchSnd=id;try{prevPlay(buildCatch(Math.max(.01,S.catchVol/100)))}finally{S.catchSnd=was}};
+    var L=$('ctList');if(ctDrag)return;L.innerHTML='';
+    ctIds().forEach(function(id){
+      var d=document.createElement('div');d.className='snd'+(id===S.catchSnd?' on':'');var isP=(S.cuePin||[]).indexOf(id)>=0,own=!!OWN[id],nm=esc(cueName(id)),v=lvOf('ct:'+id);
+      d.setAttribute('data-ct',id);d.setAttribute('data-group',isP?'fav':'other');
+      var mid=ctRen===id?'<input type="text" class="signNew cRenIn" maxlength="30" value="'+nm+'" aria-label="New name">':'<label for="ct_'+id+'"><span class="nm">'+(isRc(id)?'Reality check: ':'')+nm+'</span></label>';
+      d.innerHTML='<span class="grip" role="button" tabindex="0" aria-label="Drag to move '+nm+'. Or press the up and down arrow keys.">\u283F</span><button type="button" class="star" data-ctpin="'+id+'" aria-pressed="'+isP+'" aria-label="'+(isP?'Remove favorite: ':'Favorite: ')+nm+'">'+(isP?'\u2605':'\u2606')+'</button><input type="radio" name="ctsnd" id="ct_'+id+'"><div class="mid">'+mid+'<div class="acts"><button type="button" class="lnk" data-ctren="'+id+'">'+(ctRen===id?'Save name':'Rename')+'</button>'+(own?'<button type="button" class="lnk" data-ctdel="'+id+'">'+(ctDel===id?'Sure?':'Delete')+'</button>':'')+'<button type="button" class="lnk" data-ctlvl="'+id+'" aria-label="Level for '+nm+'">\u2699 '+v+'%</button></div></div><button type="button" class="ghost small" data-ctplay="'+id+'">Play</button>';
+      var inp=d.querySelector('input[type=radio]');inp.checked=id===S.catchSnd;inp.onchange=function(){S.catchSnd=id;catchSave()};
+      if(ctLvl===id){var pn=document.createElement('div');pn.className='lvPan';pn.innerHTML='<div class="row"><b class="lvT">Sound level: '+v+'%</b><button type="button" class="ghost small" data-ctreset="'+id+'">Back to 50%</button></div><input type="range" class="lvR" min="0" max="100" step="1" value="'+v+'" data-ctr="'+id+'" aria-label="Sound level">';d.appendChild(pn)}
       L.appendChild(d);
     });
     $('ctMgrSum').textContent='Sound: '+cueName(S.catchSnd);
   }
+  var ctRen='',ctDel='',ctLvl='',ctDrag=null;
+  function ctIds(){var pin=S.cuePin||[],ord=S.cueOrder||[],all=cueAllIds();var ix=function(x){var i=ord.indexOf(x);return i<0?1e5+all.indexOf(x):i};return all.slice().sort(function(a,b){var pa=pin.indexOf(a)>=0?0:1,pb=pin.indexOf(b)>=0?0:1;return pa!==pb?pa-pb:ix(a)-ix(b)})}
+  function ctOrder(ids){S.cueOrder=ids.concat((S.cueOrder||[]).filter(function(x){return ids.indexOf(x)<0}));catchSave();cueSlotsPaint()}
+  function ctSetLv(id,v){S.sndLvl=S.sndLvl||{};if(v===50)delete S.sndLvl['ct:'+id];else S.sndLvl['ct:'+id]=v;touched=true;save()}
+  $('ctList').addEventListener('click',function(e){
+    var g=function(a){var x=e.target.closest&&e.target.closest('['+a+']');return x?x.getAttribute(a):null},v;
+    if((v=g('data-ctpin'))){var pin=(S.cuePin||[]).slice(),i=pin.indexOf(v);if(i>=0)pin.splice(i,1);else{pin.push(v);S.cueOrder=[v].concat((S.cueOrder||[]).filter(function(x){return x!==v}))}S.cuePin=pin;catchSave();cueSlotsPaint();return}
+    if((v=g('data-ctren'))){if(ctRen!==v){ctRen=v;catchPaint();var f=$('ctList').querySelector('.cRenIn');if(f){f.focus();f.select()}return}
+      var nm=($('ctList').querySelector('.cRenIn').value||'').trim().slice(0,30);ctRen='';
+      if(nm){if(OWN[v]){OWN[v].name=nm;ownPutRec(v)}else{var m=Object.assign({},S.cueNames||{});if(nm===cueBaseNm(v))delete m[v];else m[v]=nm;S.cueNames=m}}catchSave();cueSlotsPaint();return}
+    if((v=g('data-ctdel'))){if(ctDel!==v){ctDel=v;catchPaint();setTimeout(function(){if(ctDel===v){ctDel='';catchPaint()}},3000);return}ctDel='';ownDel=v;if(S.catchSnd===v)S.catchSnd='A';ownDelete(v);catchSave();return}
+    if((v=g('data-ctlvl'))){ctLvl=ctLvl===v?'':v;catchPaint();return}
+    if((v=g('data-ctreset'))){ctSetLv(v,50);catchPaint();return}
+    if((v=g('data-ctplay'))){if(!READY||active||practicing)return;var was=S.catchSnd;S.catchSnd=v;try{prevPlay(buildCatch(Math.max(.01,S.catchVol/100)))}finally{S.catchSnd=was}}
+  });
+  $('ctList').addEventListener('input',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-ctr');if(!id)return;var v=+e.target.value;ctSetLv(id,v);e.target.parentNode.querySelector('.lvT').textContent='Sound level: '+v+'%';var b=$('ctList').querySelector('[data-ctlvl="'+id+'"]');if(b)b.textContent='\u2699 '+v+'%'});
+  $('ctList').addEventListener('keydown',function(e){
+    var gp=e.target.closest&&e.target.closest('.grip');if(!gp||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+    var row=gp.closest('.snd'),id=row.getAttribute('data-ct'),ids=ctIds(),i=ids.indexOf(id),j=e.key==='ArrowUp'?i-1:i+1,pin=S.cuePin||[];
+    if(j<0||j>=ids.length||(pin.indexOf(ids[j])>=0)!==(pin.indexOf(id)>=0))return;ids[i]=ids[j];ids[j]=id;ctOrder(ids);var n=$('ctList').querySelector('[data-ct="'+id+'"] .grip');if(n)n.focus()});
+  $('ctList').addEventListener('pointerdown',function(e){
+    var gp=e.target.closest&&e.target.closest('.grip');if(!gp)return;e.preventDefault();ctDrag=gp.closest('.snd');
+    var move=function(ev){var rows=[].slice.call($('ctList').children).filter(function(x){return x!==ctDrag&&x.getAttribute('data-group')===ctDrag.getAttribute('data-group')});
+      for(var i=0;i<rows.length;i++){var b=rows[i].getBoundingClientRect();if(ev.clientY>b.top&&ev.clientY<b.bottom){var after=ev.clientY>b.top+b.height/2;$('ctList').insertBefore(ctDrag,after?rows[i].nextSibling:rows[i]);break}}};
+    var up=function(){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);ctDrag=null;ctOrder([].map.call($('ctList').children,function(x){return x.getAttribute('data-ct')}))};
+    document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
+  $('catchCard').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ctk]');if(!b)return;S[b.getAttribute('data-ctk')]=+b.getAttribute('data-ctv');catchSave()});
   function catchSave(){touched=true;save();catchPaint();if(typeof renderQ==='function')renderQ();if(window.dmPaint)window.dmPaint('ct')}
   function buildCatch(v){
     catchFix();var id=okCue(S.catchSnd)?S.catchSnd:'A',p=cuePcm(id);if(!p)return buildCue(v,id);
-    var n=p.length,fd=Math.max(1,Math.min(Math.floor(n*.4),Math.round(1.5*SR))),g=v*v*cueAutoG(id,p),buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+    var n=p.length,fd=Math.max(1,Math.min(Math.floor(n*.4),Math.round(1.5*SR))),g=v*v*cueAutoG(id,p)*Math.pow(lvOf('ct:'+id)/50,1/0.6),buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
     var ws=function(o,t){for(var q=0;q<t.length;q++)dv.setUint8(o+q,t.charCodeAt(q))};
     ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
     for(var i=0;i<n;i++){var f=i<fd?i/fd:1;dv.setInt16(44+i*2,Math.max(-32767,Math.min(32767,Math.round(p[i]*f*g*32767))),true)}
