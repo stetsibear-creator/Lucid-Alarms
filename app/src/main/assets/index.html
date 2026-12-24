@@ -60,7 +60,8 @@ button.star[aria-pressed=true]{color:#ffd166}
 #secSound>summary::after{content:' \1F3B5'}
 #secVol>summary::after{content:' \1F50A'}
 #cueBox>summary::after{content:' \2728'}
-#regBox>summary::after{content:' \23F0'}
+#regBox>summary::after,#drBox>summary::after,#catchBox>summary::after{content:' \23F0'}
+#secDrVol>summary::after,#secCtVol>summary::after{content:' \1F50A'}
 #secShake>summary::after{content:' \1F4F3'}
 #secWhen>summary::after{content:' \1F570\FE0F'}
 #histBox>summary::after,#actLog>summary::after{content:' \1F4CA'}
@@ -243,7 +244,7 @@ details>summary{list-style:none}
 details>summary::-webkit-details-marker{display:none}
 details>summary::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.5em;vertical-align:-.05em;background:currentColor;clip-path:polygon(18% 6%,18% 94%,92% 50%);transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
-#mgrBox>summary::after,#regMgrBox>summary::after{content:' \1F3B5'}
+#mgrBox>summary::after,#regMgrBox>summary::after,#drMgrBox>summary::after,#ctMgrBox>summary::after{content:' \1F3B5'}
 details>summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* toggles inside main toggles: thin faded gray rounded box */
 details details:not(.src):not(.why)>summary{border:1px solid rgba(190,198,230,.3);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03);font-size:16px;font-weight:600}
@@ -384,7 +385,7 @@ main>p,main>h1{color:var(--textB)}
           <ol>
             <li>Get up and stay up for the time you set.</li>
             <li>Write the dream in Notes. Read your Dream signs.</li>
-            <li>Pick ONE method. <b>MILD:</b> recall the dream and picture yourself back in it. In your head, repeat your intention (the one marked Tonight in the technique list) while you notice something odd in the picture and think "I'm dreaming!" Keep going until you fall asleep. <b>SSILD:</b> cycle your attention: what you see behind your eyelids, what you hear, what you feel in your body. Do 4 fast rounds (2 to 3 seconds per step), then 4 to 6 slow rounds (about 20 seconds per step).</li>
+            <li>Pick ONE method. <b>MILD:</b> recall the dream and picture yourself back in it. In your head, repeat your intention (the one marked Tonight in the technique list) while you notice something odd in the picture and think "I'm dreaming!" Keep going until you fall asleep. <b>SSILD:</b> cycle your attention: what you see behind your eyelids, what you hear, what you feel in your body. Do 4 fast rounds (2 to 3 seconds per step), then 4 to 6 slow rounds (about 20 seconds per step). <b>FILD (not studied):</b> nearly asleep, barely tap two fingers in turn for up to 2 minutes, then try to push a finger through your palm.</li>
             <li>Fall asleep soon after. Sooner worked better.</li>
           </ol>
           <h3>Good to know</h3>
@@ -544,21 +545,6 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>When this thought is combined with a time awake in the night, 30 to 120 minutes worked best (LaBerge 1994, cited by Erlacher and Stumbrys 2020, University of Bern). Only 60 and 30 minutes were measured directly in that lab study: 6 of 11 and 8 of 15 people had a lucid dream at 60 minutes, and 5 of 14 at 30. The groups were small, so I don't know for sure that 60 beats 30. A 10 minute wait did worse. Pausing your dream alarms while you are up is my guess: no study tested it. What to do while you are up (write the dream, look for dream signs, practice the thought) is how that lab study spent the time.</p></details>
       </div></details>
     </section>
-    <section class="card" id="drCard">
-      <details id="drBox"><summary id="drSum">Dream recall alarm (off)</summary><div class="cuein">
-      <p class="note">Wakes you only to write your dream. Tap "I&rsquo;m awake", write, then go back to sleep. No technique, no cues. It rings until you tap.</p>
-      <label class="chk"><input type="checkbox" id="drOn"><span>Use the dream recall alarm</span></label>
-      <p class="note warnLine hidden" id="drWarn"></p>
-      <div class="row" style="flex-wrap:wrap"><input id="drH" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Recall alarm: hours after you fall asleep" style="width:70px"><span>h</span><input id="drM" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Recall alarm: minutes after you fall asleep" style="width:70px"><span>min after I fall asleep</span></div>
-      <div class="row" style="flex-wrap:wrap"><span>Song</span><select id="drSnd" aria-label="Song for the dream recall alarm"></select></div>
-      <div class="cset"><div class="row"><span class="val" id="drVolT"></span></div><input id="drVol" type="range" min="1" max="125" step="1" aria-label="Recall alarm volume"></div>
-      <div class="cset"><div class="row"><span class="val" id="drFadeT"></span></div><input id="drFade" type="range" min="0" max="240" step="5" aria-label="Recall alarm slow rise seconds"></div>
-      <div class="row"><button class="ghost small" id="drTest">Hear it (9 s)</button></div>
-      <p class="note defStat" id="stDr"></p>
-      <div class="row defRow"><button class="ghost small" id="drSaveDef">Save as default</button><button class="ghost small" id="drResetDef">Load default</button><button class="ghost small" id="drRev">Revert</button></div>
-      <details class="src"><summary>Source</summary><p>Being woken costs some sleep quality: four wake-ups in one night left attention and mood worse, though not clearly worse than a 4 hour night (Kahn 2014, 61 adults); 8 forced wake-ups a night for 3 nights cut good mood by 31% against 12% for a late bedtime (Finan 2015, 62 adults). One wake-up was not tested. The 4 h 30 default is a guess: dreaming sleep is more common later in the night.</p></details>
-      </div></details>
-    </section>
     <section class="card" id="cueCard">
       <details id="cueBox"><summary id="cueSum">TLR (dream cue)</summary><div class="cuein">
       <div class="cueTop"><label class="chk"><input type="checkbox" id="cueOn"><span>Use the dream cue</span></label><label class="chk"><input type="checkbox" id="tcOn"><span><b>Set-time cues</b><small class="cTopSub">Cues at times you pick, with or without alarms. When on, the cues after DEILD and WBTB alarms are off.</small></span></label></div>
@@ -645,18 +631,57 @@ main>p,main>h1{color:var(--textB)}
       <details class="why"><summary>Source</summary><p>After the WBTB alarm: the Bern lab study measured the first dream period about 58 minutes after lights out, with sleep onset about 12 minutes after lights out. That is about 46 minutes after you fall asleep, give or take 20. The cue starts 25 minutes after you fall asleep again, near the early end of that range. This timing is my reading of that study, not a tested setup.</p><p>Practice: the Swansea lab study used 20 minutes of cues while people fell asleep, and the Northwestern home study used about 15. Start after the alarm: not tested by anyone. Northwestern cued from 6 hours after practice, about when your alarms ring. In a Bern study people took about 12 minutes to fall back asleep, and first dreaming sleep came about 58 minutes after lights out, after a 30 to 60 minute wake. Keep cueing: 60 minutes covers most of Bern’s range, and 90 is about one sleep cycle. Gap: Northwestern used 20 to 40 seconds, Swansea about 15. No study used gaps over 40 seconds. Longer gaps mean fewer cues during each dreaming period, so a short one could pass with no cue. Pauses: Northwestern paused 5 minutes after the phone moved and 45 minutes after a cue woke someone. A 2026 multi-center study of 60 people found no clear extra benefit from cues during sleep beyond the practice alone. <a href="https://faculty.wcas.northwestern.edu/~paller/C&amp;C24.pdf" target="_blank" rel="noopener">Northwestern</a> · <a href="https://cronfa.swan.ac.uk/Record/cronfa53997" target="_blank" rel="noopener">Swansea</a> · <a href="https://www.mdpi.com/2624-5175/4/2/21" target="_blank" rel="noopener">Bern</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" target="_blank" rel="noopener">NIH sleep basics</a> · <a href="https://www.biorxiv.org/content/10.1101/2024.06.21.600133v2" target="_blank" rel="noopener">Multi-center</a></p></details>
       </div></details>
     </section>
+    <section class="card" id="drCard">
+      <details id="drBox"><summary id="drSum">Dream recall alarm (off)</summary><div class="cuein">
+      <details class="sec" id="secDrHow"><summary>Instructions</summary><div class="secin">
+      <p class="note" style="margin:0"><b>What it is:</b> One alarm that wakes you only so you can write down your dream. No technique, no cues.</p>
+      <ol class="note" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Tick "Use the dream recall alarm", set the time, and start the night as usual.</li><li>When it rings, lie still a few seconds and go back over the dream.</li><li>Tap "I&rsquo;m awake". Notes opens. Write what you remember, even one detail.</li><li>Tap "I&rsquo;m going back to sleep".</li></ol>
+      </div></details>
+      <label class="chk"><input type="checkbox" id="drOn"><span>Use the dream recall alarm</span></label>
+      <p class="note warnLine hidden" id="drWarn"></p>
+      <select id="drSnd" aria-label="Song for the dream recall alarm" style="display:none"></select>
+      <details id="drMgrBox"><summary id="drMgrSum">Song</summary><div class="secin">
+      <p class="note">Tap the circle to choose the song for this alarm. Star = favorite. Drag the dots to reorder. Play tests it at this alarm&rsquo;s volume; the slider under it changes that volume.</p>
+      <div id="drList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button id="addAudio3" class="ghost">Add your own audio</button></div>
+      </div></details>
+      <details class="sec" id="secDrVol" open><summary>Volume and timing</summary><div class="secin">
+      <div class="cset"><div class="row"><span class="val" id="drVolT"></span></div><input id="drVol" type="range" min="1" max="125" step="1" aria-label="Recall alarm volume"></div>
+      <div class="cset"><div class="row"><span class="val" id="drFadeT"></span></div><input id="drFade" type="range" min="0" max="240" step="5" aria-label="Recall alarm slow rise seconds"></div>
+      <div class="row"><button class="ghost small" id="drTest">Hear it (9 s)</button></div>
+      <p class="note defStat" id="stDr"></p>
+      <div class="row defRow"><button class="ghost small" id="drSaveDef">Save as default</button><button class="ghost small" id="drResetDef">Load default</button><button class="ghost small" id="drRev">Revert</button></div>
+      </div></details>
+      <div class="chips"><button type="button" class="chip" data-drt="270">Default: 4 h 30</button><button type="button" class="chip" data-drt="370">6 h 10</button><button type="button" class="chip" data-drt="460">7 h 40</button></div>
+      <div class="row"><input id="drH" type="number" min="0" max="12" step="1" inputmode="numeric" aria-label="Recall alarm: hours after you fall asleep" style="width:70px"><span>h</span><input id="drM" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Recall alarm: minutes after you fall asleep" style="width:70px"><span>min after I fall asleep</span></div>
+      <details class="src"><summary>Source</summary><p>Being woken costs some sleep quality: four wake-ups in one night left attention and mood worse, though not clearly worse than a 4 hour night (Kahn 2014, 61 adults); 8 forced wake-ups a night for 3 nights cut good mood by 31% against 12% for a late bedtime (Finan 2015, 62 adults). One wake-up was not tested. The 4 h 30 default is a guess: dreaming sleep is more common later in the night.</p></details>
+      </div></details>
+    </section>
     <section class="card" id="catchCard">
-      <details id="catchBox"><summary id="catchSum">Sleep-onset catch (TDI-style)</summary><div class="cuein">
-      <label class="chk"><input type="checkbox" id="catchOn"><span>Use the sleep-onset catch</span></label>
-      <p class="note" style="margin:0">A few minutes after you fall asleep, a soft sound fades in to catch the dream images that start as you drift off. Keep your eyes closed, say out loud what you were seeing, then drift off again. If the app is open, tap the dark screen once to log a catch. Your alarms and cues go on as normal after the last catch.</p>
-      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first catch"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of catches"></div>
-      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between catches"></div>
-      <div class="cset"><div class="row"><span class="val">Prompt sound</span></div><select id="catchSnd" aria-label="Catch prompt sound"></select><p class="note" style="margin:0">To use your own clip, add it in Dream cue, Cue sounds ("Add my own cue", then Edit to trim it). It does not have to be ticked there.</p></div>
-      <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><div class="row" style="gap:12px"><button class="ghost small" id="catchHear" style="flex:none">Hear it</button><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="Catch volume" style="flex:1;min-width:0;width:auto"></div></div>
+      <details id="catchBox"><summary id="catchSum">TDI alarm (TDI-style)</summary><div class="cuein">
+      <details class="sec" id="secCtHow"><summary>Instructions</summary><div class="secin">
+      <p class="note" style="margin:0"><b>What it is:</b> Targeted Dream Incubation (TDI). A soft sound plays a few minutes after you fall asleep, to catch the dream-like pictures that start as you drift off. In MIT&rsquo;s studies it steered dreams toward a chosen theme; it is not tested for lucid dreams.</p>
+      <ol class="note" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px"><li>Before sleep, pick a theme (for example "tree") and tell yourself to think about it.</li><li>Tick "Use the TDI alarm", start the night, and close your eyes.</li><li>When the sound plays, keep your eyes closed and say out loud what you were seeing. If the app is on screen, tap the dark screen once.</li><li>Drift off again. In the morning, write what you remember in Notes.</li></ol>
+      </div></details>
+      <label class="chk"><input type="checkbox" id="catchOn"><span>Use the TDI alarm</span></label>
+      <select id="catchSnd" aria-label="TDI sound" style="display:none"></select>
+      <details id="ctMgrBox"><summary id="ctMgrSum">Sound</summary><div class="secin">
+      <p class="note">Tap the circle to choose the sound. Play tests it at this alarm&rsquo;s volume.</p>
+      <div id="ctList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" id="ctAddOwn" class="ghost">Add my own sound</button></div>
+      </div></details>
+      <details class="sec" id="secCtVol" open><summary>Volume and timing</summary><div class="secin">
+      <div class="cset"><div class="row"><span class="val" id="catchVolT"></span></div><input id="catchVol" type="range" min="1" max="100" step="1" aria-label="TDI volume"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchFirstT"></span></div><input id="catchFirst" type="range" min="1" max="30" step="1" aria-label="Minutes after falling asleep for the first sound"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchNT"></span></div><input id="catchN" type="range" min="1" max="5" step="1" aria-label="Number of sounds"></div>
+      <div class="cset"><div class="row"><span class="val" id="catchGapT"></span></div><input id="catchGap" type="range" min="1" max="5" step="1" aria-label="Average minutes between sounds"></div>
       <label class="chk"><input type="checkbox" id="catchWb"><span>Also when I go back to sleep after WBTB</span></label>
+      <div class="row"><button class="ghost small" id="catchHear">Hear it</button></div>
+      <p class="note defStat" id="stCt"></p>
+      <div class="row defRow"><button class="ghost small" id="ctSaveDef">Save as default</button><button class="ghost small" id="ctResetDef">Load default</button><button class="ghost small" id="ctRev">Revert</button></div>
+      </div></details>
       <details class="src nts"><summary>Notes</summary><p class="note" style="margin:0">Phone moves in the 2 minutes after a catch do not start the movement silence (you are answering the catch, not waking up).</p></details>
-      <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this card does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
+      <details class="why"><summary>Source</summary><p>The official name of the method is Targeted Dream Incubation (TDI), from MIT's Dormio work (Haar Horowitz and others 2020, Consciousness and Cognition; 2023, Scientific Reports). Real TDI also repeats a chosen theme before each prompt; this alarm does the sleep-onset prompts only. In the studies, short prompts during the first light sleep (hypnagogia) steered dreams toward a theme and raised creativity on later tasks. No study has tested it for lucid dreams, so treat it as dream recall practice. Their device sensed sleep onset; this app has no sensor, so the timing is my guess, counted from your fall-asleep estimate.</p></details>
       </div></details>
     </section>
     <section class="card" id="lagCard">
@@ -1397,8 +1422,9 @@ main>p,main>h1{color:var(--textB)}
   // renaming: your own name for any sound (leave it empty to go back to the original)
   function dispName(s){return (NAMES&&NAMES[s.id])||s.name}
   function saveNames(){try{localStorage.setItem('deild_names',JSON.stringify(NAMES))}catch(e){}pushPrefs()}
+  var LIDS={d:'list',r:'regList',c:'drList'};
   function startRename(id,kind){
-    var row=document.querySelector((kind==='r'?'#regList':'#list')+' .snd[data-id="'+id+'"]');if(!row)return;
+    var row=document.querySelector('#'+LIDS[kind]+' .snd[data-id="'+id+'"]');if(!row)return;
     var cur=dispName(byId(id));
     row.innerHTML='<input type="text" class="rn" maxlength="40" aria-label="New name"><button class="small" data-rensave="'+id+'">Save</button><button class="ghost small" data-rencancel="'+id+'">Cancel</button>';
     var inp=row.querySelector('.rn');inp.value=cur;
@@ -1436,14 +1462,14 @@ main>p,main>h1{color:var(--textB)}
     L.appendChild(bx);
   }
   function renderOne(L,kind){
-    L.innerHTML='';var px=kind==='r'?'rr_':'r_';
+    L.innerHTML='';var px=kind==='r'?'rr_':kind==='c'?'c_':'r_';
     if(kind==='r'){
       var sm=document.createElement('div');sm.className='snd';sm.setAttribute('data-id','');sm.setAttribute('data-kind','r');sm.setAttribute('data-group','same');
       sm.innerHTML='<input type="radio" name="rsnd" id="rr_same"><div class="mid"><label for="rr_same"><span class="nm">Same song as the DEILD alarm</span></label></div>';
       L.appendChild(sm);
       sm.querySelector('input').onchange=function(){S.regSound='';S.sameReg=false;regSave();paint()};
       rndRow(L,'r');
-    }else{
+    }else if(kind==='d'){
       var sd=document.createElement('div');sd.className='snd';sd.setAttribute('data-id','');sd.setAttribute('data-kind','d');sd.setAttribute('data-group','same');
       sd.innerHTML='<input type="radio" name="snd" id="r_same"><div class="mid"><label for="r_same"><span class="nm">Same song as the WBTB alarm</span></label></div>';
       L.appendChild(sd);
@@ -1453,9 +1479,9 @@ main>p,main>h1{color:var(--textB)}
     orderedSounds().forEach(function(s){
       var isF=FAV.indexOf(s.id)>=0;
       var d=document.createElement('div');d.className='snd';d.setAttribute('data-id',s.id);d.setAttribute('data-kind',kind);d.setAttribute('data-group',isF?'fav':'other');
-      d.innerHTML='<span class="grip" role="button" tabindex="0" aria-label="Drag to move '+esc(dispName(s))+'. Or press the up and down arrow keys.">\u283F</span><button class="star" data-fav="'+s.id+'" aria-pressed="'+isF+'" aria-label="'+(isF?'Remove favorite: ':'Favorite: ')+esc(dispName(s))+'">'+(isF?'\u2605':'\u2606')+'</button><input type="radio" name="'+(kind==='r'?'rsnd':'snd')+'" id="'+px+s.id+'"><div class="mid"><label for="'+px+s.id+'"><span class="nm">'+esc(dispName(s))+'</span><span class="ds">'+esc(s.desc)+'</span></label><div class="acts"><button class="lnk" data-ren="'+s.id+'">Rename</button><button class="lnk" data-del="'+s.id+'">Delete</button><button class="lnk" data-lvl="'+s.id+'" aria-label="Level settings for '+esc(dispName(s))+'">\u2699 '+lvOf(s.id)+'%</button></div></div><button class="ghost small" data-play="'+s.id+'">'+(previewing===s.id&&previewKind===kind?'Stop':'Play')+'</button>';
+      d.innerHTML='<span class="grip" role="button" tabindex="0" aria-label="Drag to move '+esc(dispName(s))+'. Or press the up and down arrow keys.">\u283F</span><button class="star" data-fav="'+s.id+'" aria-pressed="'+isF+'" aria-label="'+(isF?'Remove favorite: ':'Favorite: ')+esc(dispName(s))+'">'+(isF?'\u2605':'\u2606')+'</button><input type="radio" name="'+(kind==='r'?'rsnd':kind==='c'?'csnd':'snd')+'" id="'+px+s.id+'"><div class="mid"><label for="'+px+s.id+'"><span class="nm">'+esc(dispName(s))+'</span><span class="ds">'+esc(s.desc)+'</span></label><div class="acts"><button class="lnk" data-ren="'+s.id+'">Rename</button><button class="lnk" data-del="'+s.id+'">Delete</button><button class="lnk" data-lvl="'+s.id+'" aria-label="Level settings for '+esc(dispName(s))+'">\u2699 '+lvOf(s.id)+'%</button></div></div><button class="ghost small" data-play="'+s.id+'">'+(previewing===s.id&&previewKind===kind?'Stop':'Play')+'</button>';
       L.appendChild(d);
-      d.querySelector('input').onchange=function(){if(kind==='r'){S.regSound=s.id;regSave()}else{touched=true;S.sound=s.id;S.sameReg=false;save();paint();pushPrefs();if(typeof renderQ==='function')renderQ()}};
+      d.querySelector('input').onchange=function(){if(kind==='c'){S.drSnd=s.id;drSave();paintDrList()}else if(kind==='r'){S.regSound=s.id;regSave()}else{touched=true;S.sound=s.id;S.sameReg=false;save();paint();pushPrefs();if(typeof renderQ==='function')renderQ()}};
       if(previewing===s.id&&previewKind===kind)addSeek(d);
       if(lvOpen===kind+'|'+s.id)d.appendChild(lvPanel(s));
     });
@@ -1491,11 +1517,16 @@ main>p,main>h1{color:var(--textB)}
     if(t.classList.contains('lvBuiltC')){S.lvBuilt=t.checked;touched=true;save();document.querySelectorAll('.lvBuiltC').forEach(function(x){x.checked=t.checked});lvPaint()}
   });
   function renderList(){
-    renderOne($('list'),'d');renderOne($('regList'),'r');
+    renderOne($('list'),'d');renderOne($('regList'),'r');renderOne($('drList'),'c');paintDrList();
     var rb=$('restoreSnd');if(rb)rb.classList.toggle('hidden',!REMOVED.length);
     if(typeof paintSnd==='function')paintSnd();
     paintRegList();
     if(typeof lvKick==='function')lvKick();
+  }
+  function paintDrList(){
+    var cur=(S.drSnd&&hasSound(S.drSnd))?S.drSnd:(hasSound('heart')?'heart':SOUNDS[0].id),rows=document.querySelectorAll('#drList .snd');
+    for(var i=0;i<rows.length;i++){var on=rows[i].getAttribute('data-id')===cur;rows[i].classList.toggle('on',on);var inp=rows[i].querySelector('input');if(inp)inp.checked=on}
+    if($('drMgrSum'))$('drMgrSum').textContent='Song: '+dispName(byId(cur));
   }
   function paintRegList(){
     var rcur=(S.regSound&&hasSound(S.regSound))?S.regSound:'',rrs=document.querySelectorAll('#regList .snd');
@@ -1719,6 +1750,7 @@ main>p,main>h1{color:var(--textB)}
   };
   $('addAudio').onclick=function(){$('audioFile').click()};
   $('addAudio2').onclick=function(){$('audioFile').click()};
+  $('addAudio3').onclick=function(){$('audioFile').click()};
   $('audioFile').onchange=function(){
     var files=Array.prototype.slice.call(this.files||[]);this.value='';
     var n1=$('audioNote'),n2=$('audioNote2');var note={set textContent(v){n1.textContent=v;if(n2)n2.textContent=v}};
@@ -1827,7 +1859,7 @@ main>p,main>h1{color:var(--textB)}
     for(var i=0;i<rows.length;i++){var r=rowPageRect(rows[i]);if(c<r.top+r.h/2){idx=i;break}}
     return {rows:rows,idx:idx};
   }
-  ['list','regList'].forEach(function(lid){$(lid).addEventListener('pointerdown',function(e){
+  ['list','regList','drList'].forEach(function(lid){$(lid).addEventListener('pointerdown',function(e){
     var g=e.target.closest&&e.target.closest('.grip');
     if(!g)return;
     var row=g.closest('.snd');if(!row)return;
@@ -1863,7 +1895,7 @@ main>p,main>h1{color:var(--textB)}
     renderList();paint();
   }
   // keyboard: focus the handle, then press the up or down arrow
-  ['list','regList'].forEach(function(lid){$(lid).addEventListener('keydown',function(e){
+  ['list','regList','drList'].forEach(function(lid){$(lid).addEventListener('keydown',function(e){
     var g=e.target.closest&&e.target.closest('.grip');
     if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
     e.preventDefault();
@@ -1876,7 +1908,7 @@ main>p,main>h1{color:var(--textB)}
   })});
   // a slider under the sound that is playing, so you can jump to any point and hear it
   var previewLen=0,seekDrag=false,previewKind='d';
-  function volOf(k){return k==='r'?S.regVol:S.vol}
+  function volOf(k){return k==='r'?S.regVol:k==='c'?S.drVol:S.vol}
   function syncPv(){var a=document.querySelectorAll('.pvol');for(var x=0;x<a.length;x++)a[x].value=volOf(a[x].getAttribute('data-kind'));var b=document.querySelectorAll('.pvolT');for(var y=0;y<b.length;y++)b[y].textContent='Volume '+volOf(b[y].getAttribute('data-kind'))+'%'}
   function fmtT(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+pad(t%60)}
   function addSeek(row){
@@ -1893,18 +1925,18 @@ main>p,main>h1{color:var(--textB)}
     lab();w.appendChild(r);w.appendChild(t);row.appendChild(w);
     var vw=document.createElement('div');vw.className='seekrow';
     var kd=row.getAttribute('data-kind')||'d';
-    var vr=document.createElement('input');vr.type='range';vr.className='seek pvol';vr.min=1;vr.max=(kd==='r'?125:100);vr.step=1;vr.value=volOf(kd);vr.setAttribute('data-kind',kd);vr.setAttribute('aria-label','Volume');
+    var vr=document.createElement('input');vr.type='range';vr.className='seek pvol';vr.min=1;vr.max=(kd==='d'?100:125);vr.step=1;vr.value=volOf(kd);vr.setAttribute('data-kind',kd);vr.setAttribute('aria-label','Volume');
     var vt=document.createElement('span');vt.className='seekt pvolT';vt.textContent='Volume '+volOf(kd)+'%';vt.setAttribute('data-kind',kd);
-    vr.addEventListener('input',function(){if(kd==='r'){S.regVol=+vr.value;regSave()}else{S.vol=+vr.value;save();paint()}retunePreview()});
+    vr.addEventListener('input',function(){if(kd==='c'){S.drVol=+vr.value;drSave()}else if(kd==='r'){S.regVol=+vr.value;regSave()}else{S.vol=+vr.value;save();paint()}retunePreview()});
     vw.appendChild(vr);vw.appendChild(vt);row.appendChild(vw);
   }
   snd.addEventListener('timeupdate',function(){
     if(!previewing||seekDrag)return;
-    var r=document.querySelector('#'+(previewKind==='r'?'regList':'list')+' .snd[data-id="'+previewing+'"] .seek');
+    var r=document.querySelector('#'+LIDS[previewKind]+' .snd[data-id="'+previewing+'"] .seek');
     if(r){r.value=Math.floor(snd.currentTime);var t=r.parentNode.querySelector('.seekt');if(t)t.textContent=fmtT(snd.currentTime)+' / '+fmtT(previewLen)}
   });
   async function listClick(e){
-    var kind=(e.currentTarget&&e.currentTarget.id==='regList')?'r':'d';
+    var cid=e.currentTarget&&e.currentTarget.id,kind=cid==='regList'?'r':cid==='drList'?'c':'d';
     var rid=e.target.getAttribute&&e.target.getAttribute('data-ren');
     if(rid){startRename(rid,kind);return}
     var lid=e.target.getAttribute&&e.target.getAttribute('data-lvl');
@@ -1942,7 +1974,7 @@ main>p,main>h1{color:var(--textB)}
     addSeek(e.target.closest('.snd'));
     pvStart(0);
   }
-  $('list').addEventListener('click',listClick);$('regList').addEventListener('click',listClick);
+  $('list').addEventListener('click',listClick);$('regList').addEventListener('click',listClick);$('drList').addEventListener('click',listClick);
   snd.addEventListener('ended',function(){
     if(previewing){previewing=null;resetPlayBtns();return}
     if(testing)resetAll();
@@ -2044,7 +2076,7 @@ main>p,main>h1{color:var(--textB)}
   }
   function qCatchRow(q){
     var c=document.createElement('div');c.className='q qPin'+(S.catchOn?'':' off');
-    c.innerHTML='<label class="chk"><input type="checkbox" id="qCatchOn"'+(S.catchOn?' checked':'')+' aria-label="Sleep-onset catch on or off"><span><b>Sleep-onset catch (TDI-style)</b><br><small class="qCueT"></small></span></label>';
+    c.innerHTML='<label class="chk"><input type="checkbox" id="qCatchOn"'+(S.catchOn?' checked':'')+' aria-label="TDI alarm on or off"><span><b>TDI alarm (TDI-style)</b><br><small class="qCueT"></small></span></label>';
     c.querySelector('.qCueT').textContent=catchRowTxt();q.appendChild(c);
   }
   $('queue').addEventListener('change',function(e){if(e.target&&e.target.id==='qCueOn'){S.cueOn=e.target.checked;cueSave()}if(e.target&&e.target.id==='qCatchOn'){S.catchOn=e.target.checked;catchSave()}});
@@ -2514,7 +2546,7 @@ main>p,main>h1{color:var(--textB)}
     var pl=pauseLines();
     var hl=hideLines().concat(adjLines());
     var txt='Last run (set time - actual time):\n'+runs.map(line).join('\n')+(pl.length?'\n'+pl.join('\n'):'')+(hl.length?'\n'+hl.join('\n'):'')+(wakeOK===false?'\nThis phone did not let the app keep the screen on.':'')+(S.cueOn?'\nDream cue: '+cueStats.train+' practice cues and '+cueStats.night+' night cues played':'')+battLine();
-    if(catchSt.n||catchSt.caught)txt+='\nSleep-onset catch: '+catchSt.n+' played, '+catchSt.caught+' caught';
+    if(catchSt.n||catchSt.caught)txt+='\nTDI alarm: '+catchSt.n+' played, '+catchSt.caught+' caught';
     try{var rsum=recSummary(runStartAt||0);if(rsum)txt+='\n'+rsum}catch(e){}
     var asl=asleepNow(Date.now());txt=aslLine(asl)+'\n'+txt;
     try{localStorage.setItem('deild_log',txt)}catch(e){}
@@ -3647,7 +3679,7 @@ main>p,main>h1{color:var(--textB)}
   };
   $('trimCancel').onclick=function(){trimClose();$('ownCueNote').textContent='Not saved.'};
 
-  // ---------- sleep-onset catch ----------
+  // ---------- TDI alarm ----------
   function catchFix(){var c=function(v,a,b,d){v=Math.round(+v);return isNaN(v)?d:Math.max(a,Math.min(b,v))};S.catchFirst=c(S.catchFirst,1,30,5);S.catchN=c(S.catchN,1,5,3);S.catchGap=c(S.catchGap,1,5,3);S.catchVol=c(S.catchVol,1,100,25);if(typeof S.catchSnd!=='string'||(!okCue(S.catchSnd)&&!(/^oc_/.test(S.catchSnd)&&!ownLoaded)))S.catchSnd='A'}
   function catchPlan(t0){catchFix();var out=[],t=t0+S.catchFirst*60000;for(var i=0;i<S.catchN;i++){out.push(Math.round(t));t+=S.catchGap*(.67+Math.random()*.66)*60000}return out}
   function catchFm(x){return (Math.round(x*10)/10).toString()}
@@ -3655,14 +3687,23 @@ main>p,main>h1{color:var(--textB)}
   function catchPaint(){
     if(!$('catchOn'))return;catchFix();
     $('catchOn').checked=!!S.catchOn;$('catchWb').checked=S.catchWb!==false;
-    $('catchSum').textContent='Sleep-onset catch (TDI-style) '+(S.catchOn?'(on)':'(off)');
+    $('catchSum').textContent='TDI alarm '+(S.catchOn?'(on)':'(off)');
     $('catchFirst').value=S.catchFirst;$('catchFirstT').textContent='First catch: '+S.catchFirst+' min after I fall asleep';
     $('catchN').value=S.catchN;$('catchNT').textContent='Catches: '+S.catchN;
     $('catchGap').value=S.catchGap;$('catchGapT').textContent='Gap between catches: about '+S.catchGap+' min (random, '+catchFm(S.catchGap*.67)+' to '+catchFm(S.catchGap*1.33)+' min)';
     $('catchVol').value=S.catchVol;$('catchVolT').textContent='Catch volume: '+S.catchVol+'% (fades in)';
     var sel=$('catchSnd');if(document.activeElement!==sel){var ids=cueAllIds();sel.innerHTML='';ids.forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=(isRc(id)?'Reality check: ':'')+cueName(id);sel.appendChild(o)});if(ids.indexOf(S.catchSnd)<0){var o=document.createElement('option');o.value=S.catchSnd;o.textContent='My cue (loading...)';sel.appendChild(o)}sel.value=S.catchSnd}
+    var L=$('ctList'),cids=cueAllIds();L.innerHTML='';
+    cids.forEach(function(id){
+      var d=document.createElement('div');d.className='snd'+(id===S.catchSnd?' on':'');
+      d.innerHTML='<input type="radio" name="ctsnd" id="ct_'+id+'"><div class="mid"><label for="ct_'+id+'"><span class="nm">'+esc((isRc(id)?'Reality check: ':'')+cueName(id))+'</span></label></div><button type="button" class="ghost small">Play</button>';
+      var inp=d.querySelector('input');inp.checked=id===S.catchSnd;inp.onchange=function(){S.catchSnd=id;catchSave()};
+      d.querySelector('button').onclick=function(){if(!READY||active||practicing)return;var was=S.catchSnd;S.catchSnd=id;try{prevPlay(buildCatch(Math.max(.01,S.catchVol/100)))}finally{S.catchSnd=was}};
+      L.appendChild(d);
+    });
+    $('ctMgrSum').textContent='Sound: '+cueName(S.catchSnd);
   }
-  function catchSave(){touched=true;save();catchPaint();if(typeof renderQ==='function')renderQ()}
+  function catchSave(){touched=true;save();catchPaint();if(typeof renderQ==='function')renderQ();if(window.dmPaint)window.dmPaint('ct')}
   function buildCatch(v){
     catchFix();var id=okCue(S.catchSnd)?S.catchSnd:'A',p=cuePcm(id);if(!p)return buildCue(v,id);
     var n=p.length,fd=Math.max(1,Math.min(Math.floor(n*.4),Math.round(1.5*SR))),g=v*v*cueAutoG(id,p),buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
@@ -3688,7 +3729,7 @@ main>p,main>h1{color:var(--textB)}
       saveLive();
     }
   }
-  function catchNextTxt(now){if(!catchAt.length||awakePh)return '';var nx=0;catchAt.forEach(function(t){if(t>now&&catchDone.indexOf(t)<0&&(!nx||t<nx))nx=t});return nx?'Next sleep-onset catch: '+tm(nx):''}
+  function catchNextTxt(now){if(!catchAt.length||awakePh)return '';var nx=0;catchAt.forEach(function(t){if(t>now&&catchDone.indexOf(t)<0&&(!nx||t<nx))nx=t});return nx?'Next TDI sound: '+tm(nx):''}
   $('catchOn').onchange=function(){S.catchOn=this.checked;catchSave()};
   $('catchWb').onchange=function(){S.catchWb=this.checked;catchSave()};
   $('catchFirst').oninput=function(){S.catchFirst=+this.value;catchSave()};
@@ -3698,6 +3739,7 @@ main>p,main>h1{color:var(--textB)}
   $('catchSnd').onchange=function(){S.catchSnd=this.value;catchSave()};
   $('catchHear').onclick=function(){if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}if(active||practicing)return;try{prevPlay(buildCatch(Math.max(.01,S.catchVol/100)))}catch(e){}};
   catchPaint();
+  $('ctAddOwn').onclick=function(){var c=$('cueBox'),n=$('secCueSnd');c.open=true;n.open=true;$('ownCueAdd').scrollIntoView({block:'center'})};
 
   // ---------- sleep sounds: loud clips saved by the phone while a night runs ----------
   var recSt={},recStAt=0,recLab={},recPlayId='',recPlayT=null,recArm='';
@@ -4444,7 +4486,7 @@ main>p,main>h1{color:var(--textB)}
     if(document.activeElement!==$('drM'))$('drM').value=S.drM;
     var sel=$('drSnd'),opts=orderedSounds().map(function(x){return [x.id,dispName(x)]}),sig=JSON.stringify(opts);
     if(sel.getAttribute('data-sig')!==sig){sel.innerHTML='';opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op)});sel.setAttribute('data-sig',sig)}
-    sel.value=drSndId();
+    sel.value=drSndId();paintDrList();if(typeof syncPv==='function')syncPv();
     $('drVol').value=S.drVol;$('drVolT').textContent='Volume: '+S.drVol+'%';
     $('drFade').value=S.drFade;$('drFadeT').textContent=+S.drFade?'Slow rise: '+S.drFade+' s':'Slow rise: off';
   }
@@ -4455,6 +4497,7 @@ main>p,main>h1{color:var(--textB)}
   $('drSnd').onchange=function(){S.drSnd=this.value;drSave()};
   $('drVol').oninput=function(){S.drVol=+this.value;drSave()};
   $('drFade').oninput=function(){S.drFade=+this.value;drSave()};
+  $('drCard').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-drt]');if(!b)return;var v=+b.getAttribute('data-drt');S.drH=Math.floor(v/60);S.drM=v%60;drSave()});
   $('drTest').onclick=function(){
     if(!READY){$('loadNote').textContent='Loading instruments... try again in a moment.';return}
     resetAll();
@@ -4469,7 +4512,8 @@ main>p,main>h1{color:var(--textB)}
   // ---------- Step 3: techniques (built-in ones best first, then mine; pick resets each time I wake) ----------
   var TECH=[
     {id:'mild',t:'MILD',s:'Replay the dream, repeat a phrase, picture becoming lucid.',d:'1. Lie down and recall the dream you just had.\n2. Repeat in your head: "Next time I\u2019m dreaming, I will remember I\u2019m dreaming."\n3. Picture yourself back in that dream, noticing something odd and realizing it is a dream.\n4. Repeat 2 and 3 until you fall asleep.'},
-    {id:'ssild',t:'SSILD',s:'Shift attention: eyes, ears, body. Fast rounds, then slow.',d:'1. Lie down, eyes closed.\n2. One round: notice the dark behind your eyelids, then sounds, then feelings in your body.\n3. Do 4 fast rounds (2 to 3 s on each).\n4. Then 4 to 6 slow rounds (about 20 s on each).\n5. Then fall asleep normally.'}];
+    {id:'ssild',t:'SSILD',s:'Shift attention: eyes, ears, body. Fast rounds, then slow.',d:'1. Lie down, eyes closed.\n2. One round: notice the dark behind your eyelids, then sounds, then feelings in your body.\n3. Do 4 fast rounds (2 to 3 s on each).\n4. Then 4 to 6 slow rounds (about 20 s on each).\n5. Then fall asleep normally.'},
+    {id:'fild',t:'FILD (not studied)',s:'Barely tap two fingers while falling asleep.',d:'1. Use it when you are nearly asleep.\n2. Barely move your index and middle fingers in turn, like tapping piano keys. Do not count or picture anything.\n3. After about 30 seconds to 2 minutes, try to push a finger through your other palm.\n4. If it goes through, you are dreaming. If not, stop and sleep.\nNo study has tested it. Steps are from a lucid dreaming blog.'}];
   var techSel=null;
   function techAll(){var del=Array.isArray(S.techDel)?S.techDel:[],m=Array.isArray(S.techMine)?S.techMine:[];return TECH.filter(function(x){return del.indexOf(x.id)<0}).map(function(x){return x.id==='mild'?{id:x.id,t:x.t,s:x.s,d:mildText()}:x}).concat(m.map(function(x){return {id:x.id,t:x.t,s:x.d,d:x.d,mine:true}}))}
   function techSave(){touched=true;save();try{localStorage.setItem('lucid_tech_sel',JSON.stringify({from:awakePh?awakePh.from:0,id:techSel}))}catch(e){}}
@@ -4966,7 +5010,7 @@ main>p,main>h1{color:var(--textB)}
     if(tc){m.textContent='No alarms. Your set-time cues'+(pr?' and practice cues':'')+' still play at their own times.';B.textContent='Use all cues';Y.textContent='Skip all cues'}
     else if(pr){m.textContent='No alarms, so only practice cues will play.';T.textContent='With practice cues';Y.textContent='Without practice cues'}
     else{m.textContent='No alarms, so no cues will play.';Y.textContent='Start anyway'}
-    if(S.catchOn)m.textContent+=' Sleep-onset catches still play.';
+    if(S.catchOn)m.textContent+=' The TDI alarm still plays.';
     $('start').classList.add('hidden');$('noCueBox').classList.remove('hidden');clearTimeout(ncT);ncT=setTimeout(ncHide,8000);
   }
   $('start').onclick=async function(){
@@ -5334,6 +5378,11 @@ main>p,main>h1{color:var(--textB)}
         def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_drdef'))}catch(e){}var D={drH:4,drM:30,drSnd:'heart',drVol:50,drFade:30},o={};Object.keys(D).forEach(function(k){o[k]=d&&typeof d[k]===typeof D[k]?d[k]:D[k]});return o},
         apply:function(o){Object.keys(o).forEach(function(k){S[k]=o[k]});drSave()},
         store:function(o){try{localStorage.setItem('lucid_drdef',JSON.stringify(o))}catch(e){}}},
+      ct:{save:'ctSaveDef',load:'ctResetDef',rev:'ctRev',st:'stCt',
+        cur:function(){return{catchFirst:+S.catchFirst,catchN:+S.catchN,catchGap:+S.catchGap,catchSnd:S.catchSnd,catchVol:+S.catchVol,catchWb:S.catchWb!==false}},
+        def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_ctdef'))}catch(e){}var D={catchFirst:5,catchN:3,catchGap:3,catchSnd:'A',catchVol:25,catchWb:true},o={};Object.keys(D).forEach(function(k){o[k]=d&&typeof d[k]===typeof D[k]?d[k]:D[k]});return o},
+        apply:function(o){Object.keys(o).forEach(function(k){S[k]=o[k]});catchSave()},
+        store:function(o){try{localStorage.setItem('lucid_ctdef',JSON.stringify(o))}catch(e){}}},
       int:{save:'intSaveDef',load:'intResetDef',rev:'intRev',st:'stInt',
         cur:function(){intClean();return{intList:S.intList.slice(),intSel:S.intSel}},
         def:function(){var d=null;try{d=JSON.parse(localStorage.getItem('lucid_intdef'))}catch(e){}return d&&Array.isArray(d.intList)?{intList:d.intList.slice(),intSel:+d.intSel||0}:{intList:[DEFINT],intSel:0}},
