@@ -12,7 +12,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode Integer.parseInt((project.findProperty('vc') ?: '1').toString())
-        versionName "1.06"
+        versionName((project.findProperty('vc') ?: '1').toString().toInteger().with { "${it.intdiv(10)}.${it % 10}".toString() })   // build 20 shows as v 2.0
     }
 
     signingConfigs {

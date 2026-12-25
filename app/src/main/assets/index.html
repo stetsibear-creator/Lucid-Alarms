@@ -5663,7 +5663,7 @@ main>p,main>h1{color:var(--textB)}
     var micTried=false;
     function paintBanner(){
       var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');if(S.recOn&&o.listen===false)bad.unshift(['listen']);if(S.recOn&&o.mic===false)bad.unshift(['mic']);
-      if(o.ver){var v=$('verLine');v.textContent='Lucid Alarms v'+o.ver;v.classList.remove('hidden')}
+      if(o.ver){var v=$('verLine');v.textContent='Lucid Alarms v '+o.ver;v.classList.remove('hidden')}
       $('permBanner').classList.toggle('hidden',!bad.length);L.innerHTML='';
       bad.forEach(function(c){var r=document.createElement('div');r.className='pRow';var sp=document.createElement('span');sp.textContent=BAD[c[0]];r.appendChild(sp);var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);r.appendChild(b);L.appendChild(r)});
     }
