@@ -9,10 +9,12 @@ import java.net.URL
 object Version {
     private const val LATEST = "https://api.github.com/repos/stetsibear-creator/Lucid-Alarms/releases/latest"
 
-    /** The newest app file itself, so the phone's browser downloads it. */
-    const val DOWNLOAD = "https://github.com/stetsibear-creator/Lucid-Alarms/releases/download/latest/LucidAlarms.apk"
+    /** The newest app file itself, its version in its name, so the phone's browser downloads it. */
+    fun download(build: Int) = "https://github.com/stetsibear-creator/Lucid-Alarms/releases/download/latest/LucidAlarms-v${build / 10}.${build % 10}.apk"
 
     fun old(c: Context): Boolean = BuildConfig.VERSION_CODE > 1 && prefs(c).getInt("latest", 0) > BuildConfig.VERSION_CODE
+
+    fun newest(c: Context) = prefs(c).getInt("latest", 0)
 
     fun text(build: Int) = "v ${build / 10}.${build % 10}"
 

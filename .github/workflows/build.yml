@@ -34,8 +34,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk LucidAlarms.apk
+          named="LucidAlarms-v$((GITHUB_RUN_NUMBER / 10)).$((GITHUB_RUN_NUMBER % 10)).apk"
+          cp LucidAlarms.apk "$named"
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest LucidAlarms.apk \
+          gh release create latest "$named" LucidAlarms.apk \
             --target "${{ github.sha }}" \
             --latest \
             --title "Lucid Alarms - build ${{ github.run_number }}" \

@@ -24,7 +24,7 @@ class NativeBridge(private val act: Activity) {
     @JavascriptInterface
     fun openUpdate() {
         act.runOnUiThread {
-            try { act.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Version.DOWNLOAD))) }
+            try { act.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Version.download(Version.newest(act))))) }
             catch (e: Exception) { android.widget.Toast.makeText(act, "No browser found to download with", android.widget.Toast.LENGTH_LONG).show() }
         }
     }
