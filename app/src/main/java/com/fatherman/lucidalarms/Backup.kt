@@ -58,6 +58,7 @@ object Backup {
     }
 
     fun open(c: Context, uri: Uri?): JSONObject = try {
+        marker(c).delete()   // a newly unpacked file is never applied without being confirmed
         val input = if (uri == null) undo(c).inputStream() else c.contentResolver.openInputStream(uri)!!
         val list = input.use { BackupFile.read(it, inDir(c)) }
         JSONObject().put("ok", true).put("made", list.getLong("made")).put("undo", uri == null)
