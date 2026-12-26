@@ -30,6 +30,14 @@ class NativeBridge(private val act: Activity) {
     }
 
     @JavascriptInterface
+    fun openSecurity() {
+        act.runOnUiThread {
+            try { act.startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)) }
+            catch (e: Exception) { android.widget.Toast.makeText(act, "Open Settings, then Security and privacy", android.widget.Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    @JavascriptInterface
     fun status(): String {
         val am = act.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val nm = act.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
