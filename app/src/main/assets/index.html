@@ -330,6 +330,10 @@ main>p,main>h1{color:var(--textB)}
 .thRow small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 #thWheel{touch-action:none;border-radius:50%;display:block;margin:0 auto;max-width:100%}
 #thVal{touch-action:none;display:block;margin:0 auto;border-radius:12px;max-width:100%}
+#bkBox button.bkYes{background:#34c77b;color:#06210f;border:1px solid #06210f}
+#bkBox button.bkBtn{background:var(--surf2);color:var(--textB)}
+#bkAsk{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
+#bkAsk button{flex:1;min-width:0}#bkWarn{color:#ff5a6a;font-weight:600;font-size:15px}
 .thHex{text-align:center;font-size:15px;color:var(--text)}
 #signCard{margin-top:7px}#sndCard{margin-top:-8px}#noteCard{margin-top:-8px}
 #silSetBox>summary,#recBox>summary{padding:16px 14px;font-size:17px}#secShake>.secin{gap:18px}
@@ -361,7 +365,7 @@ main>p,main>h1{color:var(--textB)}
     <button id="trimPlay" class="ghost">Play this part</button>
     <div class="row" style="gap:10px"><button id="trimSave">Save cue</button><button id="trimCancel" class="ghost">Cancel</button></div>
   </div></div>
-  <div id="thOv" class="hidden" role="dialog" aria-modal="true"><div class="in"><h2>Colors</h2><p>Pick a color to change. All text switches between white and black by itself.</p><button class="thRow" data-k="p" aria-pressed="true"><span class="thSw"></span><span>Primary<small>Page background</small></span></button><button class="thRow" data-k="s" aria-pressed="false"><span class="thSw"></span><span>Secondary<small>Panels and boxes</small></span></button><button class="thRow" data-k="t" aria-pressed="false"><span class="thSw"></span><span>Tertiary<small>Button fills, borders, sliders</small></span></button><canvas id="thWheel" width="240" height="240"></canvas><canvas id="thVal" width="240" height="28"></canvas><div class="thHex" id="thHex"></div><button id="thOne" class="ghost">Return this color to default</button><div class="row" style="gap:10px"><button id="thReset" class="ghost" style="flex:1">Return all to default</button><button id="thDone" style="flex:1">Done</button></div></div></div>
+  <div id="thOv" class="hidden" role="dialog" aria-modal="true"><div class="in"><h2>Colors</h2><p>Pick a color to change. All text switches between white and black by itself.</p><button class="thRow" data-k="p" aria-pressed="true"><span class="thSw"></span><span>Primary<small>Page background</small></span></button><button class="thRow" data-k="s" aria-pressed="false"><span class="thSw"></span><span>Secondary<small>Panels and boxes</small></span></button><button class="thRow" data-k="t" aria-pressed="false"><span class="thSw"></span><span>Tertiary<small>Button fills, borders, sliders</small></span></button><canvas id="thWheel" width="240" height="240"></canvas><canvas id="thVal" width="240" height="28"></canvas><div class="thHex" id="thHex"></div><button id="thOne" class="ghost">Return this color to default</button><div class="row" style="gap:10px"><button id="thReset" class="ghost" style="flex:1">Return all to default</button><button id="thDone" style="flex:1">Done</button></div><section class="card hidden" id="bkCard"><details id="bkBox"><summary>Backup</summary><div class="secin"><button type="button" id="bkSave" class="bkYes">Save to a file</button><button type="button" id="bkOpen" class="ghost bkBtn">Restore from a file</button><button type="button" id="bkUndo" class="ghost bkBtn hidden">Undo restore</button><div id="bkAsk" class="hidden"><b id="bkFrom"></b><span id="bkWarn"></span><div class="row"><button type="button" id="bkGo" class="bkYes">Restore</button><button type="button" id="bkNo" class="ghost bkBtn">Cancel</button></div></div><p class="note hidden" id="bkNote"></p></div></details></section></div></div>
 
   <div id="setup" style="display:flex;flex-direction:column;gap:18px">
     <section class="card" id="howCard">
@@ -5663,7 +5667,7 @@ main>p,main>h1{color:var(--textB)}
     var micTried=false;
     function paintBanner(){
       var o=st(),bad=CH.filter(function(c){return o[c[0]]===false}),L=$('permList');if(S.recOn&&o.listen===false)bad.unshift(['listen']);if(S.recOn&&o.mic===false)bad.unshift(['mic']);
-      if(o.ver){var v=$('verLine');v.textContent='Lucid Alarms v '+o.ver;v.classList.remove('hidden')}
+      if(o.verLabel){var v=$('verLine');v.textContent=o.verLabel;v.classList.remove('hidden')}
       $('permBanner').classList.toggle('hidden',!bad.length);L.innerHTML='';
       bad.forEach(function(c){var r=document.createElement('div');r.className='pRow';var sp=document.createElement('span');sp.textContent=BAD[c[0]];r.appendChild(sp);var b=document.createElement('button');b.className='ghost small';b.textContent='Fix';b.setAttribute('data-nat',c[0]);r.appendChild(b);L.appendChild(r)});
     }
@@ -5850,5 +5854,6 @@ main>p,main>h1{color:var(--textB)}
   try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
+<script src="backup.js"></script>
 </body>
 </html>

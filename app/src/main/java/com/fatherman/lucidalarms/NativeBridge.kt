@@ -33,6 +33,7 @@ class NativeBridge(private val act: Activity) {
             put("battery", pm.isIgnoringBatteryOptimizations(act.packageName))
             put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(act))
             put("ver", try { act.packageManager.getPackageInfo(act.packageName, 0).versionName } catch (e: Exception) { "" })
+            put("verLabel", Version.current(act))
             put("batt", (act.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))
             put("nextAt", Store.prefs(act).getLong("nextAt", 0L))
             put("dayNext", Store.prefs(act).getLong("dayNext", 0L))

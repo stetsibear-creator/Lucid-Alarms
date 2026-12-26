@@ -13,6 +13,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -20,6 +21,22 @@ class MainActivity : Activity() {
     private val chooserCode = 4101
     private var pageReady = false
     private var wantNotes = false
+    private var dropHistory = false
+    private val RESTORE = "https://appassets.androidplatform.net/assets/restore.html"
+
+    // backup file pickers, and the answers to the page
+    fun pickFile(i: Intent, code: Int) = runOnUiThread {
+        Reopen.grace()
+        try { startActivityForResult(i, code) } catch (e: Exception) { tell(if (code == Backup.SAVE) "saved" else "picked", JSONObject().put("ok", false)) }
+    }
+
+    fun tell(what: String, r: JSONObject) = runOnUiThread {
+        try { web.evaluateJavascript("window.lucidBk&&window.lucidBk('$what',$r)", null) } catch (e: Exception) { }
+    }
+
+    fun openRestore() = runOnUiThread { web.loadUrl(RESTORE) }
+
+    fun restoreDone() = runOnUiThread { dropHistory = true }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +58,7 @@ class MainActivity : Activity() {
             ): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
             override fun onPageFinished(view: WebView, url: String) {
                 pageReady = true
+                if (dropHistory && url.contains("index.html")) { dropHistory = false; view.clearHistory() }
                 if (wantNotes) { wantNotes = false; view.postDelayed({ openNotes() }, 1200) }
             }
         }
@@ -73,8 +91,11 @@ class MainActivity : Activity() {
             }
         }
         web.addJavascriptInterface(NativeBridge(this), "LucidNative")
+        web.addJavascriptInterface(BackupBridge(this), "LucidBackup")
         setContentView(web)
-        if (savedInstanceState == null) {
+        if (Backup.pending(this)) {
+            web.loadUrl(RESTORE)
+        } else if (savedInstanceState == null) {
             web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         } else {
             web.restoreState(savedInstanceState)
@@ -126,13 +147,20 @@ class MainActivity : Activity() {
             }
             chooser?.onReceiveValue(result)
             chooser = null
+        } else if (requestCode == Backup.SAVE || requestCode == Backup.OPEN) {
+            val saving = requestCode == Backup.SAVE
+            val what = if (saving) "saved" else "picked"
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            if (uri == null) tell(what, JSONObject().put("cancel", true))
+            else Thread { tell(what, if (saving) JSONObject().put("ok", Backup.save(this, uri)) else Backup.open(this, uri)) }.start()
         } else {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
         }
     }
 
-    override fun onStart() { super.onStart(); Reopen.shown(); SleepRecService.quiet(10000) }
+    override fun onStart() { super.onStart(); Reopen.shown(); SleepRecService.quiet(10000)
+        Version.check(this) { runOnUiThread { try { web.evaluateJavascript("window.permRepaint&&window.permRepaint()", null) } catch (e: Exception) { } } } }
 
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) Reopen.hidden(this) }
 
@@ -143,6 +171,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (Backup.pending(this)) return
         if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 }

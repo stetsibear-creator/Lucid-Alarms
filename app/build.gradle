@@ -15,6 +15,10 @@ android {
         versionName((project.findProperty('vc') ?: '1').toString().toInteger().with { "${it.intdiv(10)}.${it % 10}".toString() })   // build 20 shows as v 2.0
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -42,4 +46,6 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }
