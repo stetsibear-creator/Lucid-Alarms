@@ -22,6 +22,14 @@ import java.io.FileOutputStream
 // The web page calls these as window.LucidNative.*
 class NativeBridge(private val act: Activity) {
     @JavascriptInterface
+    fun openUpdate() {
+        act.runOnUiThread {
+            try { act.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Version.DOWNLOAD))) }
+            catch (e: Exception) { android.widget.Toast.makeText(act, "No browser found to download with", android.widget.Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    @JavascriptInterface
     fun status(): String {
         val am = act.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val nm = act.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -34,6 +42,7 @@ class NativeBridge(private val act: Activity) {
             put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(act))
             put("ver", try { act.packageManager.getPackageInfo(act.packageName, 0).versionName } catch (e: Exception) { "" })
             put("verLabel", Version.current(act))
+            put("verOld", Version.old(act))
             put("batt", (act.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))
             put("nextAt", Store.prefs(act).getLong("nextAt", 0L))
             put("dayNext", Store.prefs(act).getLong("dayNext", 0L))
