@@ -3901,7 +3901,7 @@ main>p,main>h1{color:var(--textB)}
     list.slice().sort(function(p,q){return p.t-q.t}).forEach(function(x){body.appendChild(recRow(x))});
     // clear this one night (locked clips stay, like "Delete all unlocked clips")
     var free=list.filter(function(x){return !x.lock});
-    if(free.length){
+    if(free.length){var mkDel=function(){
       var da=document.createElement('button');da.type='button';da.className='ghost small';da.style.alignSelf='flex-start';da.setAttribute('data-rdelday',det.getAttribute('data-day'));
       var key=det.getAttribute('data-day'),txt=list.length>free.length?'Delete this night\u2019s unlocked recordings':'Delete all of this night\u2019s recordings';
       da.textContent=txt;var armed=0;
@@ -3910,7 +3910,10 @@ main>p,main>h1{color:var(--textB)}
         try{NAT.recStop()}catch(e){}recPlayId='';
         free.forEach(function(x){try{NAT.recDelete(x.id)}catch(e){}});recRender(true);
       };
-      body.appendChild(da);
+      return da;
+    };
+      body.insertBefore(mkDel(),body.firstChild);
+      var bot=mkDel();bot.style.marginBottom='18px';body.appendChild(bot);
     }
     requestAnimationFrame(function(){[].forEach.call(body.querySelectorAll('[data-rwave]'),recWaveDraw)});
   }
