@@ -186,18 +186,6 @@ class NativeBridge(private val act: Activity) {
         }
     }
 
-    // opens Security and privacy (Auto Blocker is listed there); if that fails, the Settings home screen
-    @JavascriptInterface
-    fun openAutoBlocker(): String {
-        Reopen.grace()
-        act.runOnUiThread {
-            try { act.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) } catch (e: Exception) {
-                try { act.startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (e2: Exception) { }
-            }
-        }
-        return "security"
-    }
-
     // opens a web page in the phone's browser (the page asks first; only https links)
     @JavascriptInterface
     fun openUrl(url: String) {
