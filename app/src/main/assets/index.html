@@ -3900,6 +3900,19 @@ main>p,main>h1{color:var(--textB)}
     var body=det.querySelector('.sndBody');body.innerHTML='';
     var hn=document.createElement('p');hn.className='note';hn.style.margin='0';hn.textContent='Green on a bar = sound. Tap or drag a bar to play from there.';body.appendChild(hn);
     list.slice().sort(function(p,q){return p.t-q.t}).forEach(function(x){body.appendChild(recRow(x))});
+    // clear this one night (locked clips stay, like "Delete all unlocked clips")
+    var free=list.filter(function(x){return !x.lock});
+    if(free.length){
+      var da=document.createElement('button');da.type='button';da.className='ghost small';da.style.alignSelf='flex-start';da.setAttribute('data-rdelday',det.getAttribute('data-day'));
+      var key=det.getAttribute('data-day'),txt=list.length>free.length?'Delete this night\u2019s unlocked recordings':'Delete all of this night\u2019s recordings';
+      da.textContent=txt;var armed=0;
+      da.onclick=function(){
+        if(!armed){armed=1;da.textContent='Sure? Deletes '+free.length+' recording'+(free.length>1?'s':'');da.style.color=da.style.borderColor='#ff6b6b';setTimeout(function(){armed=0;da.textContent=txt;da.style.color=da.style.borderColor=''},3000);return}
+        try{NAT.recStop()}catch(e){}recPlayId='';
+        free.forEach(function(x){try{NAT.recDelete(x.id)}catch(e){}});recRender(true);
+      };
+      body.appendChild(da);
+    }
     requestAnimationFrame(function(){[].forEach.call(body.querySelectorAll('[data-rwave]'),recWaveDraw)});
   }
   function recBuild(host,c){
