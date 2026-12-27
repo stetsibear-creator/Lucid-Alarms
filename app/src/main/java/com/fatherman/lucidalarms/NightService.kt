@@ -401,6 +401,7 @@ class NightService : Service(), SensorEventListener {
         val m = sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble())
         if (lastAcc >= 0) {
             val d = abs(m - lastAcc)
+            if (!AlarmService.ringing) GraphLog.move(this, d)
             if (d > thr) onMove(System.currentTimeMillis())
             if (rThr > 0 && d > rThr && cfg.optBoolean("remind", false)) onRemind(System.currentTimeMillis())
         }

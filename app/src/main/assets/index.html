@@ -417,6 +417,13 @@ main>p,main>h1{color:var(--textB)}
         <div id="sndHome" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
       </details>
     </section>
+    <section class="card" id="grCard">
+      <details id="grBox">
+        <summary id="grSum">Sleep graph</summary>
+        <details class="src" style="margin-top:8px"><summary>Instructions</summary><p class="note" style="margin-top:6px">Leave the phone on the mattress near you, then tap End sleep session when you get up. Orange bars are restless minutes, blue bars are still ones. The green line is how loud it got (only with Sleep sounds on). White dots are saved sounds: tap one to play or stop it. Purple bands are likely dream times, a guess from the clock. A phone cannot measure sleep stages. Nights with 5 hours or more asleep are kept.</p></details>
+        <div id="grHome" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+      </details>
+    </section>
     <section class="card" id="noteCard">
       <details id="noteLog">
         <summary id="noteSum">Notes</summary>
@@ -3938,6 +3945,7 @@ main>p,main>h1{color:var(--textB)}
     $('recDelAll').classList.toggle('hidden',!n);
     if($('sndBox').open)recBuild($('sndHome'),c);
     if($('sndLog').open)recBuild($('sndAct'),c);
+    if($('grBox').open)grRender();
   }
   function recPaint(){
     if(!$('recOn'))return;
@@ -4100,6 +4108,85 @@ main>p,main>h1{color:var(--textB)}
   });
   $('sndBox').addEventListener('toggle',function(){if(this.open)recRender(true)});
   $('sndLog').addEventListener('toggle',function(){if(this.open)recRender(true)});
+  // ---------- sleep graph: movement and sound through the night, kept for nights over 5 h ----------
+  function grLoad(){try{var g=JSON.parse(localStorage.getItem('lucid_graph'));if(g&&Array.isArray(g.kept))return g}catch(e){}return {kept:[],last:null}}
+  function grSaveNight(from,sleepAt,sleptMs){
+    if(!NAT||typeof NAT.graphTake!=='function'||!from)return;
+    try{
+      var to=Date.now(),d=JSON.parse(NAT.graphTake(from,to)),m0=Math.floor(from/60000),len=Math.min(960,Math.floor(to/60000)-m0+1);
+      var n={s:from,e:to,z:Math.max(0,Math.round(((sleepAt<to?sleepAt:from)-from)/60000)),slept:Math.max(0,sleptMs),m:[],a:[]},i;
+      for(i=0;i<len;i++){n.m.push(-1);n.a.push(null)}
+      d.m.forEach(function(x){var k=x[0]-m0;if(k>=0&&k<len)n.m[k]=Math.max(n.m[k],x[1])});
+      d.s.forEach(function(x){var k=x[0]-m0;if(k>=0&&k<len)n.a[k]=n.a[k]==null?x[1]:Math.max(n.a[k],x[1])});
+      var g=grLoad();
+      if(n.slept>=5*3600e3){g.kept.push(n);if(g.kept.length>200)g.kept.shift();g.last=null}else g.last=n;
+      localStorage.setItem('lucid_graph',JSON.stringify(g));
+    }catch(e){}
+  }
+  // average by minutes since falling asleep
+  function grAvg(list){
+    var sm=[],cm=[],sa=[],ca=[],len=0;
+    list.forEach(function(n){for(var i=n.z;i<n.m.length;i++){var k=i-n.z;if(k>=len)len=k+1;if(n.m[i]>=0){sm[k]=(sm[k]||0)+n.m[i];cm[k]=(cm[k]||0)+1}if(n.a[i]!=null){sa[k]=(sa[k]||0)+n.a[i];ca[k]=(ca[k]||0)+1}}});
+    var o={avg:true,z:0,m:[],a:[]};for(var k=0;k<len;k++){o.m.push(cm[k]?sm[k]/cm[k]:-1);o.a.push(ca[k]?sa[k]/ca[k]:null)}return o;
+  }
+  function grDraw(cv,n,clips){
+    var W=cv.clientWidth||300,H=170,r=window.devicePixelRatio||1,x=cv.getContext('2d'),len=Math.max(1,n.m.length),i;
+    cv.width=W*r;cv.height=H*r;x.scale(r,r);
+    var ink=getComputedStyle(cv).color;
+    function X(k){return 4+(W-8)*k/len}
+    // likely dream time: the end of each 90 minute cycle, longer toward morning (a guess)
+    x.fillStyle='rgba(170,130,255,.22)';
+    for(var c=1;c*90<len-n.z;c++){var w=Math.min(35,10+7*(c-1)),a=n.z+c*90-w;x.fillRect(X(a),14,X(a+w)-X(a),134)}
+    for(i=0;i<len;i++){var v=n.m[i];if(v<0)continue;
+      var h=Math.max(2,Math.min(1,Math.log(Math.max(v,20)/20)/Math.log(3000/20))*70);
+      x.fillStyle=v>120?'#ff8a3d':'#5f7fd6';x.fillRect(X(i),86-h,Math.max(1,X(i+1)-X(i)),h)}
+    function Y(db){return 148-Math.max(0,Math.min(1,(db+70)/60))*52}
+    x.strokeStyle='#4fd07a';x.lineWidth=1.3;x.beginPath();var on=false;
+    for(i=0;i<len;i++){if(n.a[i]==null){on=false;continue}if(on)x.lineTo(X(i+.5),Y(n.a[i]));else x.moveTo(X(i+.5),Y(n.a[i]));on=true}x.stroke();
+    x.fillStyle=ink;x.font='11px sans-serif';x.textAlign='left';x.fillText('Movement',4,11);x.fillText('Sound',4,100);
+    x.textAlign='center';var step=len>360?120:len>150?60:30;
+    if(n.avg){for(i=step;i<len-10;i+=step)x.fillText(+(i/60).toFixed(1)+' h',X(i),164)}
+    else{var t=Math.ceil(n.s/(step*60000))*step*60000;for(;t<n.e;t+=step*60000){var k=(t-n.s)/60000;if(k>len*.06&&k<len*.94)x.fillText(new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),X(k),164)}}
+    cv._dots=[];
+    (clips||[]).forEach(function(cl){if(cl.t<n.s||cl.t>n.e)return;var px=X((cl.t-n.s)/60000),py=Y(n.a[Math.floor((cl.t-n.s)/60000)]==null?-70:n.a[Math.floor((cl.t-n.s)/60000)]);
+      x.beginPath();x.arc(px,py,5,0,7);x.fillStyle=grPlay===cl.id?'#ff8a3d':'#fff';x.fill();x.strokeStyle='#000';x.lineWidth=1;x.stroke();cv._dots.push({x:px,y:py,id:cl.id})});
+  }
+  var grPlay='',grOpen={},grSig='';
+  function grCanvas(n,clips){
+    var cv=document.createElement('canvas');cv.style.cssText='width:100%;height:170px;display:block;color:var(--muted)';
+    cv.addEventListener('click',function(e){
+      var b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,best=null,bd=20;
+      (cv._dots||[]).forEach(function(d){var q=Math.hypot(d.x-px,d.y-py);if(q<bd){bd=q;best=d}});
+      if(!best)return;
+      try{NAT.recStop();if(grPlay===best.id)grPlay='';else{NAT.recPlay(best.id);grPlay=best.id}}catch(x){}
+      grDraw(cv,n,clips);
+    });
+    requestAnimationFrame(function(){grDraw(cv,n,clips)});return cv;
+  }
+  function grRender(){
+    var host=$('grHome');if(!host)return;
+    var g=grLoad(),clips=recClips();
+    // rebuild only when something changed, or a tap on a dot gets lost
+    var sig=[g.kept.length,g.kept.length&&g.kept[g.kept.length-1].s,g.last&&g.last.s,clips.map(function(c){return c.id}).join()].join('|');
+    if(sig===grSig&&host.firstChild)return;grSig=sig;host.innerHTML='';
+    function note(t){var p=document.createElement('p');p.className='note';p.style.margin='0';p.textContent=t;return p}
+    function card(title,n){var d=document.createElement('div');d.className='q';d.style.cssText='display:flex;flex-direction:column;gap:6px';var b=document.createElement('b');b.textContent=title;d.appendChild(b);d.appendChild(grCanvas(n));host.appendChild(d)}
+    if(g.kept.length){var r=g.kept.slice(-14);card('Average, last 14 nights ('+r.length+' so far)',grAvg(r));card('Average, all nights ('+g.kept.length+')',grAvg(g.kept))}
+    function night(n,title){
+      var det=document.createElement('details');det.setAttribute('data-nostrip','1');
+      var sm=document.createElement('summary');sm.textContent=title;det.appendChild(sm);
+      var body=document.createElement('div');body.style.marginTop='10px';det.appendChild(body);host.appendChild(det);
+      function fill(){body.innerHTML='';body.appendChild(grCanvas(n,clips))}
+      if(grOpen[n.s]){det.open=true;fill()}
+      det.addEventListener('toggle',function(){grOpen[n.s]=det.open;if(det.open)fill()});
+    }
+    function len(n){var m=Math.round(n.slept/60000);return Math.floor(m/60)+' h '+pad(m%60)+' min'}
+    if(g.last)night(g.last,'Last session, '+len(g.last)+' (under 5 h, not kept)');
+    g.kept.slice().reverse().forEach(function(n){night(n,recDayLabel(n.s)+', '+len(n))});
+    if(!g.last&&!g.kept.length)host.appendChild(note('No nights yet. A graph appears after you tap End sleep session.'));
+  }
+  $('grBox').addEventListener('toggle',function(){if(this.open)grRender()});
+  if($('grBox').open)setTimeout(grRender,300);
   var recAllArm=false;
   $('recDelAll').onclick=function(){
     var b=this;if(!recAllArm){recAllArm=true;b.textContent='Sure? Deletes every unlocked clip';setTimeout(function(){recAllArm=false;b.textContent='Delete all unlocked clips'},3000);return}
@@ -5179,7 +5266,7 @@ main>p,main>h1{color:var(--textB)}
     var t=Date.now();runs.forEach(function(r){if(r.state==='wait'||r.state==='ring')r.cancelAt=t});
     endCueVol=Math.min(100,(cueOv!=null?cueOv:(cueSet||S.cueVol||30))*volK());
     var eaBf=HIST.map(function(h){return h.id});
-    logRun();resetAll();try{localStorage.removeItem('lucid_wake')}catch(e){}eaStart(eaBf);
+    logRun();if(!testRun&&nightT0)grSaveNight(runStartAt,runStartAt+S.lag*60000,asleepNow(Date.now()));resetAll();try{localStorage.removeItem('lucid_wake')}catch(e){}eaStart(eaBf);
   };
   // ---------- reopen lock (the phone side does the reopening) and the dream notes screen ----------
   var endCueVol=30,endTimerT=null,endCueT=null,endTarget=0,endDur=1,endRaf=0;

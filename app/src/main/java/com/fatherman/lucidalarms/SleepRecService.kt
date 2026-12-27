@@ -390,6 +390,7 @@ class SleepRecService : Service() {
                 for (i in d.indices) d[i] = ((raw[2 * i].toInt() + raw[2 * i + 1].toInt()) / 2).toShort()
                 var zc = 0
                 for (i in 1 until d.size) if ((d[i] >= 0) != (d[i - 1] >= 0)) zc++
+                if (!muted) GraphLog.sound(this, lvl)
                 val fr = Fr(d, Math.round(lvl * 10).toInt(), Math.round(zc * 100.0 / d.size).toInt())
                 val wasIn = det.inClip
                 if (wasIn) { clip.add(fr); if (lvl > peak) peak = lvl }
