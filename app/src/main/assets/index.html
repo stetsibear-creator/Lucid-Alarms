@@ -87,7 +87,7 @@ a.ext{color:inherit;text-decoration:underline dotted}
 .enTitle{font-size:15px;font-weight:700;line-height:1.1}
 #enCd{height:196px;flex:none;display:flex;align-items:center;justify-content:center}#enIdle{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}#enIdle.hidden,#enRun.hidden{display:none}
 .enSpin{display:flex;align-items:center;justify-content:center;gap:8px}.enSpin button{min-width:0;width:44px;padding:9px 0;font-size:15px}#enMin{width:54px;min-width:0;padding:9px 2px;text-align:center;-moz-appearance:textfield;appearance:textfield}#enMin::-webkit-inner-spin-button,#enMin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#enRun{position:relative;width:196px;height:196px;flex:none}#enMid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#enMid #enRingT{position:absolute;left:0;right:0;top:19%;text-align:center}
+#enRun{position:relative;width:196px;height:196px;flex:none}#enMid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#enMid #enRingT{position:absolute;left:0;right:0;top:19%;text-align:center}#enMid #enLbl{position:absolute;left:0;right:0;top:68%}
 #enPre{flex-wrap:nowrap;gap:5px;margin-top:0}#enPre input{width:42px;min-width:0;padding:8px 2px;text-align:center}#enPre input.on{border-color:var(--accT);box-shadow:0 0 0 1px var(--accent)}
 #endNotes #enPre{justify-content:center}
 #endNotes #enStart{min-width:150px}#endNotes #enStop{min-width:110px}
@@ -774,7 +774,7 @@ main>p,main>h1{color:var(--textB)}
 
   <section id="practice" class="card hidden">
     <p class="c">Cue only session</p>
-    <div id="pCount">0:00</div>
+    <div class="tmT" id="pT">Next sound in</div><div id="pCount">0:00</div>
     <p class="c" id="pStatus"></p>
     <ol id="pGuide" class="note" style="margin:0 0 0 18px;padding:0;display:flex;flex-direction:column;gap:4px"><li>Ask: where was my mind?</li><li>Feel your body and breath (about 10 seconds).</li><li>Ask: am I dreaming right now?</li></ol>
     <p class="note">No alarm is set. Keep the phone volume high and this screen open.</p>
@@ -829,7 +829,7 @@ main>p,main>h1{color:var(--textB)}
       </div>
     </div>
     <p class="note hidden" id="testNote" style="color:#ffd166;font-weight:600">Test: about 6.5 min. Do not move the phone during the test. A beep plays before every sound; a beep with nothing after it means movement silenced that sound.</p>
-    <p class="c hidden" id="runLabel">Next alarm rings in</p>
+    <p class="c hidden" id="runLabel"></p>
     <p class="note hidden" id="natWarn" style="color:#ffb86b"></p>
     <div id="count" class="hidden">0:00:00</div>
     <details id="runAlarms"><summary id="runSum">Alarms are set for:</summary><div id="runList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div><label class="chk" style="margin-top:12px"><input type="checkbox" id="cueOffTonight"><span>Turn off all cues for the rest of tonight</span></label></details>
@@ -915,12 +915,12 @@ main>p,main>h1{color:var(--textB)}
     <h2>Dream notes</h2>
     <div id="enCd">
       <div id="enIdle">
-        <div class="enTitle">Countdown</div>
+        <div class="enTitle">Writing timer</div>
         <div class="enSpin"><button type="button" class="ghost" id="enDn" aria-label="One minute less">&#9664;</button><input id="enMin" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="Minutes to spend noting dreams"><button type="button" class="ghost" id="enUp" aria-label="One minute more">&#9654;</button><span class="note">min</span></div>
         <div class="row" id="enPre"><input class="enP" data-i="0" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 1"><input class="enP" data-i="1" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 2"><input class="enP" data-i="2" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Quick time 3"></div>
         <button id="enStart">Start timer</button>
       </div>
-      <div id="enRun" class="hidden"><div id="enRing" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="rb" cx="50" cy="50" r="44"/><circle id="enArc" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg></div><div id="enMid"><span id="enRingT"></span><button id="enStop">Stop</button></div></div>
+      <div id="enRun" class="hidden"><div id="enRing" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="rb" cx="50" cy="50" r="44"/><circle id="enArc" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg></div><div id="enMid"><span id="enRingT"></span><span class="tmT" id="enLbl">Writing time left</span><button id="enStop">Stop</button></div></div>
     </div>
     <textarea id="enText" rows="8" maxlength="20000" placeholder="Write every dream you remember." aria-label="Dream notes"></textarea>
     <div class="enBtns"><button id="enSend">Send</button><button id="enClear" class="ghost">Clear</button></div>
@@ -2433,6 +2433,16 @@ main>p,main>h1{color:var(--textB)}
     pushPrefs();$('notesNote').textContent='Cleared.';
   };
 
+  // leaving the app stops every sound I started by hand (Play, Hear, clips); alarms and night cues keep going
+  window.lucidQuiet=function(){
+    try{if(cueHearId)cueHearStop()}catch(e){}
+    try{if(TRIM)trimStop()}catch(e){}
+    try{previewing=null;resetPlayBtns()}catch(e){}
+    try{if(!testing)snd.pause()}catch(e){}
+    try{if(!testing&&NAT&&NAT.testPos&&NAT.testPos()>=0)NAT.stopTestFile()}catch(e){}
+    try{if(NAT&&NAT.recStop)NAT.recStop()}catch(e){}
+  };
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')window.lucidQuiet()});
   // ---------- running ----------
   async function keepAwake(){try{if('wakeLock' in navigator){wake=await navigator.wakeLock.request('screen');wakeOK=true}else wakeOK=false}catch(e){wakeOK=false}}
   document.addEventListener('visibilitychange',function(){
@@ -2527,7 +2537,7 @@ main>p,main>h1{color:var(--textB)}
     try{localStorage.removeItem('deild_live')}catch(e){}
     hides=[];wakeOK=null;alarmPausedUntil=0;testRun=false;silOffTonight=false;silentUntil=0;shakeIgnoreUntil=0;silSetAt=0;silSetVal=0;regPausedUntil=0;awakeAt=0;nightT0=0;sleptBank=0;extraCues=[];cueOv=null;cueOvLo=null;alOv=50;slPick=false;pracOff=false;pracArm=0;catchAt=[];catchDone=[];catchSt={n:0,caught:0};lastCatchT=0;natCatchOk=false;
     awakePh=null;bedDing=false;if(bedUrl){try{URL.revokeObjectURL(bedUrl)}catch(e){}bedUrl=null}$('stop').textContent='Stop now';$('stop').classList.add('ghost');
-    cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.remove('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
+    cueOffTonight=false;tcOffTonight=false;$('cueOffTonight').checked=false;silentNight=false;natRemOk=false;$('count').classList.add('hidden');$('runLabel').classList.add('hidden');setLock(false);lastAdj=null;$('nbUndo').disabled=true;adjLog=[];runSig='';actSig='';armedDel=null;dragging=false;runLogged=false;
     $('nightBar').classList.add('hidden');document.body.style.paddingTop='';
     if(wasNight){Q.length=0;saveQ();S.drList=[];S.drSnds={};S.drVols={};S.regList=[];regSave();drSave()}
     show('setup');
@@ -3198,17 +3208,17 @@ main>p,main>h1{color:var(--textB)}
     if(CO){
       if(vt&&vt.live){CO.next=now+5000}
       if(now>=CO.next){if(!cueOffTonight&&!ringingNow()){if(!(natOn&&natCueOk))CO.n++;playCue(cv()/100,'train')}CO.next=now+Math.max(15,S.cueOnlyGap||45)*(GAPLO+Math.random()*(GAPHI-GAPLO))*1000}
-      if(natOn&&natCueOk){$('pCount').textContent=String(CO.n);$('pStatus').textContent=CO.n+' sounds played (the phone plays them, also when locked). Random gaps, average '+(S.cueOnlyGap||45)+' s. Runs until you tap End session.';return}
-      var sc=Math.max(0,Math.ceil((CO.next-now)/1000));$('pCount').textContent=Math.floor(sc/60)+':'+pad(sc%60);
+      if(natOn&&natCueOk){$('pT').textContent='Sounds played';$('pCount').textContent=String(CO.n);$('pStatus').textContent=CO.n+' sounds played (the phone plays them, also when locked). Random gaps, average '+(S.cueOnlyGap||45)+' s. Runs until you tap End session.';return}
+      var sc=Math.max(0,Math.ceil((CO.next-now)/1000));$('pT').textContent='Next sound in';$('pCount').textContent=Math.floor(sc/60)+':'+pad(sc%60);
       $('pStatus').textContent=(CO.n?CO.n+' sounds played. ':'')+'Next sound in '+Math.floor(sc/60)+':'+pad(sc%60)+' (random gaps, average '+(S.cueOnlyGap||45)+' s). Runs until you tap End session.';
       return;
     }
     if(!tr)return;
     trainStep(now);
     var nx=null;for(var i=tr.i;i<tr.events.length;i++)if(tr.events[i].kind==='cue'){nx=tr.events[i];break}
-    if(nx){var sec=Math.max(0,Math.ceil((nx.at-now)/1000));$('pCount').textContent=Math.floor(sec/60)+':'+pad(sec%60);$('pStatus').textContent='Cue '+nx.n+' of '+tr.total+' comes next'}
-    else if(tr.done){$('pCount').textContent='Done';$('pStatus').textContent='Practice finished. You can drift off now.'}
-    else{var left=Math.max(0,Math.ceil((tr.end-now)/1000));$('pCount').textContent=Math.floor(left/60)+':'+pad(left%60);$('pStatus').textContent='Last stretch: stay with it and let yourself drift off'}
+    if(nx){var sec=Math.max(0,Math.ceil((nx.at-now)/1000));$('pT').textContent='Next cue in';$('pCount').textContent=Math.floor(sec/60)+':'+pad(sec%60);$('pStatus').textContent='Cue '+nx.n+' of '+tr.total+' comes next'}
+    else if(tr.done){$('pT').textContent='Practice';$('pCount').textContent='Done';$('pStatus').textContent='Practice finished. You can drift off now.'}
+    else{var left=Math.max(0,Math.ceil((tr.end-now)/1000));$('pT').textContent='Session ends in';$('pCount').textContent=Math.floor(left/60)+':'+pad(left%60);$('pStatus').textContent='Last stretch: stay with it and let yourself drift off'}
   }
   function upd(){
     if(practicing)return;
@@ -3246,17 +3256,15 @@ main>p,main>h1{color:var(--textB)}
     if(ringing){show('ringing')}
     else if(next){
       show('running');
-      $('runLabel').textContent='Next alarm rings in';
-      var s=Math.max(0,Math.ceil((next.target-now)/1000));
-      $('count').textContent=Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
+      $('runLabel').classList.add('hidden');$('count').classList.add('hidden');
     }else if(cueBusy(now)&&!silentNight){
       show('running');
-      $('runLabel').textContent='All alarms are done. The dream cue is still going.';
       var up=null;sessions.forEach(function(x){if(now<x.end&&(!up||x.end<up.end))up=x});
+      $('runLabel').textContent='All alarms are done. Dream cue '+(up&&now<up.start?'starts':'ends')+' in';$('runLabel').classList.remove('hidden');$('count').classList.remove('hidden');
       var left=up?Math.ceil(((now<up.start?up.start:up.end)-now)/1000):0;
       $('count').textContent=Math.floor(left/3600)+':'+pad(Math.floor(left%3600/60))+':'+pad(left%60);
     }else if(silentNight){show('running');$('runLabel').classList.remove('hidden');$('runLabel').textContent='No alarms tonight'+(S.cueOn&&!cueOffTonight&&tcWindows().length?'. Set-time cues are set':'')+(S.remOn&&natRemOk?'. The notes reminder is on':'')+'. Tap End sleep session when you wake up.';$('count').classList.add('hidden')}
-    else{show('running');if(!runLogged&&!awakePh)logRun()}
+    else{show('running');$('runLabel').classList.add('hidden');$('count').classList.add('hidden');if(!runLogged&&!awakePh)logRun()}
     drawRun();
   }
 
@@ -5229,6 +5237,9 @@ main>p,main>h1{color:var(--textB)}
   $('rsRange').addEventListener('input',function(){S.reopenSec=RSV[+this.value]||50;save();paintRs();lockSync()});
   paintRs();
   function addNoteText(text){var n={id:'n_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),text:text};LOGN.push(n);saveLog();renderNoteLog();noteDbPut(n);return n}
+  // the phone rings the writing timer, so it goes off when the app is closed or the phone is locked
+  var endNat=false;
+  function endTimerForget(){endNat=false;try{localStorage.removeItem('lucid_endT')}catch(e){}if(NAT&&NAT.timerStop){try{NAT.timerStop()}catch(e){}}}
   function endTimerStop(){
     clearInterval(endTimerT);endTimerT=null;clearInterval(endCueT);endCueT=null;
     try{snd.pause()}catch(e){}if(NAT&&NAT.stopTestFile){try{NAT.stopTestFile()}catch(e){}}
@@ -5236,18 +5247,31 @@ main>p,main>h1{color:var(--textB)}
   }
   function endCuePlay(){try{prevPlay(buildCue(endCueVol/100,cueMain()))}catch(e){}}
   function endTimerStart(){
-    var m=parseInt($('enMin').value);if(!(m>=1))return;m=Math.min(180,m);endTimerStop();
-    endDur=m*60000;endTarget=Date.now()+endDur;$('enIdle').classList.add('hidden');$('enRun').classList.remove('hidden');$('enRingT').style.fontSize='';
+    var m=parseInt($('enMin').value);if(!(m>=1))return;m=Math.min(180,m);endTimerStop();endTimerForget();
+    var at=Date.now()+m*60000;try{localStorage.setItem('lucid_endT',JSON.stringify({at:at,dur:m*60000,vol:endCueVol}))}catch(e){}
+    if(NAT&&NAT.timerSet){var u=buildCue(endCueVol/100,cueMain());natSend('timer',u).then(function(n){
+      var sv=null;try{sv=JSON.parse(localStorage.getItem('lucid_endT'))}catch(e){}
+      if(n>44&&sv&&sv.at===at){try{endNat=NAT.timerSet(at)==='ok'}catch(e){}}})}
+    endTimerRun(at,m*60000);
+  }
+  function endTimerRun(at,dur){
+    endDur=dur;endTarget=at;$('enIdle').classList.add('hidden');$('enRun').classList.remove('hidden');$('enRingT').style.fontSize='';$('enLbl').style.display='';
     endRingDraw();
     function tickE(){
       var left=Math.ceil((endTarget-Date.now())/1000);
       if(left>0){$('enRingT').textContent=Math.floor(left/60)+':'+pad(left%60);if(!endRaf)endRingDraw();return}
-      clearInterval(endTimerT);endTimerT=null;$('enRingT').textContent='Time is up';$('enRingT').style.fontSize='20px';$('enArc').style.opacity='0';
-      endCuePlay();endCueT=setInterval(endCuePlay,10000);
+      clearInterval(endTimerT);endTimerT=null;$('enRingT').textContent='Time is up';$('enLbl').style.display='none';$('enRingT').style.fontSize='20px';$('enArc').style.opacity='0';
+      if(!endNat){endCuePlay();endCueT=setInterval(endCuePlay,10000)}
     }
     tickE();endTimerT=setInterval(tickE,500);
   }
-  $('enStart').onclick=endTimerStart;$('enStop').onclick=endTimerStop;
+  $('enStart').onclick=endTimerStart;$('enStop').onclick=function(){endTimerStop();endTimerForget()};
+  // the app was closed and reopened: the same timer carries on (it does not start over)
+  function endTimerResume(){
+    var sv=null;try{sv=JSON.parse(localStorage.getItem('lucid_endT'))}catch(e){}
+    if(!sv||!(sv.at>Date.now()-600000)){endTimerForget();return}
+    endCueVol=sv.vol||endCueVol;endNat=!!(NAT&&NAT.timerSet);endTimerRun(sv.at,sv.dur);
+  }
   // ---------- how long have I been awake (between End sleep session and Dream notes) ----------
   var eaId=null,eaAsl0=0;
   function eaMinVal(){var v=parseInt($('eaMin').value);return isNaN(v)?0:Math.max(0,Math.min(720,v))}
@@ -5303,7 +5327,7 @@ main>p,main>h1{color:var(--textB)}
     $('endNotes').classList.remove('hidden');document.body.style.overflow='hidden';
   }
   function closeEndNotes(){
-    endTimerStop();var t=$('enText').value.trim();if(t)addNoteText(t);
+    endTimerStop();endTimerForget();var t=$('enText').value.trim();if(t)addNoteText(t);
     $('enText').value='';try{localStorage.removeItem('lucid_endtext');localStorage.removeItem('lucid_endnotes')}catch(e){}
     $('endNotes').classList.add('hidden');document.body.style.overflow='';window.scrollTo(0,0);
     lockSet(false);keepSet(false);
@@ -5338,7 +5362,7 @@ main>p,main>h1{color:var(--textB)}
   function enStep(d){var v=parseInt($('enMin').value);if(isNaN(v))v=5;v=Math.max(1,Math.min(180,v+d));$('enMin').value=v;paintEnPre()}
   $('enDn').onclick=function(){enStep(-1)};$('enUp').onclick=function(){enStep(1)};
   paintEnPre();if(keepOnS()&&NAT&&NAT.setKeep){try{NAT.setKeep(true)}catch(e){}}lockSync();
-  try{var eaR=localStorage.getItem('lucid_endawake');if(eaR){eaId=eaR==='none'?null:eaR;openEndAwake()}else if(localStorage.getItem('lucid_endnotes')==='1')openEndNotes()}catch(e){}
+  try{var eaR=localStorage.getItem('lucid_endawake');if(eaR){eaId=eaR==='none'?null:eaR;openEndAwake()}else if(localStorage.getItem('lucid_endnotes')==='1'){openEndNotes();endTimerResume()}}catch(e){}
   $('stop').onclick=function(){
     if(testing){resetAll();return}
     if(NAT&&natOn){try{NAT.stopRing()}catch(e){}}
@@ -5700,9 +5724,9 @@ main>p,main>h1{color:var(--textB)}
     function all(){var l=document.querySelectorAll('input[type=range]');for(var i=0;i<l.length;i++){var el=l[i];if(cur&&cur.el===el)continue;if(el._pv!==el.value)paint(el)}}
     document.addEventListener('pointerdown',function(e){
       if(cur||e.button>0)return;
-      if(e.target&&e.target.closest&&e.target.closest('button,select,summary,a'))return;
+      if(e.target&&e.target.closest&&e.target.closest('button,select,summary,a,.chk,input:not([type=range]),textarea'))return;
       var l=document.querySelectorAll('input[type=range]'),best=null,bg=null,bd=1e9;
-      for(var i=0;i<l.length;i++){var el=l[i];if(el.disabled)continue;var g=geo(el);if(!g.r.width)continue;
+      for(var i=0;i<l.length;i++){var el=l[i];if(el.disabled||(el.checkVisibility&&!el.checkVisibility({visibilityProperty:true})))continue;var g=geo(el);if(!g.r.width)continue;
         if(e.clientY<g.r.top-12||e.clientY>g.r.bottom+12)continue;
         var d=Math.abs(e.clientX-g.cx);if(d<=HIT&&(d<bd||(d===bd&&+el.value===g.mn))){best=el;bg=g;bd=d}}
       if(!best)return;

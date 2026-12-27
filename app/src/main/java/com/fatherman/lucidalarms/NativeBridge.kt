@@ -21,6 +21,13 @@ import java.io.FileOutputStream
 
 // The web page calls these as window.LucidNative.*
 class NativeBridge(private val act: Activity) {
+    // the writing timer on Dream notes: the phone rings it at `at` (ms since 1970)
+    @JavascriptInterface
+    fun timerSet(at: Double): String = try { TimerService.set(act, at.toLong()); "ok" } catch (e: Exception) { NightService.err(act, "timerSet", e); "no" }
+
+    @JavascriptInterface
+    fun timerStop() { try { TimerService.cancel(act) } catch (e: Exception) { } }
+
     @JavascriptInterface
     fun openUpdate() {
         act.runOnUiThread {

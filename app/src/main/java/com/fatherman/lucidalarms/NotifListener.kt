@@ -15,7 +15,10 @@ class NotifListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         try {
             if (sbn == null || sbn.packageName == packageName) return
-            if (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT != 0) return
+            val nt = sbn.notification
+            // ongoing ones are skipped, except ringing alarms and calls
+            val rings = nt.category == Notification.CATEGORY_ALARM || nt.category == Notification.CATEGORY_CALL || nt.fullScreenIntent != null
+            if (nt.flags and Notification.FLAG_ONGOING_EVENT != 0 && !rings) return
             var loud = true
             try {
                 val r = Ranking()

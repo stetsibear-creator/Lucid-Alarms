@@ -16,6 +16,7 @@ import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 
 class MainActivity : Activity() {
+    companion object { @Volatile var visible = false }
     private lateinit var web: WebView
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val chooserCode = 4101
@@ -159,10 +160,12 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onStart() { super.onStart(); Reopen.shown(); SleepRecService.quiet(10000)
+    override fun onStart() { super.onStart(); Reopen.shown(); visible = true; SleepRecService.quiet(10000)
         Version.check(this) { runOnUiThread { try { web.evaluateJavascript("window.permRepaint&&window.permRepaint()", null) } catch (e: Exception) { } } } }
 
-    override fun onStop() { super.onStop(); if (!isChangingConfigurations) Reopen.hidden(this) }
+    override fun onStop() { super.onStop(); visible = false; if (!isChangingConfigurations) {
+        try { web.evaluateJavascript("window.lucidQuiet&&window.lucidQuiet()", null) } catch (e: Exception) { }
+        Reopen.hidden(this) } }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)

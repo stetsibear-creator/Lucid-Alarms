@@ -84,8 +84,14 @@ class SleepRecService : Service() {
                     if (st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING) { v = true; break }
                 }
             } catch (e: Exception) { }
+            // I am using another app (screen on and unlocked): whatever the phone plays then is not a sleep sound
+            if (!v) try {
+                val pm = c.getSystemService(Context.POWER_SERVICE) as PowerManager
+                val km = c.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+                if (!MainActivity.visible && pm.isInteractive && !km.isKeyguardLocked) v = true
+            } catch (e: Exception) { }
             pnVal = v
-            if (v) quiet(2000L)
+            if (v) quiet(4000L)
             return v
         }
 
@@ -285,7 +291,8 @@ class SleepRecService : Service() {
             }
             val loud = calib >= 100 && lvl > floor + margin && lvl > absMin
             if (!inClip) {
-                preN = minOf(preN + 1, SleepRecService.preFr)
+                // sound heard while muted is never put in front of the next clip
+                preN = if (muted) 0 else minOf(preN + 1, SleepRecService.preFr)
                 loudRun = if (!muted && loud) loudRun + 1 else 0
                 if (loudRun >= SleepRecService.startFr && canStart) {
                     inClip = true; n = preN; n0 = n; lastLoud = n; active = loudRun; loudRun = 0; deadline = n + SleepRecService.tailFr; quietRun = 0
@@ -387,13 +394,15 @@ class SleepRecService : Service() {
                 val wasIn = det.inClip
                 if (wasIn) { clip.add(fr); if (lvl > peak) peak = lvl }
                 else { pre.addLast(fr); while (pre.size > preFr) pre.removeFirst() }
+                if (muted && !wasIn) pre.clear()
                 val ev = det.step(lvl, muted, clips < MAX_NIGHT)
                 if (ev == 1) {
                     clip.clear(); clip.addAll(pre); clipStart = now - clip.size * 50L
                     peak = -100.0; clip.forEach { if (it.db / 10.0 > peak) peak = it.db / 10.0 }
                 } else if (ev == 2) {
                     // cut off by a phone sound within 1.5 s of starting: most likely the phone's own sound
-                    if (!(det.endMute && det.n - det.n0 <= 30)) save(clip, det.keep(), det.active, clipStart, peak, det.floor)
+                    // the last 1.5 s before a phone sound was noticed can already hold its beginning: leave it out
+                    if (!(det.endMute && det.n - det.n0 <= 30)) save(clip, if (det.endMute) minOf(det.keep(), det.n - 30) else det.keep(), det.active, clipStart, peak, det.floor)
                     clip.clear(); pre.clear()
                 }
             }
